@@ -44,6 +44,52 @@ handoff textual ou commit apenas local não são entrega.
     Manager/CTO; esse status nao bloqueia nem altera o item no GitHub.
 14. não repita a mesma issue sem SHA/label/coluna/evidência novos.
 
+## Agent de destino nao despachavel
+
+A esteira sequencial depende de encaminhar cada etapa ao papel responsavel.
+Quando esse papel **nao pode ser despachado**, a etapa nao e executavel e isso
+nao e defeito da task nem do Paperclip.
+
+Antes de encaminhar uma etapa, confirme que o agent de destino esta despachavel:
+
+```
+GET /api/companies/{companyId}/agents
+```
+
+Leia `status` e `pauseReason` do papel de destino. `status=paused` com
+`pauseReason=manual` e **decisao humana ativa**.
+
+Duas causas de indisponibilidade sao de primeira classe e tem dono humano:
+
+1. **Pausa manual** (`status=paused`, `pauseReason=manual`). Agents **nao**
+   despausam nenhum agent, **nao** reatribuem a etapa a outro papel e **nao**
+   executam a etapa no lugar do papel pausado. Pausa manual e intervencao do
+   operador e deve ser respeitada.
+2. **Bindings de secret/env ausentes.** Quando o Paperclip encerra a task filha
+   com a mensagem *"stopped before dispatching the adapter because required
+   secret/env bindings are missing"*, existe um **bloqueador real**: o adapter
+   do papel nao tem as credenciais necessarias. Somente o operador humano (ou o
+   CTO com acesso de board) pode vincular o secret.
+
+Nesses dois casos:
+
+- **Nao** trate a coercao para `blocked` como inconsistencia de control-plane e
+  **nao** force `PATCH {"status":"todo"}` na task filha: o Paperclip esta
+  aplicando uma precondicao real e vai recoagir para `blocked`.
+- **Nao** crie nova task filha para o mesmo papel enquanto ele estiver
+  indisponivel; a nova task bloqueia na hora e duplica a fila. Mantenha
+  exatamente **uma** filha por etapa e reutilize a existente.
+- Registre na filha bloqueada: papel, `id` do agent, `status`/`pauseReason`, a
+  mensagem exata do Paperclip e a acao humana necessaria. Encerre com
+  `NEXT_ACTION` nomeando o operador/CTO como responsavel.
+
+**Nao conclua indisponibilidade a partir de `adapterConfig` vazio.** As rotas
+`GET /api/agents/{id}` e `GET /api/companies/{companyId}/agents` **redigem**
+`adapterConfig` (incluindo `env`) de agents que nao sejam o proprio; somente
+`GET /api/agents/me` devolve o valor real. `adapterConfig: {}` de outro agent e
+redacao, nunca evidencia de binding ausente. A evidencia valida e a mensagem de
+falha de dispatch do proprio Paperclip na task filha.
+
 ## Gate obrigatorio de entrega local
 
 Se o agent alterou qualquer arquivo, submodulo, gitlink ou configuracao local, o handoff so pode ser feito depois de entregar o trabalho e registrar evidencia verificavel. Nao e permitido deixar mudanca local solta, commit apenas local ou resultado dependente de um checkout que nao foi publicado.

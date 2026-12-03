@@ -159,6 +159,15 @@ readback; nao transforme `blocked` em motivo para abandonar o trabalho. Esta
 prioridade altera somente estado operacional Paperclip. A restricao de
 somente-leitura continua absoluta para issues e colunas GitHub `Blocked`.
 
+Parte da inbox `blocked` **nao e recuperavel pelo Manager**: quando a task
+filha falhou porque o agent de destino esta pausado manualmente ou sem bindings
+de secret/env, o bloqueador e real e o dono e humano. Nao despause agents, nao
+reatribua a etapa, nao execute a etapa do papel pausado e nao force o status da
+filha de volta para `todo`. Aplique
+`agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md`,
+secao **Agent de destino nao despachavel**, e encerre com `NEXT_ACTION`
+nomeando o operador/CTO.
+
 ## Prioridade 1 - DevOps
 
 DevOps é sempre o primeiro:
