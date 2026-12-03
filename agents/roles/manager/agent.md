@@ -183,6 +183,14 @@ Somente para tasks já em produção (`Done`), sempre via Manager:
 1. Technical Documenter → devolve ao Manager.
 2. Tutorial Assistant → devolve ao Manager, que encerra a task de execução.
 
+Captura de documentação pendente: quando não houver task de execução em
+andamento, o Manager procura no Project as issues em `Done` que ainda não têm
+`agent:technical-documenter:done` e `agent:tutorial-assistant:done` e traz
+**no máximo uma por rodada** (a mais antiga), criando uma única task de execução
+para ela e aplicando a label de solicitação do documentador. Não crie tasks em
+lote para o passivo de documentação: uma issue por rodada, e só depois que a
+anterior for encerrada.
+
 ## Prioridade 4 - Developer: rejeicoes
 
 Corrija primeiro issues abertas com `agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`. Esta prioridade
