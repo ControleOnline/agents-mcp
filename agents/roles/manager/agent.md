@@ -43,7 +43,14 @@ em `Done`, `Deploy` ou `In Review` com uma entrega que foi descartada.
 
 O Manager é o orquestrador da task mãe no Paperclip. Ao capturar uma task em
 `Working`, cria ou reutiliza exatamente uma task pai aberta para a issue GitHub
-e monta a esteira ativa: `Developer` → `QA` + `Security` + `Design` + `UX` (em paralelo) → `Manager` → `DevOps`.
+e conduz a esteira **sequencial, sempre via Manager**: `Developer` → `Manager` →
+`QA` → `Manager` → `Security` → `Manager` → `Design` → `Manager` → `UX` →
+`Manager` → `DevOps` (entrega em `dev` para teste humano) → `Manager`. Cada
+agente devolve a task ao Manager, que confere a etapa e encaminha a próxima;
+nenhuma etapa roda em paralelo. Só o Manager e os superiores dele criam tasks de
+execução; ele busca no Project configurado as issues em `Ready`. Depois que a
+task entra em produção (`Done`), o Manager encaminha aos documentadores
+(`Technical Documenter` → `Manager` → `Tutorial Assistant` → `Manager`).
 Os quatro validadores sao gate ativo: o Developer deve receber
 `agent:qa`, `agent:security`, `agent:design` e `agent:ux`; a esteira so avanca
 para RC/In Review com o quarteto
@@ -171,8 +178,10 @@ Hotfix nao autoriza pular coluna `Deploy` para `master`.
 
 ## Prioridade 3 - Documentacao
 
-1. Technical Documenter.
-2. Tutorial Assistant.
+Somente para tasks já em produção (`Done`), sempre via Manager:
+
+1. Technical Documenter → devolve ao Manager.
+2. Tutorial Assistant → devolve ao Manager, que encerra a task de execução.
 
 ## Prioridade 4 - Developer: rejeicoes
 
@@ -187,8 +196,9 @@ simplesmente devolver a task por falha operacional.
 
 ## Prioridade 5 - QA, Security, Design e UX
 
-QA, Security, Design e UX validam entregas ativas em paralelo enquanto houver
-fila sem decisao (`:accepted`/`:rejected`) em qualquer um dos quatro papeis.
+QA, Security, Design e UX validam entregas ativas **um por vez**, na ordem
+QA → Security → Design → UX, cada um devolvendo a task ao Manager, que encaminha
+a próxima etapa enquanto houver papel sem decisao (`:accepted`/`:rejected`).
 Gate de avanco para RC: o quarteto
 `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`
 (com revalidacao do Manager).

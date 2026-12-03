@@ -13,17 +13,19 @@ handoff textual ou commit apenas local não são entrega.
 2. nunca atribua a task a pessoas, bots ou fallbacks tecnicos; assignee nao faz parte do fluxo
 3. agentes nao fecham tasks fora do rito de colunas; humanos controlam `closed` quando aplicavel
 4. se a task estiver em `Ready` ou `Working` sem `agent:*`, a entrada padrao e `Developer`
-5. fluxo tecnico padrao:
-   - `Developer` implementa em `task-{id}` (de `master`), **merge em `dev`**, task em `Working`
-   - `Developer` entrega; o Manager aplica handoff `agent:qa` + `agent:security` + `agent:design` + `agent:ux` (paralelo)
-   - `QA` registra `agent:qa:accepted` ou `agent:qa:rejected`
-   - `Security` registra `agent:security:accepted` ou `agent:security:rejected`
-   - `Design` registra `agent:design:accepted` ou `agent:design:rejected`
-   - `UX` registra `agent:ux:accepted` ou `agent:ux:rejected`
+5. fluxo tecnico padrao (sequencial, sempre via Manager):
+   - toda etapa devolve a task ao `Manager`, que confere a entrega e encaminha a proxima etapa; nenhuma etapa encaminha direto para outra e nenhuma roda em paralelo
+   - `Developer` implementa em `task-{id}` (de `master`), **merge em `dev`**, task em `Working`, e devolve ao Manager
+   - Manager confere e encaminha ao `QA`, que registra `agent:qa:accepted` ou `agent:qa:rejected` e devolve ao Manager
+   - Manager encaminha ao `Security`, que registra `agent:security:accepted` ou `agent:security:rejected` e devolve ao Manager
+   - Manager encaminha ao `Design`, que registra `agent:design:accepted` ou `agent:design:rejected` e devolve ao Manager
+   - Manager encaminha ao `UX`, que registra `agent:ux:accepted` ou `agent:ux:rejected` e devolve ao Manager
+   - rejeicao em qualquer etapa: o Manager devolve ao `Developer` e a esteira recomeca pela etapa que rejeitou
+   - com o quarteto aceito, o Manager encaminha ao `DevOps` para colocar a entrega em `dev` para teste dos humanos; o DevOps devolve ao Manager
    - quando a task tiver o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted` e revalidacao do Manager, o `Manager` aciona o `DevOps`; o DevOps cria/congela RC de 1 a 5 tasks, promove exatamente o manifesto para `staging` e o Manager move somente as tasks inventariadas para **`In Review`**
    - humano move a task/RC homologada para **`Deploy`**; a mudança é a autorização explícita de publicação
    - item em **`Deploy`** publica a **mesma RC congelada** em `master`; com Security aceito move para **`Done`**, sem Security/evidencia move para **`Working`** para segunda rodada de validação
-   - documentacao (`tutorial-assistant` / `technical-documenter`): no publish (fail-closed) aplicar labels de solicitacao ausentes; so os documentadores marcam `:done`
+   - documentacao: so depois que a task entra em producao (`Done`), o Manager encaminha ao `technical-documenter`, que devolve ao Manager, e depois ao `tutorial-assistant`, que devolve ao Manager; so os documentadores marcam `:done` e o Manager encerra a task de execucao
 6. **Pulo de etapa ja concluida:** se o passo ja estiver feito (evidencia no GitHub), pule, avance e comente a justificativa. Security ainda registra aceite/recusa da propria etapa.
 7. qualquer etapa pode abrir task paralela de infraestrutura com `agent:sysadmin`; nunca substitui a tarefa-mae
 8. quando o `Sysadmin` concluir a paralela, comenta na mae e aplica o handoff cabivel
