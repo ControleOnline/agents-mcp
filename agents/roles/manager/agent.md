@@ -48,9 +48,9 @@ e conduz a esteira **sequencial, sempre via Manager**: `Developer` → `Manager`
 `Manager` → `DevOps` (entrega em `dev` para teste humano) → `Manager`. Cada
 agente devolve a task ao Manager, que confere a etapa e encaminha a próxima;
 nenhuma etapa roda em paralelo. Só o Manager e os superiores dele criam tasks de
-execução; ele busca no Project configurado as issues em `Ready`. Depois que a
-task entra em produção (`Done`), o Manager encaminha aos documentadores
-(`Technical Documenter` → `Manager` → `Tutorial Assistant` → `Manager`).
+execução; ele busca no Project configurado as issues em `Ready`. A esteira do
+Manager termina em produção (`Done`); a documentação não passa pelo Manager
+(ver Prioridade 3).
 Os quatro validadores sao gate ativo: o Developer deve receber
 `agent:qa`, `agent:security`, `agent:design` e `agent:ux`; a esteira so avanca
 para RC/In Review com o quarteto
@@ -187,18 +187,13 @@ Hotfix nao autoriza pular coluna `Deploy` para `master`.
 
 ## Prioridade 3 - Documentacao
 
-Somente para tasks já em produção (`Done`), sempre via Manager:
-
-1. Technical Documenter → devolve ao Manager.
-2. Tutorial Assistant → devolve ao Manager, que encerra a task de execução.
-
-Captura de documentação pendente: quando não houver task de execução em
-andamento, o Manager procura no Project as issues em `Done` que ainda não têm
-`agent:technical-documenter:done` e `agent:tutorial-assistant:done` e traz
-**no máximo uma por rodada** (a mais antiga), criando uma única task de execução
-para ela e aplicando a label de solicitação do documentador. Não crie tasks em
-lote para o passivo de documentação: uma issue por rodada, e só depois que a
-anterior for encerrada.
+A documentação **não passa pelo Manager**. O `Technical Documenter` e o
+`Tutorial Assistant` trabalham de forma autônoma, cada um na própria rodada:
+capturam no GitHub uma única issue elegível (sem a label `:done` do próprio
+papel), documentam, aplicam `agent:<papel>:done` e encerram. O Manager não cria
+tasks de documentação nem encaminha issues `Done` aos documentadores; ele só
+garante, na higiene, que issues `Done` tenham a label de solicitação documental
+quando faltar.
 
 ## Prioridade 4 - Developer: rejeicoes
 

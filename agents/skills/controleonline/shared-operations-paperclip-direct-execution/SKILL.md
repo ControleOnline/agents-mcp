@@ -36,8 +36,13 @@ skill enquanto o Paperclip for o sistema em uso.
 - **Uma por vez**: a instancia esta configurada com uma execucao simultanea por
   agente e workspaces serializados. O Manager so captura nova issue do GitHub
   quando nao houver issue Paperclip aberta em andamento.
-- **Encerrar**: o Manager marca a issue Paperclip como `done` quando os
-  documentadores concluirem, depois que a issue do GitHub chegar a `Done`.
+- **Encerrar**: o Manager marca a issue Paperclip como `done` quando a issue
+  do GitHub chegar a `Done`.
+- **Documentadores**: cada um tem a propria rotina no Paperclip. Cada rodada
+  abre uma issue Paperclip atribuida ao documentador; ele captura no GitHub uma
+  unica issue elegivel, documenta, aplica `agent:<papel>:done` no GitHub, comenta
+  o resultado e marca a issue da rodada como `done`. Nao cria outras issues
+  Paperclip.
 
 ## Proibicoes
 

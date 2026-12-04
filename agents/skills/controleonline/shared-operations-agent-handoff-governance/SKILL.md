@@ -25,7 +25,7 @@ handoff textual ou commit apenas local não são entrega.
    - quando a task tiver o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted` e revalidacao do Manager, o `Manager` aciona o `DevOps`; o DevOps cria/congela RC de 1 a 5 tasks, promove exatamente o manifesto para `staging` e o Manager move somente as tasks inventariadas para **`In Review`**
    - humano move a task/RC homologada para **`Deploy`**; a mudança é a autorização explícita de publicação
    - item em **`Deploy`** publica a **mesma RC congelada** em `master`; com Security aceito move para **`Done`**, sem Security/evidencia move para **`Working`** para segunda rodada de validação
-   - documentacao: so depois que a task entra em producao (`Done`), o Manager encaminha ao `technical-documenter`, que devolve ao Manager, e depois ao `tutorial-assistant`, que devolve ao Manager; so os documentadores marcam `:done` e o Manager encerra a task de execucao
+   - documentacao: fora da esteira do Manager. O `technical-documenter` e o `tutorial-assistant` capturam sozinhos, a cada rodada, **uma** issue elegivel (sem o `:done` do proprio papel), documentam, aplicam `agent:<papel>:done` e encerram a propria execucao; so os documentadores marcam `:done`
 6. **Pulo de etapa ja concluida:** se o passo ja estiver feito (evidencia no GitHub), pule, avance e comente a justificativa. Security ainda registra aceite/recusa da propria etapa.
 7. qualquer etapa pode abrir task paralela de infraestrutura com `agent:sysadmin`; nunca substitui a tarefa-mae
 8. quando o `Sysadmin` concluir a paralela, comenta na mae e aplica o handoff cabivel

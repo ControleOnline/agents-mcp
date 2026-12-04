@@ -31,15 +31,22 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
 
 - Somente o **Manager** e os superiores dele (CEO, CTO) criam tasks de execução
   para os agentes, qualquer que seja o sistema que executa os agentes.
+  Exceção: os documentadores (abaixo).
 - O Manager busca no GitHub Project configurado em `config/ecosystem.config.json`
   as issues em `Ready` e cria **uma** task de execução por issue, referenciando-a
   (link e número), sem duplicar: antes de criar, pesquise se já existe task
   aberta para a mesma issue.
-- Os demais agentes (Developer, QA, Security, Design, UX, DevOps, SysAdmin,
-  Technical Documenter, Tutorial Assistant) **não criam tasks de execução** e
+- Os demais agentes (Developer, QA, Security, Design, UX, DevOps, SysAdmin)
+  **não criam tasks de execução** e
   não capturam issues do GitHub por conta própria: executam a task que o Manager
   atribuiu, leem no GitHub apenas a issue referenciada por ela e devolvem a task
   ao Manager ao concluir a própria etapa.
+- **Documentadores são autônomos**: `Technical Documenter` e `Tutorial
+  Assistant` não dependem do Manager. Cada execução própria (rodada) captura no
+  GitHub **exatamente uma** issue elegível pelas regras do papel (sem a label
+  `agent:<papel>:done`), produz a documentação, aplica `agent:<papel>:done`,
+  remove a label de solicitação e encerra a execução. Nunca mais de uma issue
+  por execução; com bloqueio, comentam na issue e não marcam `:done`.
 - O Manager trabalha uma issue por vez: só captura nova issue de `Ready` quando
   não houver task de execução em andamento.
 - Como esses conceitos se mapeiam no sistema de execução em uso está na skill
