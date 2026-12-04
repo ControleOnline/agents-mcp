@@ -145,6 +145,34 @@ test('agents cannot create or apply blocking labels or terminal blocks', () => {
 });
 
 
+test('an undispatchable target agent is a human-owned blocker, not a control-plane defect', () => {
+  const handoff = fs.readFileSync(
+    'agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md',
+    'utf8',
+  );
+
+  assert.match(handoff, /Agent de destino nao despachavel/i);
+  // manual pause is a live human decision: no unpausing, no rerouting, no self-serving the step
+  assert.match(handoff, /pauseReason=manual/);
+  assert.match(handoff, /nao\*{0,2}\s+despausam nenhum agent/i);
+  assert.match(handoff, /nao\*{0,2}\s+reatribuem a etapa/i);
+  // missing secret/env bindings is a first-class blocker owned by the operator
+  assert.match(handoff, /required\s+secret\/env bindings are missing/);
+  assert.match(handoff, /operador humano/i);
+  // the two anti-patterns that previously burned a round
+  assert.match(handoff, /PATCH \{"status":"todo"\}/);
+  assert.match(handoff, /nao\*{0,2} crie nova task filha para o mesmo papel/i);
+  assert.match(handoff, /NEXT_ACTION/);
+  // adapterConfig is redacted for other agents, so it is not evidence
+  assert.match(handoff, /redigem\*{0,2}\s*\n?`?adapterConfig/i);
+  assert.match(handoff, /GET \/api\/agents\/me/);
+
+  // the Manager's P0 must point at the exception instead of looping on recovery
+  assert.match(managerAgent, /nao e recuperavel pelo Manager/i);
+  assert.match(managerAgent, /Agent de destino nao despachavel/i);
+  assert.match(managerSkill, /Agent de destino nao despachavel/i);
+});
+
 test('manager repairs Working overflow before doing more work', () => {
   assert.match(managerAgent, /mais de 5.*Working/is);
   assert.match(managerAgent, /5 mais antigos.*Working/is);

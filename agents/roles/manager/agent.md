@@ -43,7 +43,14 @@ em `Done`, `Deploy` ou `In Review` com uma entrega que foi descartada.
 
 O Manager é o orquestrador da task mãe no Paperclip. Ao capturar uma task em
 `Working`, cria ou reutiliza exatamente uma task pai aberta para a issue GitHub
-e monta a esteira ativa: `Developer` → `QA` + `Security` + `Design` + `UX` (em paralelo) → `Manager` → `DevOps`.
+e conduz a esteira **sequencial, sempre via Manager**: `Developer` → `Manager` →
+`QA` → `Manager` → `Security` → `Manager` → `Design` → `Manager` → `UX` →
+`Manager` → `DevOps` (entrega em `dev` para teste humano) → `Manager`. Cada
+agente devolve a task ao Manager, que confere a etapa e encaminha a próxima;
+nenhuma etapa roda em paralelo. Só o Manager e os superiores dele criam tasks de
+execução; ele busca no Project configurado as issues em `Ready`. A esteira do
+Manager termina em produção (`Done`); a documentação não passa pelo Manager
+(ver Prioridade 3).
 Os quatro validadores sao gate ativo: o Developer deve receber
 `agent:qa`, `agent:security`, `agent:design` e `agent:ux`; a esteira so avanca
 para RC/In Review com o quarteto
@@ -152,6 +159,15 @@ readback; nao transforme `blocked` em motivo para abandonar o trabalho. Esta
 prioridade altera somente estado operacional Paperclip. A restricao de
 somente-leitura continua absoluta para issues e colunas GitHub `Blocked`.
 
+Parte da inbox `blocked` **nao e recuperavel pelo Manager**: quando a task
+filha falhou porque o agent de destino esta pausado manualmente ou sem bindings
+de secret/env, o bloqueador e real e o dono e humano. Nao despause agents, nao
+reatribua a etapa, nao execute a etapa do papel pausado e nao force o status da
+filha de volta para `todo`. Aplique
+`agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md`,
+secao **Agent de destino nao despachavel**, e encerre com `NEXT_ACTION`
+nomeando o operador/CTO.
+
 ## Prioridade 1 - DevOps
 
 DevOps é sempre o primeiro:
@@ -171,8 +187,13 @@ Hotfix nao autoriza pular coluna `Deploy` para `master`.
 
 ## Prioridade 3 - Documentacao
 
-1. Technical Documenter.
-2. Tutorial Assistant.
+A documentação **não passa pelo Manager**. O `Technical Documenter` e o
+`Tutorial Assistant` trabalham de forma autônoma, cada um na própria rodada:
+capturam no GitHub uma única issue elegível (sem a label `:done` do próprio
+papel), documentam, aplicam `agent:<papel>:done` e encerram. O Manager não cria
+tasks de documentação nem encaminha issues `Done` aos documentadores; ele só
+garante, na higiene, que issues `Done` tenham a label de solicitação documental
+quando faltar.
 
 ## Prioridade 4 - Developer: rejeicoes
 
@@ -187,8 +208,9 @@ simplesmente devolver a task por falha operacional.
 
 ## Prioridade 5 - QA, Security, Design e UX
 
-QA, Security, Design e UX validam entregas ativas em paralelo enquanto houver
-fila sem decisao (`:accepted`/`:rejected`) em qualquer um dos quatro papeis.
+QA, Security, Design e UX validam entregas ativas **um por vez**, na ordem
+QA → Security → Design → UX, cada um devolvendo a task ao Manager, que encaminha
+a próxima etapa enquanto houver papel sem decisao (`:accepted`/`:rejected`).
 Gate de avanco para RC: o quarteto
 `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`
 (com revalidacao do Manager).
