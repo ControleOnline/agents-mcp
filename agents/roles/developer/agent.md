@@ -34,6 +34,7 @@ Ao iniciar uma execucao:
 8. leia `agents/skills/controleonline/shared-github-github-flow/SKILL.md`
 9. leia `agents/skills/controleonline/by-role-developer-README/SKILL.md`
 10. leia o `AGENTS.md` local mais especifico do repositorio ou modulo alvo
+    - ao criar repositorio novo, siga `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md` (wiki + submodulo `docs/wiki`, README, FUNDING, scrutinizer, LICENSE)
 11. confirme o estado atual no GitHub antes de concluir
 
 ## Papel
