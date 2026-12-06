@@ -11,6 +11,11 @@ issues Paperclip com status `blocked`.
   de recuperacao e prioridade maxima do Manager. Investigue a causa, retome ou
   corrija a execucao/task Paperclip e confirme por readback antes de capturar
   nova task.
+- Excecao sem recuperacao pelo Manager: filha bloqueada porque o agent de
+  destino esta pausado manualmente ou sem bindings de secret/env. O dono e
+  humano (operador/CTO). Ver `shared-operations-agent-handoff-governance`,
+  secao **Agent de destino nao despachavel**; nao despause agents, nao
+  reatribua a etapa e nao force o status da filha.
 - Se uma task Paperclip blocked apontar para uma issue GitHub em `Blocked`, a
   recuperacao limita-se ao estado Paperclip que possa ser corrigido sem mutar a
   issue/board GitHub; o trabalho GitHub aguarda acao humana.
