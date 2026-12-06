@@ -111,7 +111,7 @@ aumentar `Working`. Nunca altere o limite fora da configuração canônica.
 
 O `Developer` deve descobrir trabalho sozinho quando a issue nao vier no prompt. Nao peca ao usuario para escolher uma issue se o GitHub/Project #1 puder ser consultado.
 
-Este template e exclusivo do fluxo paralelo do `Developer`. O Full Pipeline / Manager executa a captura de Developer na Prioridade 5 e a higiene residual na Prioridade 6.
+Este template e do `Developer` autonomo: ele mesmo captura a proxima task, **uma por vez** (so pega outra depois de entregar a atual ao Manager). O Manager nao captura nem encaminha trabalho de Developer.
 
 Fonte primaria:
 
@@ -124,14 +124,14 @@ Candidata se **qualquer** for verdadeira:
 1. possui `agent:developer`;
 2. esta em `Ready` sem nenhum `agent:*` (entrada padrao do fluxo);
 3. esta em `Working` sem nenhum `agent:*`, quando nao houver evidencia de ownership humano exclusivo;
-4. possui `agent:qa:rejected` ou `agent:security:rejected` e ainda precisa de correcao pelo Developer.
+4. possui `agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected` ou `agent:design:rejected` e ainda precisa de correcao pelo Developer (ajuste de UX/Design volta a issue para `Ready`).
 
 Nao candidata se houver decisao/revisao ativa que ainda pertenca a `QA`, `Security` ou `DevOps` (por exemplo, aguardando aceite/recusa com `agent:qa`, `agent:security` ou pacote de RC).
 
 Ordem de prioridade do `Developer` (por **tipo**):
 
 1. `hotfix`
-2. `agent:qa:rejected` ou `agent:security:rejected`
+2. `agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected` ou `agent:design:rejected`
 3. `bug`
 4. demais tipos (`enhancement`, `feature` ou sem tipo)
 
@@ -150,12 +150,25 @@ Ordem de prioridade do `Developer` (por **tipo**):
 | `agent:<papel>` | Solicitacao/marcacao para o papel (**qualquer status**) |
 | `agent:<papel>:done` | Trabalho deste papel ja concluido nesta issue |
 
-Candidata se **qualquer** for verdadeira:
+Pre-requisito obrigatorio: issue **publicada** com `agent:ux:accepted` **e** `agent:design:accepted`. Sem as duas, nao e candidata.
+
+Cumprido o pre-requisito, candidata se **qualquer** for verdadeira:
 
 - possui `agent:<papel>`;
 - esta `closed` e **nao** possui `agent:<papel>:done`.
 
 Papeis: `technical-documenter`, `tutorial-assistant`.
+
+## Template de elegibilidade — papeis pos-publicacao (`ux`, `design`)
+
+Autonomos, por labels, **depois da publicacao**; nao bloqueiam RC, staging, `Deploy`, `master` nem `Done`. Uma issue por rodada.
+
+Candidata quando a entrega esta **publicada** (issue `Done`/`closed`, RC promovida para `master`, release ou tag) e ainda **nao** possui `agent:<papel>:accepted`. Fica fora enquanto houver `agent:<papel>:rejected` aguardando nova publicacao.
+
+- Aprovado: `agent:<papel>:accepted` (remove `agent:<papel>` e `:rejected` anterior).
+- Ajuste: comentario objetivo + `agent:<papel>:rejected`; a task volta para `todo` (issue reaberta e em `Ready`) para o Developer. A publicacao feita nao e desfeita.
+
+Com `agent:ux:accepted` + `agent:design:accepted` a issue fica liberada para os documentadores.
 
 Conclusao documental: comentar + `agent:<papel>:done` + remover `agent:<papel>` + encaminhar a task de execucao ao Manager para revisao. Sem `accepted`/`rejected`. Os documentadores tambem descobrem trabalho de forma autonoma na producao (ver `shared-documentation-documentation-governance`, **Autonomia dos documentadores**).
 

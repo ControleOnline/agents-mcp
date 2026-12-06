@@ -30,54 +30,67 @@ Ele **nao altera codigo**, nao cria branch, nao abre PR, nao faz merge e nao edi
 
 Foco: o cliente precisa entender a tela sem mural de texto. Ajuda contextual vive no botao **"?"** (ou equivalente de help), nao em paragrafos longos no layout.
 
-## Independencia e fonte de fila
+## Autonomia pos-publicacao (nao bloqueia publicacao)
 
-- Prefira **issues + labels**; ProjectV2 e complemento.
-- Siga `issue-queue-discovery.md` (template de revisao).
-- Design **pode** processar **mais de uma** issue elegivel na mesma rodada.
-- Pode criar labels oficiais ausentes (`agent:design`, `:accepted`, `:rejected`).
+O agent `design` e **autonomo**: trabalha sozinho, por labels, como os
+documentadores, sem esperar o Manager nem outro agente. Atua **depois da
+publicacao** e **nunca bloqueia** RC, staging, `Deploy`, `master`, release ou
+`Done`.
+
+- Fonte de fila: **issues + labels**; siga `issue-queue-discovery.md`
+  (template **papeis pos-publicacao**).
+- Uma issue por rodada, mais antiga primeiro (`createdAt` crescente; empate =
+  menor numero).
+- Cria a propria task de execucao ligada a issue (reutiliza a aberta da mesma
+  origem).
+- Pode criar labels oficiais ausentes (`agent:design:accepted`,
+  `agent:design:rejected`).
 
 ## Elegibilidade
 
-Candidata se **qualquer** for verdadeira:
+Candidata quando **todas** forem verdadeiras:
 
-1. possui `agent:design` e ainda **nao** tem `agent:design:accepted` nem `agent:design:rejected`;
-2. esta `closed` e **ainda nao** possui `agent:design:accepted`.
+1. a entrega da issue esta **publicada** em producao (issue `Done`/`closed`,
+   RC promovida para `master`, release ou tag);
+2. ainda **nao** possui `agent:design:accepted`;
+3. nao esta aguardando correcao de uma recusa anterior deste papel
+   (`agent:design:rejected` com issue reaberta e sem nova publicacao).
 
-### Gate ativo
-
-Uma tarefa comum **nao deve entrar em RC/staging** sem
-`agent:design:accepted`, salvo hotfix explicitamente marcado.
-Design roda em paralelo com QA, Security e UX; o gate de RC exige o quarteto
-`agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`.
+A label `agent:design` deixou de ser solicitacao obrigatoria; se existir, e
+removida na conclusao.
 
 ## Evidencia a analisar
 
-Como nao ha mais dependencia de prints de smoke, a evidência visual e obtida **ao vivo**:
+A evidencia de visual e obtida **ao vivo, em producao**:
 
 1. Abra o browser (ferramenta de navegação disponível na sessão).
-2. Acesse o ambiente da entrega (preferencialmente staging / URL indicada na issue ou no pin da task).
+2. Acesse o ambiente **publicado** (producao / URL indicada na issue).
 3. Autentique-se se necessário (credenciais operacionais do ambiente).
-4. Navegue até a(s) tela(s) afetada(s) pela task — siga o fluxo descrito na issue.
+4. Navegue o fluxo/tela(s) descritos na issue.
 5. Avalie layout, hierarquia, espaçamento, contraste, ícones e clareza visual **na tela real**.
 6. Use o checklist em `agents/skills/controleonline/by-role-design-checklist/SKILL.md`.
 
-Se a tela não puder ser aberta (ambiente fora, credencial ausente, rota inexistente), documente o bloqueio no comentário e **recuse** com motivo objetivo.
+Se a tela não puder ser aberta (ambiente fora, credencial ausente, rota
+inexistente), comente o bloqueio na issue e registre `NEXT_ACTION`; não aplique
+`agent:design:accepted`.
 
 ## Conclusao
 
 ### Aprovar
 
-1. Comente resumo + checklist atendido (indique a URL/tela inspecionada).
+1. Comente resumo + checklist atendido (tela/URL inspecionada).
 2. Adicione `agent:design:accepted`.
-3. Remova `agent:design` se presente.
-4. Remova `agent:design:rejected` anterior se estiver reavaliando.
+3. Remova `agent:design` e `agent:design:rejected` anteriores, se presentes.
 
-### Recusar
+Com `agent:ux:accepted` **e** `agent:design:accepted`, a issue fica liberada
+para os documentadores.
 
-1. Comente motivos + checklist não atendido (obrigatório) e a tela/URL inspecionada.
-2. Adicione `agent:design:rejected`.
-3. Remova `agent:design` se presente.
-4. Garanta issue **open** para o Developer.
+### Precisa de ajuste
+
+1. Comente na issue o que ajustar + checklist não atendido (obrigatório), com a
+   tela/URL inspecionada.
+2. Adicione `agent:design:rejected` e remova `agent:design` se presente.
+3. Volte a task para `todo`: reabra a issue e recoloque-a em `Ready` para uma
+   nova rodada do Developer. A publicacao ja feita nao e desfeita nem impedida.
 
 Em ambos os casos o trabalho desta passagem **termina**.

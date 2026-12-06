@@ -87,7 +87,7 @@ A skill `github-flow.md` e a fonte canonica de:
 - entrega do Developer em **`dev`** por **merge** (sem PR)
 - proibicao de PR para `Developer`, `QA` e `Security` no fluxo normal
 - `staging` = tasks individuais promovidas pelo `DevOps` (sem pacote agregado)
-- apos `Deploy`: `DevOps` mescla somente a branch da task → `master`; com quarteto → `Done`, sem quarteto → `Working` para segunda validacao
+- apos `Deploy`: `DevOps` mescla somente a branch da task → `master`; com o par QA+Security → `Done`, sem o par → `Working` para segunda validacao
 
 Todo agent que toque em branch, integracao ou promocao deve seguir essa skill.
 
@@ -96,5 +96,6 @@ Todo agent que toque em branch, integracao ou promocao deve seguir essa skill.
 - `Developer` entrega em **`dev`**, sem PR
 - `QA` / `Security` decidem por labels; evidencia = merge em **`dev`**
 - recusa: Developer corrige e re-mergeia em **`dev`**
-- `DevOps` promove cada task individual para **`staging`**, `In Review` → `Deploy` → `master`; com quarteto → `Done`, sem quarteto → `Working` para segunda validacao
+- `DevOps` promove cada task individual para **`staging`**, `In Review` → `Deploy` → `master`; com o par QA+Security → `Done`, sem o par → `Working` para segunda validacao
+- `UX` / `Design` revisam depois da publicacao, sem bloquear; documentadores so apos os dois aceites
 - nenhum agent fecha task no lugar do rito humano/board quando aplicavel

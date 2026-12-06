@@ -136,11 +136,13 @@ que a task esta no inventario.
 
 - branch de trabalho: `task-{id_issue}` derivada de `master`
 - a branch `task-{id_issue}` nasce **sempre** do `master` (nunca de `dev`) e entra em **`dev`** por **PR** `task-{id_issue}` → `dev`; para chegar ao `master`, só por RC criada a partir do `master` com manifesto
-- `QA`, `Security`, `Design` e `UX` sao validadores ativos em paralelo: criam
-  labels `:accepted`/`:rejected` e participam do gate de staging/RC
-- O gate de RC exige o quarteto `agent:qa:accepted` + `agent:security:accepted` +
-  `agent:design:accepted` + `agent:ux:accepted` antes da revalidacao do `Manager`
-- `DevOps` reúne tecnicamente de 1 a 5 tasks com o quarteto aceito em uma RC congelada `rc/X.Y.Z-rc.N`, sem criar task pai
+- `Developer` é autônomo: pega sozinho a próxima task dele, uma por vez, e entrega ao `Manager`
+- `Manager` envia para `QA` e `Security` (um por vez), recebe o retorno e, com os dois aprovados, manda ao humano
+- O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted` antes da revalidacao do `Manager`
+- `UX` e `Design` são autônomos e atuam **depois da publicação**, por labels; não bloqueiam a publicação. Ajuste pedido volta a task para `todo` (issue reaberta em `Ready`)
+- Documentadores só pegam tasks publicadas com `agent:ux:accepted` + `agent:design:accepted`
+- `DevOps` é autônomo nos momentos definidos (merge em `dev`, staging, RC para `master`, release) e passa adiante
+- `DevOps` reúne tecnicamente de 1 a 5 tasks com o par aceito em uma RC congelada `rc/X.Y.Z-rc.N`, sem criar task pai
 - a RC nasce do `master`, possui manifesto imutável de SHAs e é homologada como composição em `staging`
 - humano confere staging e move as tasks homologadas para **`Deploy`**
 - `DevOps` promove **a mesma RC congelada** diretamente para `master`; `staging` nunca é origem de master
@@ -168,8 +170,9 @@ Labels oficiais de review na task:
 - `agent:design:accepted` / `agent:design:rejected`
 - `agent:ux:accepted` / `agent:ux:rejected`
 
-Os quatro validadores sao gate de `staging`, `In Review`, `Deploy` e `Done`
-(excecao: hotfix e governanca estrutural de `agents-mcp`).
+`QA` e `Security` sao gate de `staging`, `In Review`, `Deploy` e `Done`
+(excecao: hotfix e governanca estrutural de `agents-mcp`). `Design` e `UX` nao
+sao gate: revisam depois da publicacao e liberam a documentacao.
 
 Regras obrigatorias:
 
@@ -188,7 +191,8 @@ Regras obrigatorias:
 
 ### Validadores ativos; GitHub Actions nao decide gate
 
-- `QA`, `Security`, `Design` e `UX` capturam fila, aplicam labels e participam do gate.
+- `QA` e `Security` recebem a task do Manager, aplicam labels e participam do gate.
+- `Design` e `UX` capturam sozinhos tasks publicadas e aplicam labels, sem gate.
 - GitHub Actions, checks de PR e workflows não aprovam, reprovam, bloqueiam nem
   substituem decisao de QA/Design/UX/Security.
 - A decisao de cada validador e local no workspace Paperclip, com evidencia
@@ -215,14 +219,12 @@ Ordem:
 1. P1 DevOps
 2. P2 Hotfix
 3. P3 Revisao de documentacao (documentadores autonomos entregam; Manager revisa)
-4. P4 Developer — rejeicoes de QA/Security
-5. P5 Security
-6. P6 Developer — novas tarefas
+4. P4 Developer — rejeicoes de QA/Security/UX/Design (capturadas pelo proprio Developer)
+5. P5 QA e Security (um por vez, via Manager)
+6. P6 Developer — novas tarefas (capturadas pelo proprio Developer)
 7. P7 Higiene residual + board
 
-O Manager, ao chegar em P4 ou P6 com trabalho elegivel, **le e executa** `agents/roles/developer/agent.md` sobre exatamente uma issue elegivel. Em P4, somente corrige rejeicoes de QA/Security; em P6, captura novos desenvolvimentos. Nao inventa rito proprio de codigo.
-
-Developer executado de forma standalone (prompt direto no papel) continua podendo capturar a propria fila; isso nao cria um segundo pipeline nem autoriza higiene a rodar na frente da implementacao.
+P4 e P6 sao a fila do Developer autonomo: ele pega sozinho exatamente uma issue elegivel por vez (rejeicoes antes de novos desenvolvimentos) e entrega ao Manager. O Manager nao captura, nao encaminha e nao executa o papel de Developer.
 
 ## Mode de Acao do Agent (Full Pipeline / Manager)
 
@@ -233,26 +235,27 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do Manager**
 
 1. **P1 DevOps**
    - Se existir RC homologada cujas tasks estejam em `Deploy`, promover exatamente essa RC congelada para `master`
-   - Senao, montar RC técnica de 1 a 5 tasks com o quarteto aceito (`qa`+`security`+`design`+`ux`), congelar manifesto e promover o snapshot para `staging` + `In Review`
+   - Senao, montar RC técnica de 1 a 5 tasks com o par aceito (`qa`+`security`), congelar manifesto e promover o snapshot para `staging` + `In Review`
    - `Deploy` autoriza a publicação da composição já homologada; não autoriza recompor SHAs
    - RC é artefato técnico, nunca task/issue agregadora
 2. **P2 Hotfix**
    - Validar ou promover task `hotfix` ja implementada (Security / DevOps → staging)
    - Implementacao de hotfix e P6 Developer, nao P2
 3. **P3 Revisao de documentacao**
-   - `Technical Documenter` e `Tutorial Assistant` sao autonomos: pegam o que esta em producao, criam a propria task de execucao e documentam sem depender do Manager
+   - `Technical Documenter` e `Tutorial Assistant` sao autonomos: pegam o que esta em producao com `agent:ux:accepted` + `agent:design:accepted`, criam a propria task de execucao e documentam sem depender do Manager
    - Ao concluir, encaminham a task ao Manager, que revisa e aprova ou devolve com comentarios
    - Layout rico obrigatorio: `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 4. **P4 Developer — rejeicoes**
-   - Corrigir issues com `agent:qa:rejected` ou `agent:security:rejected`
+   - O proprio Developer corrige issues com `agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected` ou `agent:design:rejected`
    - A correcao vai ate a entrega publicavel: o Developer deve resolver falhas de workflow, Actions, build, branch, merge ou evidencia que impeçam a entrega
    - Se o workflow/build estiver falhando, deve investigar, corrigir, repetir a execucao, rerotear ou reconstruir a etapa; se o problema for a publicacao/deploy, deve encaminhar ao DevOps com evidencia objetiva
    - Uma correcao por rodada, antes de qualquer nova validacao
-5. **P5 Validadores (QA + Security + Design + UX)**
-   - QA, Security, Design e UX validam a entrega ativa em paralelo
+5. **P5 QA e Security**
+   - O Manager envia a entrega a QA e depois a Security, um por vez; com os dois aprovados, manda ao humano
+   - UX e Design nao entram aqui: revisam depois da publicacao, sem bloquear
 6. **P6 Developer — novos desenvolvimentos**
-   - Exatamente uma issue elegivel
-   - Branch `task-{id}` a partir de `master`, merge em `dev`, handoff para Security
+   - O proprio Developer pega exatamente uma issue elegivel, uma por vez
+   - Branch `task-{id}` a partir de `master`, merge em `dev`, entrega ao Manager
 7. **P7 Higiene residual + board**
    - Somente com P1–P6 sem acao executavel
 
@@ -264,7 +267,7 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do Manager**
 - Dentro da mesma prioridade funcional, selecione a task elegivel mais antiga por `createdAt` crescente; em empate, use o menor numero da issue.
 - `updatedAt` serve apenas como evidencia de atividade e nunca reposiciona uma task na fila.
 - SysAdmin **nao** participa deste mode (deve continuar rodando em paralelo em automacao separada).
-- **Developer participa deste mode como P4 para rejeicoes e P6 para novos desenvolvimentos.** Nao avance para P5 enquanto existir rejeicao elegivel; nao avance para P7 enquanto existir trabalho elegivel em P1–P6.
+- **P4 e P6 sao a fila do Developer autonomo** (rejeicoes antes de novos desenvolvimentos); o Manager nao as executa. Nao avance para P7 enquanto existir trabalho elegivel em P1–P6.
 - Falha operacional em P4 ou P6 nao autoriza fallback para higiene.
 - Sempre confirme o estado real no GitHub / Project #1 antes de agir.
 - Siga integralmente as fontes canonicas de cada papel (`agents/roles/*/agent.md` e skills referenciadas).
