@@ -18,7 +18,7 @@ execucao direta pelo Paperclip.
 
 O fluxo do `Developer` roda em paralelo e nao faz parte do Full Pipeline / Manager. O Manager nao implementa codigo de produto.
 
-Excecao `agents-mcp`: Manager e CTO podem editar documentacao, governanca, runners e workflows deste repositorio quando a falha for estrutural. A
+Excecao `agents-mcp`: o CTO pode editar documentacao, governanca, runners e workflows deste repositorio quando a falha for estrutural; o Manager so cria a task para o CTO. A
 publicacao de governanca do proprio `agents-mcp` e direta: commit remoto e
 estado da issue/board comprovados encerram a entrega; nao aguarda Security,
 QA, Design, UX ou aprovacao humana.

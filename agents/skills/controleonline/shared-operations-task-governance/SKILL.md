@@ -45,10 +45,15 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
   Assistant` não dependem do Manager. Cada execução própria (rodada) captura no
   GitHub **exatamente uma** issue elegível pelas regras do papel (sem a label
   `agent:<papel>:done`), produz a documentação, aplica `agent:<papel>:done`,
-  remove a label de solicitação e encerra a execução. Nunca mais de uma issue
-  por execução; com bloqueio, comentam na issue e não marcam `:done`.
-- O Manager trabalha uma issue por vez: só captura nova issue de `Ready` quando
-  não houver task de execução em andamento.
+  remove a label de solicitação e encaminha a task ao Manager para revisão; o
+  Manager aprova e encerra, ou devolve com comentário, removendo `:done` e
+  recolocando `agent:<papel>`. Nunca mais de uma issue por execução; com
+  bloqueio, comentam na issue e não marcam `:done`.
+- O Manager só cria e encaminha tasks (e revisa as entregas devolvidas a ele);
+  não executa a etapa de outro papel.
+- **Uma task por vez por executor**: cada agente executor tem no máximo uma
+  task de execução ativa por vez. O Manager só encaminha nova task a um
+  executor quando a anterior dele tiver sido devolvida.
 - Como esses conceitos se mapeiam no sistema de execução em uso está na skill
   de operação desse sistema, não nesta governança.
 
@@ -63,8 +68,8 @@ prioridade elegível e executável:
 - não implemente a task como se fosse Developer, QA, Security, Design, UX ou
   DevOps quando houver subordinado elegível;
 - se não puder atribuir por falta de permissão, agente elegível ou mecanismo de
-  atribuição disponível, execute a ação necessária sob o papel de Manager e
-  registre a razão objetiva;
+  atribuição disponível, não execute a etapa no lugar do papel: registre a
+  razão objetiva e `NEXT_ACTION` nomeando o responsável (CTO/operador);
 - atribuir não encerra a task: confirme a atribuição e mantenha o estado da
   task coerente com o trabalho realmente iniciado.
 

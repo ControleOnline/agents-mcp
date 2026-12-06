@@ -25,7 +25,7 @@ handoff textual ou commit apenas local não são entrega.
    - quando a task tiver o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted` e revalidacao do Manager, o `Manager` aciona o `DevOps`; o DevOps cria/congela RC de 1 a 5 tasks, promove exatamente o manifesto para `staging` e o Manager move somente as tasks inventariadas para **`In Review`**
    - humano move a task/RC homologada para **`Deploy`**; a mudança é a autorização explícita de publicação
    - item em **`Deploy`** publica a **mesma RC congelada** em `master`; com Security aceito move para **`Done`**, sem Security/evidencia move para **`Working`** para segunda rodada de validação
-   - documentacao: fora da esteira do Manager. O `technical-documenter` e o `tutorial-assistant` capturam sozinhos, a cada rodada, **uma** issue elegivel (sem o `:done` do proprio papel), documentam, aplicam `agent:<papel>:done` e encerram a propria execucao; so os documentadores marcam `:done`
+   - documentacao: fora da esteira do Manager. O `technical-documenter` e o `tutorial-assistant` capturam sozinhos, a cada rodada, **uma** issue elegivel (sem o `:done` do proprio papel), documentam, aplicam `agent:<papel>:done` e encaminham a task ao Manager para revisao (aprova e encerra, ou devolve removendo `:done` e recolocando `agent:<papel>`); so os documentadores marcam `:done`
 6. **Pulo de etapa ja concluida:** se o passo ja estiver feito (evidencia no GitHub), pule, avance e comente a justificativa. Security ainda registra aceite/recusa da propria etapa.
 7. qualquer etapa pode abrir task paralela de infraestrutura com `agent:sysadmin`; nunca substitui a tarefa-mae
 8. quando o `Sysadmin` concluir a paralela, comenta na mae e aplica o handoff cabivel
@@ -48,7 +48,7 @@ handoff textual ou commit apenas local não são entrega.
 
 A esteira sequencial depende de encaminhar cada etapa ao papel responsavel.
 Quando esse papel **nao pode ser despachado**, a etapa nao e executavel e isso
-nao e defeito da task nem do Paperclip.
+nao e defeito da task nem do sistema de execucao.
 
 Antes de encaminhar uma etapa, confirme que o agent de destino esta despachavel:
 
@@ -65,7 +65,7 @@ Duas causas de indisponibilidade sao de primeira classe e tem dono humano:
    despausam nenhum agent, **nao** reatribuem a etapa a outro papel e **nao**
    executam a etapa no lugar do papel pausado. Pausa manual e intervencao do
    operador e deve ser respeitada.
-2. **Bindings de secret/env ausentes.** Quando o Paperclip encerra a task filha
+2. **Bindings de secret/env ausentes.** Quando o sistema de execucao encerra a task filha
    com a mensagem *"stopped before dispatching the adapter because required
    secret/env bindings are missing"*, existe um **bloqueador real**: o adapter
    do papel nao tem as credenciais necessarias. Somente o operador humano (ou o
@@ -74,13 +74,13 @@ Duas causas de indisponibilidade sao de primeira classe e tem dono humano:
 Nesses dois casos:
 
 - **Nao** trate a coercao para `blocked` como inconsistencia de control-plane e
-  **nao** force `PATCH {"status":"todo"}` na task filha: o Paperclip esta
+  **nao** force `PATCH {"status":"todo"}` na task filha: o sistema de execucao esta
   aplicando uma precondicao real e vai recoagir para `blocked`.
 - **Nao** crie nova task filha para o mesmo papel enquanto ele estiver
   indisponivel; a nova task bloqueia na hora e duplica a fila. Mantenha
   exatamente **uma** filha por etapa e reutilize a existente.
 - Registre na filha bloqueada: papel, `id` do agent, `status`/`pauseReason`, a
-  mensagem exata do Paperclip e a acao humana necessaria. Encerre com
+  mensagem exata do sistema de execucao e a acao humana necessaria. Encerre com
   `NEXT_ACTION` nomeando o operador/CTO como responsavel.
 
 **Nao conclua indisponibilidade a partir de `adapterConfig` vazio.** As rotas
@@ -88,7 +88,7 @@ Nesses dois casos:
 `adapterConfig` (incluindo `env`) de agents que nao sejam o proprio; somente
 `GET /api/agents/me` devolve o valor real. `adapterConfig: {}` de outro agent e
 redacao, nunca evidencia de binding ausente. A evidencia valida e a mensagem de
-falha de dispatch do proprio Paperclip na task filha.
+falha de dispatch do proprio sistema de execucao na task filha.
 
 ## Gate obrigatorio de entrega local
 
