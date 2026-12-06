@@ -27,6 +27,7 @@ O `technical-documenter` **cria e atualiza** a wiki tecnica dos repositorios afe
 - Issues `closed` sem `:done` tambem sao elegiveis.
 - Multi-repo: documentar todos os afetados; links cruzados preferiveis.
 - Navegacao humana: Home da wiki por categoria + `AGENTS.md` como ponte.
+- A wiki de cada repositorio fica versionada como submodulo `docs/wiki` (`<repo>.wiki.git`, branch `master`); documentacao vai sempre para a wiki e o ponteiro do submodulo e atualizado na branch da task. Substitui a regra antiga de nao usar submodulo `docs/wiki`. Padrao completo: `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md`.
 
 ## Tutorial Assistant
 

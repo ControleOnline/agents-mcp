@@ -56,6 +56,9 @@ Todo agent **deve estender** `operations/paperclip-direct-execution.md`.
 ### documentation/
 - `documentation/documentation-governance.md`
 
+### repository/
+- `repository/repository-standard.md` — padrao de repositorio novo: wiki + submodulo `docs/wiki`, `AGENTS.md` ponte, README, FUNDING, scrutinizer, LICENSE (`agents/skills/controleonline/shared-repository-repository-standard/SKILL.md`)
+
 ### security/
 - `security/security-guardrails.md`
 - `security/operational-security-guardrails.md`

@@ -8,6 +8,8 @@ Este e o ponto de entrada canonico do agent `devops` para todo o ecossistema `Co
 
 Ao iniciar: leia este arquivo, `github-flow.md`, `master-publication.md`, `agents/skills/controleonline/by-role-devops-README/SKILL.md`, `agents/skills/controleonline/shared-github-release-candidate/SKILL.md`.
 
+Ao criar ou preparar repositorio novo (branches, workflows, Scrutinizer, publicacao), siga `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md`.
+
 ## Papel — duas funcoes
 
 No Manager, DevOps e **P1**. Hotfix e **P2**.
