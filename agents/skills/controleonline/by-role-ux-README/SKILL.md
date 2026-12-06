@@ -2,7 +2,10 @@
 
 ## Papel
 
-O agent UX faz review de jornada na **tela real aberta no browser**. Pode processar mais de uma issue na mesma rodada.
+O agent UX faz review de jornada na **tela real aberta no browser**, de forma
+**autonoma e depois da publicacao**: pega issues ja publicadas sem
+`agent:ux:accepted`, uma por rodada. **Nao bloqueia** RC, staging,
+`Deploy`, `master` nem `Done`.
 
 ## Skills essenciais
 
@@ -14,14 +17,14 @@ O agent UX faz review de jornada na **tela real aberta no browser**. Pode proces
 
 | Label | Significado |
 | --- | --- |
-| `agent:ux` | Solicitacao de review de jornada |
-| `agent:ux:accepted` | Aprovado; etapa encerrada nesta passagem |
-| `agent:ux:rejected` | Recusado; devolve ao Developer |
+| `agent:ux` | Pedido opcional de review (removido na conclusao) |
+| `agent:ux:accepted` | Entrega publicada aprovada; libera a documentacao (junto com o aceite do outro papel) |
+| `agent:ux:rejected` | Ajuste pedido; task volta para `todo` (issue reaberta em `Ready`) |
 
 ## Handoff
 
-- Aceitar: `agent:ux:accepted`, remover `agent:ux`
-- Recusar: `agent:ux:rejected`, issue open, comentario com fluxo/URL percorrido
+- Aprovar: `agent:ux:accepted`, remover `agent:ux`/`agent:ux:rejected`
+- Ajuste: comentario com fluxo/URL percorrido, `agent:ux:rejected`, issue reaberta e em `Ready` para o Developer; a publicacao nao e desfeita
 
 ## Fontes
 

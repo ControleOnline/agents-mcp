@@ -117,6 +117,10 @@ Checks estaticos e Actions nao substituem a revisao local dos itens acima.
 3. Remova `agent:qa` se presente.
 4. Garanta issue **open** para o Developer.
 
-Em ambos os casos o trabalho desta passagem **termina**.
+Em ambos os casos o trabalho desta passagem **termina** e a task **volta ao
+Manager**, que recebe o retorno, encaminha a Security e, com QA e Security
+aprovados, manda ao humano.
 
-Apos o par QA+Security aceitar, o **DevOps** empacota o RC (nao o QA).
+O gate de RC/staging e o par `agent:qa:accepted` + `agent:security:accepted`.
+UX e Design revisam depois da publicacao e nao bloqueiam. Apos o par aceito e a
+revalidacao do Manager, o **DevOps** empacota a RC sozinho (nao o QA).

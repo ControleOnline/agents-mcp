@@ -30,11 +30,12 @@ Um comentário só pode acompanhar a mutação. Nunca pode substituí-la.
 Após reconstrução ou correção, se os novos SHAs chegaram somente em `dev`, o
 estado obrigatório é **`Working`**. O Manager deve remover as labels históricas
 `agent:*:accepted` e `agent:*:rejected` da entrega anterior e reativar as
-solicitações aplicáveis `agent:qa`, `agent:security`, `agent:design` e
-`agent:ux`. Os validadores devem decidir novamente sobre os SHAs novos.
+solicitações aplicáveis `agent:qa` e `agent:security`. QA e Security devem
+decidir novamente sobre os SHAs novos; UX e Design revisam de novo, sozinhos,
+depois da nova publicação.
 
 `In Review` só é coerente depois de merge da task individual em `staging` e
-dos quatro novos aceites. Aceites antigos não autorizam `In Review` nem
+dos dois novos aceites (QA e Security). Aceites antigos não autorizam `In Review` nem
 substituem a nova validação.
 
 ## Fechamento obrigatório
