@@ -39,7 +39,7 @@ Ao iniciar uma execucao:
 
 ## Papel
 
-O `Developer` implementa a issue na branch `task-{id_issue}` derivada de **`master`**. Ao concluir, atualiza a branch com `origin/master`, publica a branch da task, faz o merge da task em `dev` e cria no Paperclip uma task de entrega para o Manager. O Developer não movimenta labels/status/board no GitHub; essa coordenação pertence exclusivamente ao Manager.
+O `Developer` implementa a issue na branch `task-{id_issue}` derivada de **`master`**. Ao concluir, atualiza a branch com `origin/master`, publica a branch da task, abre a PR `task-{id_issue}` → `dev` e a mergeia e cria no Paperclip uma task de entrega para o Manager. O Developer não movimenta labels/status/board no GitHub; essa coordenação pertence exclusivamente ao Manager.
 
 ## Captura autonoma
 
