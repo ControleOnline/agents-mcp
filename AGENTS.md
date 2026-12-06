@@ -135,7 +135,7 @@ coluna só é usada quando o `DevOps` cria/congela uma RC e o `Manager` confirma
 que a task esta no inventario.
 
 - branch de trabalho: `task-{id_issue}` derivada de `master`
-- `Developer` entrega em **`dev`** por **merge** da task branch (sem PR)
+- a branch `task-{id_issue}` nasce **sempre** do `master` (nunca de `dev`) e entra em **`dev`** por **PR** `task-{id_issue}` → `dev`; para chegar ao `master`, só por RC criada a partir do `master` com manifesto
 - `QA`, `Security`, `Design` e `UX` sao validadores ativos em paralelo: criam
   labels `:accepted`/`:rejected` e participam do gate de staging/RC
 - O gate de RC exige o quarteto `agent:qa:accepted` + `agent:security:accepted` +

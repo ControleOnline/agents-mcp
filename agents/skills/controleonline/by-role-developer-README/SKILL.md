@@ -30,7 +30,7 @@
 
 - siga `agents/skills/controleonline/shared-github-github-flow/SKILL.md`
 - investigacao com acao segura no escopo → implemente na mesma rodada
-- handoff por task de entrega no Paperclip, sem PR e sem alteração do board
+- handoff por task de entrega no Paperclip, com PR `task-{id_issue}` → `dev` e sem alteração do board
 - após a entrega da branch, o Manager cria as subtasks ativas de Security/DevOps e decide a integração
 - recusa: corrigir na mesma `task-{id}` sobre `origin/master` e devolver nova task de entrega ao Manager
 - fila inicial `Working`; o Manager captura `Ready`, cria subtasks e permanece dono do board
