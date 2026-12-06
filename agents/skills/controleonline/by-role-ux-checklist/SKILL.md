@@ -1,7 +1,7 @@
 # UX Checklist
 
 Base: heuristica de Nielsen (NN/g) + auditoria de jornada **ao vivo no browser**.
-Heuristica nao substitui teste com usuario; e o gate interno antes do staging.
+Heuristica nao substitui teste com usuario; e a revisao pos-publicacao (nao bloqueia publicacao).
 
 Percorra o fluxo na tela real (abrir browser → autenticar se preciso → navegar).
 
@@ -58,5 +58,5 @@ Percorra o fluxo na tela real (abrir browser → autenticar se preciso → naveg
 
 ## Decisao
 
-Qualquer `fail` em jornada de produto → `agent:ux:rejected`.
+Qualquer `fail` em jornada de produto → `agent:ux:rejected` (task volta para `todo`).
 Todos `ok` ou `n/a` justificados → `agent:ux:accepted`.

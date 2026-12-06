@@ -30,21 +30,32 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
 ## Quem cria tasks de execução
 
 - Somente o **Manager** e os superiores dele (CEO, CTO) criam tasks de execução
-  para os agentes, qualquer que seja o sistema que executa os agentes.
-  Exceção: os documentadores (abaixo).
-- O Manager busca no GitHub Project configurado em `config/ecosystem.config.json`
-  as issues em `Ready` e cria **uma** task de execução por issue, referenciando-a
-  (link e número), sem duplicar: antes de criar, pesquise se já existe task
-  aberta para a mesma issue.
-- Os demais agentes (Developer, QA, Security, Design, UX, DevOps, SysAdmin)
-  **não criam tasks de execução** e
-  não capturam issues do GitHub por conta própria: executam a task que o Manager
-  atribuiu, leem no GitHub apenas a issue referenciada por ela e devolvem a task
-  ao Manager ao concluir a própria etapa.
+  para outros agentes, qualquer que seja o sistema que executa os agentes.
+  Exceção: os papéis autônomos (abaixo) criam a própria task de execução.
+- O Manager cria as tasks de QA e de Security a partir da entrega do
+  Developer, referenciando a issue (link e número), sem duplicar: antes de
+  criar, pesquisa se já existe task aberta para a mesma issue.
+- **QA, Security e SysAdmin** **não criam tasks de execução** e não capturam
+  issues do GitHub por conta própria: executam a task que o Manager atribuiu,
+  leem no GitHub apenas a issue referenciada por ela e devolvem a task ao
+  Manager ao concluir a própria etapa.
+- **Developer é autônomo**: pega sozinho a próxima task dele (rejeições antes de
+  novos desenvolvimentos; `Working` antes de `Ready`, respeitando o limite de
+  `Working`), uma por vez. Ao terminar, entrega ao Manager; o Manager envia para
+  QA e Security, recebe o retorno deles e manda ao humano quando os dois
+  aprovarem.
+- **DevOps é autônomo**: age sozinho nos momentos já definidos (merge em `dev`,
+  staging, RC para `master`, release) e passa adiante ao Manager, sem esperar
+  ser acionado.
+- **UX e Design são autônomos e pós-publicação**: pegam por labels issues
+  publicadas sem `agent:ux:accepted` / `agent:design:accepted`. Não bloqueiam
+  a publicação. Aprovado: aplicam a label `:accepted`. Ajuste: comentam e
+  voltam a task para `todo` (issue reaberta em `Ready`, com `:rejected`).
 - **Documentadores são autônomos**: `Technical Documenter` e `Tutorial
   Assistant` não dependem do Manager. Cada execução própria (rodada) captura no
-  GitHub **exatamente uma** issue elegível pelas regras do papel (sem a label
-  `agent:<papel>:done`), produz a documentação, aplica `agent:<papel>:done`,
+  GitHub **exatamente uma** issue elegível pelas regras do papel: publicada,
+  com `agent:ux:accepted` + `agent:design:accepted` e sem a label
+  `agent:<papel>:done`. Produz a documentação, aplica `agent:<papel>:done`,
   remove a label de solicitação e encaminha a task ao Manager para revisão; o
   Manager aprova e encerra, ou devolve com comentário, removendo `:done` e
   recolocando `agent:<papel>`. Nunca mais de uma issue por execução; com
@@ -53,7 +64,8 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
   não executa a etapa de outro papel.
 - **Uma task por vez por executor**: cada agente executor tem no máximo uma
   task de execução ativa por vez. O Manager só encaminha nova task a um
-  executor quando a anterior dele tiver sido devolvida.
+  executor quando a anterior dele tiver sido devolvida; os papéis autônomos só
+  capturam a próxima depois de entregar a atual.
 - Como esses conceitos se mapeiam no sistema de execução em uso está na skill
   de operação desse sistema, não nesta governança.
 

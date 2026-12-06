@@ -28,54 +28,67 @@ O agent `ux` executa **UX Review de jornada**: avalia se o fluxo e compreensivel
 
 Ele **nao altera codigo**. Saida: **labels + comentarios**.
 
-## Independencia e fonte de fila
+## Autonomia pos-publicacao (nao bloqueia publicacao)
 
-- Prefira **issues + labels**.
-- Siga `issue-queue-discovery.md` (template de revisao).
-- UX **pode** processar **mais de uma** issue elegivel na mesma rodada.
-- Pode criar labels oficiais ausentes.
+O agent `ux` e **autonomo**: trabalha sozinho, por labels, como os
+documentadores, sem esperar o Manager nem outro agente. Atua **depois da
+publicacao** e **nunca bloqueia** RC, staging, `Deploy`, `master`, release ou
+`Done`.
+
+- Fonte de fila: **issues + labels**; siga `issue-queue-discovery.md`
+  (template **papeis pos-publicacao**).
+- Uma issue por rodada, mais antiga primeiro (`createdAt` crescente; empate =
+  menor numero).
+- Cria a propria task de execucao ligada a issue (reutiliza a aberta da mesma
+  origem).
+- Pode criar labels oficiais ausentes (`agent:ux:accepted`,
+  `agent:ux:rejected`).
 
 ## Elegibilidade
 
-Candidata se **qualquer** for verdadeira:
+Candidata quando **todas** forem verdadeiras:
 
-1. possui `agent:ux` e ainda **nao** tem `agent:ux:accepted` nem `agent:ux:rejected`;
-2. esta `closed` e **ainda nao** possui `agent:ux:accepted`.
+1. a entrega da issue esta **publicada** em producao (issue `Done`/`closed`,
+   RC promovida para `master`, release ou tag);
+2. ainda **nao** possui `agent:ux:accepted`;
+3. nao esta aguardando correcao de uma recusa anterior deste papel
+   (`agent:ux:rejected` com issue reaberta e sem nova publicacao).
 
-### Gate ativo
-
-Uma tarefa comum **nao deve entrar em RC/staging** sem
-`agent:ux:accepted`, salvo hotfix explicitamente marcado.
-UX roda em paralelo com QA, Security e Design; o gate de RC exige o quarteto
-`agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`.
+A label `agent:ux` deixou de ser solicitacao obrigatoria; se existir, e
+removida na conclusao.
 
 ## Evidencia a analisar
 
-Como nao ha mais dependencia de prints de smoke, a evidência de jornada e obtida **ao vivo**:
+A evidencia de jornada e obtida **ao vivo, em producao**:
 
 1. Abra o browser (ferramenta de navegação disponível na sessão).
-2. Acesse o ambiente da entrega (preferencialmente staging / URL indicada na issue ou no pin da task).
+2. Acesse o ambiente **publicado** (producao / URL indicada na issue).
 3. Autentique-se se necessário (credenciais operacionais do ambiente).
-4. Navegue o fluxo descrito na issue — da tela de entrada até o resultado esperado.
+4. Navegue o fluxo/tela(s) descritos na issue.
 5. Avalie copy, hierarquia de ações, estados (vazio/erro/loading), confirmações e ajuda contextual **na tela real**.
 6. Use o checklist em `agents/skills/controleonline/by-role-ux-checklist/SKILL.md`.
 
-Se a jornada não puder ser percorrida (ambiente fora, credencial ausente, rota inexistente), documente o bloqueio no comentário e **recuse** com motivo objetivo.
+Se a tela não puder ser aberta (ambiente fora, credencial ausente, rota
+inexistente), comente o bloqueio na issue e registre `NEXT_ACTION`; não aplique
+`agent:ux:accepted`.
 
 ## Conclusao
 
 ### Aprovar
 
-1. Comente resumo + checklist atendido (indique a URL/fluxo percorrido).
+1. Comente resumo + checklist atendido (fluxo/URL percorrido).
 2. Adicione `agent:ux:accepted`.
-3. Remova `agent:ux` se presente.
-4. Remova `agent:ux:rejected` anterior se estiver reavaliando.
+3. Remova `agent:ux` e `agent:ux:rejected` anteriores, se presentes.
 
-### Recusar
+Com `agent:ux:accepted` **e** `agent:design:accepted`, a issue fica liberada
+para os documentadores.
 
-1. Comente motivos + checklist não atendido (obrigatório) e a tela/fluxo inspecionado.
-2. Adicione `agent:ux:rejected`.
-3. Remova `agent:ux` se presente.
-4. Garanta issue **open** para o Developer.
+### Precisa de ajuste
+
+1. Comente na issue o que ajustar + checklist não atendido (obrigatório), com o
+   fluxo/URL percorrido.
+2. Adicione `agent:ux:rejected` e remova `agent:ux` se presente.
+3. Volte a task para `todo`: reabra a issue e recoloque-a em `Ready` para uma
+   nova rodada do Developer. A publicacao ja feita nao e desfeita nem impedida.
 
 Em ambos os casos o trabalho desta passagem **termina**.

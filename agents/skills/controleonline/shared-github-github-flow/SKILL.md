@@ -118,9 +118,10 @@ master
 
 Se o estado real do GitHub mostrar que o passo **já foi feito**, o agent não refaz. Deve confirmar evidência (commits, merge-base, labels, coluna), pular só o concluído, avançar o próximo estágio e comentar a justificativa.
 
-**Não** pule etapas por intuição. `QA`, `Security`, `Design` e `UX` estao ativos
-em paralelo: o Manager solicita os quatro labels e o gate de RC exige o quarteto
-`:accepted` de cada um.
+**Não** pule etapas por intuição. `QA` e `Security` validam um por vez, via
+Manager, e o gate de RC exige `agent:qa:accepted` + `agent:security:accepted`.
+`Design` e `UX` revisam depois da publicação, de forma autônoma, e não bloqueiam
+a publicação.
 
 ## Gate de atenção redobrada antes de qualquer merge
 
@@ -218,15 +219,13 @@ A entrega técnica é a branch `task-{id_issue}` publicada e a task de entrega n
 - **Não** abre PR; **não** finaliza task; **não** mexe em branches de integração.
 - Recusa devolve prioridade ao Developer na mesma `task-{id_issue}`.
 
-`QA`, `Security`, `Design` e `UX` capturam fila, aplicam labels e bloqueiam
-RC/staging/Deploy ate o aceite (excecao hotfix).
+`QA` e `Security` aplicam labels e bloqueiam RC/staging/Deploy ate o aceite
+(excecao hotfix). `Design` e `UX` atuam depois da publicacao e nao bloqueiam.
 
 Gate de staging/RC (task comum):
 
 - `agent:qa:accepted`
 - `agent:security:accepted`
-- `agent:design:accepted`
-- `agent:ux:accepted`
 
 ## DevOps — integração contínua por task (sem RC)
 
@@ -270,7 +269,7 @@ freeze da RC sem pedido humano explicito para gerar `rc.N+1`.
 
 ### Publicação (coluna Deploy)
 
-1. Humano move a task para **`Deploy`**, com ou sem o quarteto; essa mudança
+1. Humano move a task para **`Deploy`**, com ou sem o par QA+Security; essa mudança
    de coluna é a autorização explícita para publicar em `master`.
 2. DevOps aplica o **Gate de atenção redobrada antes de qualquer merge** e
    mescla somente o delta da task (`task-{id}`) → `master` (pai + submódulos).
