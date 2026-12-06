@@ -2,7 +2,10 @@
 
 ## Papel
 
-O agent Design faz review visual na **tela real aberta no browser**. Pode processar mais de uma issue na mesma rodada.
+O agent Design faz review visual na **tela real aberta no browser**, de forma
+**autonoma e depois da publicacao**: pega issues ja publicadas sem
+`agent:design:accepted`, uma por rodada. **Nao bloqueia** RC, staging,
+`Deploy`, `master` nem `Done`.
 
 ## Skills essenciais
 
@@ -14,14 +17,14 @@ O agent Design faz review visual na **tela real aberta no browser**. Pode proces
 
 | Label | Significado |
 | --- | --- |
-| `agent:design` | Solicitacao de review visual |
-| `agent:design:accepted` | Aprovado; etapa encerrada nesta passagem |
-| `agent:design:rejected` | Recusado; devolve ao Developer |
+| `agent:design` | Pedido opcional de review (removido na conclusao) |
+| `agent:design:accepted` | Entrega publicada aprovada; libera a documentacao (junto com o aceite do outro papel) |
+| `agent:design:rejected` | Ajuste pedido; task volta para `todo` (issue reaberta em `Ready`) |
 
 ## Handoff
 
-- Aceitar: `agent:design:accepted`, remover `agent:design`
-- Recusar: `agent:design:rejected`, issue open, comentario com tela/URL inspecionada
+- Aprovar: `agent:design:accepted`, remover `agent:design`/`agent:design:rejected`
+- Ajuste: comentario com tela/URL inspecionada, `agent:design:rejected`, issue reaberta e em `Ready` para o Developer; a publicacao nao e desfeita
 
 ## Fontes
 

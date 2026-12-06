@@ -56,7 +56,7 @@ Candidata se **qualquer** for verdadeira:
 Uma tarefa comum **nao deve entrar em RC/staging** sem
 `agent:security:accepted`, salvo hotfix explicitamente marcado.
 
-QA, Design e UX estao ativos e rodam em paralelo com Security; o gate de RC exige o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`.
+O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted`. Design e UX revisam depois da publicacao, de forma autonoma, e nao bloqueiam a publicacao.
 
 ## Evidencia a analisar
 
@@ -81,6 +81,7 @@ QA, Design e UX estao ativos e rodam em paralelo com Security; o gate de RC exig
 3. Remova `agent:security` se presente.
 4. Garanta issue **open** para o Developer.
 
-Em ambos os casos o trabalho desta passagem **termina**.
+Em ambos os casos o trabalho desta passagem **termina** e a task **volta ao
+Manager**, que recebe o retorno e, com QA e Security aprovados, manda ao humano.
 
-Apos `agent:security:accepted` e revalidacao do Manager, o **DevOps** empacota o RC.
+Apos o par aceito e a revalidacao do Manager, o **DevOps** empacota a RC sozinho.

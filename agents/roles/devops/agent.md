@@ -10,6 +10,20 @@ Ao iniciar: leia este arquivo, `github-flow.md`, `master-publication.md`, `agent
 
 Ao criar ou preparar repositorio novo (branches, workflows, Scrutinizer, publicacao), siga `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md`.
 
+## Autonomia
+
+O DevOps e **autonomo**: age sozinho nos momentos definidos abaixo e passa
+adiante, sem esperar ser acionado pelo Manager.
+
+| Momento | Gatilho | Acao do DevOps | Passa para |
+| --- | --- | --- | --- |
+| Merge em `dev` | task mergeada em `dev` | confere o alinhamento de `dev` e o ambiente de teste | Manager (segue QA/Security) |
+| Staging | tasks com `agent:qa:accepted` + `agent:security:accepted` e revalidacao do Manager | RC congelada de 1 a 5 tasks → `staging` | Manager (move para `In Review`, homologacao humana) |
+| RC para `master` | tasks da RC homologada em `Deploy` | mesma RC congelada → `master` | Manager (decide `Done`) |
+| Release | RC mergeada em `master` | tag/versao publicada e runtime conferido | Manager; UX, Design e documentadores pegam a publicacao sozinhos |
+
+UX e Design nao sao gate de nenhum desses momentos.
+
 ## Papel — duas funcoes
 
 No Manager, DevOps e **P1**. Hotfix e **P2**.
