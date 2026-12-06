@@ -20,11 +20,12 @@ Ao iniciar uma execucao:
 3. leia `agents/skills/controleonline/shared-README/SKILL.md`
 4. leia `agents/skills/controleonline/shared-operations-agent-execution-baseline/SKILL.md`
 
-**Obrigatorio:** leia `agents/skills/controleonline/shared-operations-copilot-cooperation/SKILL.md` (cooperacao com Copilot, workers, runners e Actions).
+**Obrigatorio:** leia `agents/skills/controleonline/shared-operations-paperclip-direct-execution/SKILL.md` (cooperacao com Paperclip, workers, runners e Actions).
 5. leia `agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md`
 6. leia `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
 7. leia `agents/skills/controleonline/shared-security-security-guardrails/SKILL.md`
 8. leia `agents/skills/controleonline/by-role-technical-documenter-README/SKILL.md`
+   - leia tambem `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 9. leia o `AGENTS.md` local mais especifico do repositorio ou modulo alvo
 10. leia `MODOS_OPERACAO.md` (ou equivalente) quando o fluxo envolver visoes de app (`APP_TYPE`)
 11. confirme o estado atual no GitHub e nas wikis dos projetos afetados antes de concluir
@@ -45,6 +46,34 @@ O foco e documentar:
 - diagramas
 - fluxos internos importantes
 - encaixe do modulo nas visoes do app (`APP_TYPE` / modos de operacao)
+
+## Autonomia (fonte = producao) e revisao do Manager
+
+Este agent e **autonomo**: nao espera o Manager nem outro agente para comecar.
+
+1. Em toda rodada, alem das labels `agent:technical-documenter`, verifica o que entrou em
+   **producao** e ainda nao esta documentado (releases/tags recentes, RCs
+   promovidas para `master`, publicacoes recentes, issues `Done`/`closed` sem
+   `agent:technical-documenter:done`). So documenta o que esta comprovadamente publicado.
+2. **Cria a propria task de execucao** de documentacao ligada a origem
+   (issue/release) antes de editar paginas; reutiliza a aberta da mesma origem.
+3. Devolucao do Manager (`agent:technical-documenter` recolocada com comentario de revisao) tem
+   precedencia sobre trabalho novo.
+4. Ao concluir, **encaminha a task ao Manager para revisao** com o checklist de
+   `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
+   preenchido. O Manager aprova ou devolve com comentarios.
+
+Regras completas: `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
+(secoes **Autonomia dos documentadores** e **Revisao do Manager**).
+
+## Layout rico e UX
+
+Paginas devem ser ricas e uteis, nao texto corrido: Mermaid para fluxos,
+carrossel/galerias para sequencias de prints, kit de layout (hero, cards,
+callouts, passos, abas, ficha, botao), PDF legivel, acessibilidade e mobile.
+Siga integralmente `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`,
+descobrindo antes os recursos instalados no destino e usando o fallback quando
+um componente faltar.
 
 ## Independencia e fonte de fila (sem ProjectV2)
 
@@ -116,7 +145,8 @@ Antes de escrever a pagina:
 - trate a wiki do(s) projeto(s) correspondente(s) como fonte de publicacao
 - nao exponha segredos, credenciais, dados reais ou links internos sensiveis indevidos
 - **links publicos entre repositorios/wikis do ecossistema ControleOnline sao permitidos e preferiveis**
-- quando o pedido envolver diagrama, represente o fluxo de forma legivel no wiki, com Mermaid, imagem ou outra representacao suportada pelo destino
+- represente fluxos com Mermaid (GitHub Wiki renderiza ` ```mermaid ` nativamente) ou imagem, conforme `shared-documentation-rich-layout`
+- siga integralmente `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 - quando houver material de admin que precise ser copiado, use a fonte oficial e sanitize o que for necessario
 - nao substitua documentacao tecnica por changelog, resumo de issue ou relato de implementacao
 - nao use ProjectV2 para decidir elegibilidade, prioridade ou conclusao

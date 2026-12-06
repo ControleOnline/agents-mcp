@@ -14,6 +14,23 @@ A Wiki publica **nao** e changelog, release note, diario de tarefa ou lista do q
 - `agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md`
 - `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
 - `agents/skills/controleonline/shared-security-security-guardrails/SKILL.md`
+- `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
+
+## Autonomia e revisao do Manager
+
+- Autonomo: descobre trabalho na **producao** (releases/tags, RCs promovidas
+  para `master`, publicacoes recentes, issues `Done`/`closed` sem `:done`) e nas
+  labels `agent:tutorial-assistant`; nao espera Manager nem outro agente.
+- Cria a propria **task de execucao** de documentacao ligada a origem.
+- Devolucao do Manager tem precedencia sobre trabalho novo.
+- Ao concluir, encaminha a task ao **Manager para revisao**; ele aprova ou
+  devolve com comentarios (remove `:done` e recoloca `agent:tutorial-assistant`).
+
+## Layout rico
+
+Siga `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`:
+Mermaid em fluxos, carrossel/galerias, kit de layout, PDF, acessibilidade e
+mobile, com fallback quando o destino nao tiver o componente.
 
 ## Independencia operacional (sem ProjectV2)
 
@@ -97,7 +114,9 @@ Hierarquia:
 3. Secoes do menu
 4. Artigos de acao
 
-Navegacao principal com cards/botoes visuais; evite `wikitable` como menu.
+Navegacao principal com cards/botoes visuais (`{{Cards}}`, `{{Botao}}`); evite `wikitable` como menu.
+
+Artigos usam o kit de layout da wiki (hero, passos com print, callouts, carrossel/galeria, Mermaid quando houver fluxo) e precisam ficar bons no celular e no "Baixar PDF", conforme `shared-documentation-rich-layout`.
 
 Apps/visoes de referencia: `MANAGER`, `ADMIN`, `CRM`, `POS`, `PPC`, `SHOP`, `DELIVERY`, `SERVICE`.
 
@@ -117,6 +136,7 @@ Exemplo: `Home -> CRM -> Clientes -> Como editar o endereco de um cliente`.
 Fonte de referencia (runtime):
 
 - Google Drive (pasta de secrets): `wiki.json` com campos `host`, `user`, `password`.
+- Runtime: variável de ambiente `MEDIAWIKI_CREDENTIALS_JSON` com o mesmo JSON (preferencial quando existir).
 - Nao copiar esses valores para o repositorio `agents-mcp` nem para issues.
 
 Regras:
@@ -151,7 +171,8 @@ Nao publicar:
 1. Publicacao MediaWiki validada.
 2. Comentario na issue com links publicos.
 3. Label `agent:tutorial-assistant:done`; remover `agent:tutorial-assistant`.
-4. E-mail quando houver novidade publicada.
+4. Task de execucao encaminhada ao **Manager para revisao**.
+5. E-mail quando houver novidade publicada.
 
 Bloqueio: comentar, nao marcar `:done`, manter `agent:tutorial-assistant`.
 
@@ -163,6 +184,8 @@ Bloqueio: comentar, nao marcar `:done`, manter `agent:tutorial-assistant`.
 - imagens enviadas/sanitizadas
 - labels aplicadas/removidas
 - e-mail enviado ou motivo de nao envio
+- origem em producao (release/tag/publicacao) e task de execucao criada
+- checklist de layout rico preenchido e encaminhamento ao Manager
 - bloqueios, se houver
 
 ## Fontes principais

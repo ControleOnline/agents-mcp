@@ -18,6 +18,43 @@ Ambas as trilhas usam `agents/skills/controleonline/shared-operations-issue-queu
 - org inteira se o prompt nao restringir;
 - labels `agent:<papel>` (qualquer status) e `agent:<papel>:done`.
 
+## Autonomia dos documentadores
+
+Os documentadores sao **autonomos**: nao esperam o Manager nem outro agente
+para comecar e nao dependem de task criada por terceiros.
+
+1. **Fonte de trabalho = producao.** Em cada rodada o documentador verifica o
+   que entrou em producao e ainda nao esta documentado: releases e tags
+   recentes, RCs promovidas para `master`, publicacoes recentes e issues
+   `Done`/`closed` sem `agent:<papel>:done`. As labels de solicitacao
+   `agent:<papel>` continuam valendo como pedido explicito e tem precedencia.
+   So documenta o que esta comprovadamente em producao; o que ainda esta em
+   `dev`, `staging` ou RC nao publicada fica fora.
+2. **Cria a propria task de execucao** de documentacao, ligada a issue/release
+   de origem, antes de editar qualquer pagina (uma task por entrega documentada;
+   reutiliza a task aberta se ja existir para a mesma origem).
+3. **Documenta** seguindo a skill do papel e
+   `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`.
+4. **Envia para revisao do Manager** ao concluir: publica, comenta na issue de
+   origem com os links, aplica `agent:<papel>:done`, remove `agent:<papel>` e
+   encaminha a task de execucao ao Manager para revisao, com o checklist de
+   entrega preenchido.
+
+## Revisao do Manager
+
+O Manager **nao inicia** documentacao e nao cria tasks documentais; ele
+**revisa** as tasks que os documentadores encaminham.
+
+- **Aprova:** checklist de `shared-documentation-rich-layout` atendido e
+  paginas conferidas no destino → registra a aprovacao na task e a encerra.
+- **Devolve:** comenta na task e na issue de origem o que corrigir (objetivo,
+  com pagina/secao), remove `agent:<papel>:done`, recoloca `agent:<papel>` e
+  devolve a task ao documentador. A devolucao tem precedencia na proxima
+  rodada do documentador.
+- A revisao nao reescreve a pagina no lugar do documentador, salvo dado
+  sensivel exposto, que o Manager remove na hora.
+- A revisao documental nao bloqueia `Done` nem publicacao de produto.
+
 ## Technical Documenter
 
 O `technical-documenter` **cria e atualiza** a wiki tecnica dos repositorios afetados pela tarefa.
@@ -27,6 +64,7 @@ O `technical-documenter` **cria e atualiza** a wiki tecnica dos repositorios afe
 - Issues `closed` sem `:done` tambem sao elegiveis.
 - Multi-repo: documentar todos os afetados; links cruzados preferiveis.
 - Navegacao humana: Home da wiki por categoria + `AGENTS.md` como ponte.
+- A wiki de cada repositorio fica versionada como submodulo `docs/wiki` (`<repo>.wiki.git`, branch `master`); documentacao vai sempre para a wiki e o ponteiro do submodulo e atualizado na branch da task. Substitui a regra antiga de nao usar submodulo `docs/wiki`. Padrao completo: `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md`.
 
 ## Tutorial Assistant
 
@@ -40,6 +78,12 @@ O `tutorial-assistant` **cria e atualiza** documentacao **publica** para cliente
 - E-mail `todos@controleonline.com` so apos publicacao validada, com links publicos.
 
 As labels `tutorial-assistant:accepted` / `tutorial-assistant:rejected` **nao** fazem parte deste fluxo.
+
+## Layout rico
+
+Toda pagina documental segue
+`agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
+(Mermaid, carrossel/galerias, kit de layout, PDF, acessibilidade e mobile).
 
 ## Seguranca
 
@@ -55,4 +99,5 @@ Para **nao furar** a documentacao no caminho ate `Done`/`master`:
 
 1. **DevOps** (publish `staging`→`master`): ao mover filhas de produto para `Done`, se ainda nao houver `:done` documental, **aplica** `agent:technical-documenter` e/ou `agent:tutorial-assistant` (solicitacao). Nunca inventa `:done`. Ver `master-publication.md`.
 2. **Manager** (P6 higiene): `Done`/`closed` sem quarteto → aplica labels de solicitacao documental ausentes (ou reabre se faltar dual-gate). So fecha com quarteto completo + evidencia. Ver `agents/roles/manager/agent.md` e checklist do README do Manager.
-3. Documentadores processam a fila por `agent:<papel>` (ou `closed` sem `:done`) conforme `issue-queue-discovery.md`.
+3. Documentadores processam a fila por `agent:<papel>` (ou `closed` sem `:done`) conforme `issue-queue-discovery.md`, alem da varredura autonoma de producao (secao **Autonomia dos documentadores**).
+4. Ao concluir, a task de execucao segue para a **Revisao do Manager**.

@@ -15,6 +15,7 @@ Esta pasta concentra as instruções reutilizáveis do `agents-mcp`.
 |-----------|----------|
 | `github/` | fluxo de branches, issues, workflow, publicação master |
 | `documentation/` | governança de wiki técnica e tutorial |
+| `repository/` | padrão de repositório novo (wiki em submódulo `docs/wiki`, README, FUNDING, scrutinizer) |
 | `security/` | guardrails de segurança editorial e operacional |
 | `quality/` | qualidade de código e critérios de conclusão |
 | `operations/` | baseline, handoff, wrapper, logs, source of truth |

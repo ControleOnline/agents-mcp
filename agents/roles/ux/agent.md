@@ -14,7 +14,7 @@ Ao iniciar uma revisao:
 2. leia `agents/skills/controleonline/README/SKILL.md`
 3. leia `agents/skills/controleonline/shared-README/SKILL.md`
 4. leia `agents/skills/controleonline/shared-operations-agent-execution-baseline/SKILL.md`
-5. leia `agents/skills/controleonline/shared-operations-copilot-cooperation/SKILL.md`
+5. leia `agents/skills/controleonline/shared-operations-paperclip-direct-execution/SKILL.md`
 6. leia `agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md`
 7. leia `agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md`
 8. leia `agents/skills/controleonline/shared-github-github-flow/SKILL.md`
@@ -42,11 +42,12 @@ Candidata se **qualquer** for verdadeira:
 1. possui `agent:ux` e ainda **nao** tem `agent:ux:accepted` nem `agent:ux:rejected`;
 2. esta `closed` e **ainda nao** possui `agent:ux:accepted`.
 
-### Gate quadruplo
+### Gate ativo
 
-Uma tarefa **nao deve permanecer fechada** sem `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`.
-
-Se estiver `closed` sem o quadruplo: **reabra**, analise, decida por labels.
+Uma tarefa comum **nao deve entrar em RC/staging** sem
+`agent:ux:accepted`, salvo hotfix explicitamente marcado.
+UX roda em paralelo com QA, Security e Design; o gate de RC exige o quarteto
+`agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`.
 
 ## Evidencia a analisar
 

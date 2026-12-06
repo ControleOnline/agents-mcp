@@ -1,0 +1,62 @@
+# Paperclip Direct Execution
+
+Esta skill transversal define o canal operacional atual do ecossistema ControleOnline.
+
+## Regra central
+
+O Paperclip executa os agents diretamente usando `agents/roles/*/agent.md` e as
+skills deste repositorio. Nao existe delegacao para wrappers externos, assignee
+tecnico, worker automatico de push ou outro executor paralelo.
+
+## Como executar
+
+1. Leia `config/ecosystem.config.json`.
+2. Leia `agents/skills/controleonline/shared-operations-agent-execution-baseline/SKILL.md`.
+3. Leia `agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md`.
+4. Leia `agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md`.
+5. Leia as skills do papel em `by-role-*`.
+6. Leia `agents/skills/controleonline/shared-github-github-flow/SKILL.md` quando houver codigo, branch, RC ou publicacao.
+
+## Mapeamento da governanca no Paperclip
+
+Esta e a unica skill que descreve o Paperclip; a governanca do agents-mcp e
+generica e vale para qualquer sistema de execucao. Todos os agentes herdam esta
+skill enquanto o Paperclip for o sistema em uso.
+
+- **Task de execucao** = issue do Paperclip. A task pai referencia a issue do
+  GitHub (link `owner/repo#numero` no titulo e na descricao).
+- **Criar task de execucao**: somente Manager, CEO e CTO criam issues no
+  Paperclip. Os demais agentes nunca criam issues nem subtarefas no Paperclip.
+- **Captura**: a cada rodada o Manager le as issues em `Ready` do Project
+  configurado e cria a issue Paperclip correspondente se ainda nao existir
+  nenhuma aberta para ela (busque pelo `owner/repo#numero` antes de criar).
+- **Encaminhar etapa** = atribuir a issue Paperclip ao agente da proxima etapa
+  e comentar o que ele deve fazer. **Devolver ao Manager** = reatribuir a issue
+  ao Manager com o comentario `DELIVERY_PROOF:` ou `NEXT_ACTION:`.
+- **Uma por vez por executor**: a instancia esta configurada com uma execucao
+  simultanea por agente e workspaces serializados. O Manager so cria e
+  encaminha issues Paperclip; nunca atribui a um executor uma nova issue
+  enquanto ele tiver outra em andamento.
+- **Encerrar**: o Manager marca a issue Paperclip como `done` quando a issue
+  do GitHub chegar a `Done`.
+- **Documentadores**: cada um tem a propria rotina no Paperclip. Cada rodada
+  abre uma issue Paperclip atribuida ao documentador; ele captura no GitHub uma
+  unica issue elegivel em producao, documenta, aplica `agent:<papel>:done` no
+  GitHub, comenta o resultado e reatribui a issue da rodada ao Manager para
+  revisao (o Manager aprova e marca `done`, ou devolve ao documentador). Nao
+  cria outras issues Paperclip.
+
+## Proibicoes
+
+- Nao cite nem use outro coding agent como executor operacional.
+- Nao reative workflow por `push` ou `schedule` como canal principal.
+- Nao use assignee GitHub como ownership.
+- Nao crie fila paralela fora de GitHub Project #1 + tasks Paperclip.
+- Nao trate comentario, diagnostico ou handoff sem mutacao verificavel como entrega.
+
+## Output minimo
+
+- superficie usada: `Paperclip direct execution`
+- task da fila no formato `owner/repo#numero`
+- branch, SHA, labels/coluna ou task Paperclip alterada
+- resultado: `DELIVERY_PROOF`, `DONE` ou `NEXT_ACTION`
