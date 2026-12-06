@@ -24,14 +24,14 @@ test('manager is fail-closed before hygiene', () => {
   assert.match(managerAgent, /P6 \(Developer\) so pode iniciar/i);
   assert.match(managerAgent, /nunca use Higiene \(P7\) como fallback/i);
   assert.match(managerAgent, /Prioridade 4 - Developer: rejeicoes/i);
-  assert.match(managerAgent, /Prioridade 5 - QA, Security, Design e UX/i);
+  assert.match(managerAgent, /Prioridade 5 - QA e Security/i);
   assert.match(managerAgent, /Prioridade 6 - Developer: novos desenvolvimentos/i);
   assert.match(managerAgent, /Prioridade 7 - Higiene residual/i);
 });
 
 test('manager prioritizes rejected work before validators and new development', () => {
   const order = managerAgent.match(
-    /Prioridade 4 - Developer: rejeicoes[\s\S]*Prioridade 5 - QA, Security, Design e UX[\s\S]*Prioridade 6 - Developer: novos desenvolvimentos[\s\S]*Prioridade 7 - Higiene residual/,
+    /Prioridade 4 - Developer: rejeicoes[\s\S]*Prioridade 5 - QA e Security[\s\S]*Prioridade 6 - Developer: novos desenvolvimentos[\s\S]*Prioridade 7 - Higiene residual/,
   );
   assert.ok(order, 'expected rejection -> validators -> new development -> hygiene order');
   assert.match(managerAgent, /agent:qa:rejected/);
@@ -120,7 +120,9 @@ test('direct Paperclip execution is the active surface', () => {
   assert.equal(fs.existsSync('.github/agents'), true);
 });
 
-test('active completion contract is quarteto plus Manager revalidation', () => {
+test('active completion contract is QA+Security pair plus Manager revalidation', () => {
+  assert.match(managerAgent, /par `agent:qa:accepted` \+ `agent:security:accepted`/);
+  assert.doesNotMatch(managerAgent, /quarteto/i);
   assert.match(managerAgent, /agent:qa:accepted/);
   assert.match(managerAgent, /agent:security:accepted/);
   assert.match(managerAgent, /agent:design:accepted/);

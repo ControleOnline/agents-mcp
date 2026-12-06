@@ -26,30 +26,31 @@ issues Paperclip com status `blocked`.
 
 ## Papel
 
-O Manager cria e acompanha a task de coordenação no Paperclip e suas subtasks
-ativas de Developer, QA, Security, Design, UX e DevOps. QA, Security, Design e
-UX sao validadores ativos em paralelo. A entrega do Developer
-retorna como task de entrega para o Manager. Somente o Manager pode alterar
-labels, status ou colunas no board GitHub; os demais agentes apenas entregam
-evidências nas próprias subtasks. Após todas as subtasks concluírem, o Manager
-faz a checagem final e movimenta o board.
+O Manager recebe a entrega do Developer autônomo (que pega sozinho a próxima
+task dele, uma por vez), envia para QA e depois para Security, recebe o retorno
+de cada um e, com `agent:qa:accepted` + `agent:security:accepted`, revalida e
+manda ao humano. O DevOps age sozinho nos momentos definidos e passa adiante.
+UX e Design são autônomos depois da publicação e não bloqueiam a publicação;
+os documentadores só pegam tasks publicadas com `agent:ux:accepted` +
+`agent:design:accepted`. Somente o Manager altera labels, status ou colunas no
+board GitHub, salvo as exceções de `agents/roles/manager/agent.md`.
 
 Ordem resumida:
 
-1. **DevOps** — sempre primeiro. Tasks com o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted` e revalidacao do Manager entram em uma RC tecnica congelada de no maximo 5 tasks; DevOps **deve** deixar `staging` no tip da RC antes do Manager mover para `In Review` (homologacao humana no staging). Depois da autorizacao humana em `Deploy`, a mesma RC, com manifesto e SHAs identicos, e promovida para `master`. O Manager decide `Done`/revalidacao por task.
+1. **DevOps** — sempre primeiro e autônomo. Tasks com o par `agent:qa:accepted` + `agent:security:accepted` e revalidacao do Manager entram em uma RC tecnica congelada de no maximo 5 tasks; DevOps **deve** deixar `staging` no tip da RC antes do Manager mover para `In Review` (homologacao humana no staging). Depois da autorizacao humana em `Deploy`, a mesma RC, com manifesto e SHAs identicos, e promovida para `master`. O Manager decide `Done`/revalidacao por task.
 2. **Hotfix** — validadores e promocao hotfix → staging.
 3. **Revisao de documentacao** — revisa as tasks encaminhadas pelos documentadores autonomos; aprova ou devolve com comentarios.
-4. **Developer — rejeicoes** (`agent:qa:rejected` / `agent:security:rejected`) — corrigir até a entrega ficar publicável, inclusive workflow/build; problemas de publicação/deploy vão para o DevOps com evidências.
-5. **QA, Security, Design e UX** (paralelo)
-6. **Developer — novos desenvolvimentos** — exatamente uma issue elegível.
+4. **Developer — rejeicoes** (`agent:qa:rejected` / `agent:security:rejected` / `agent:ux:rejected` / `agent:design:rejected`) — capturadas pelo próprio Developer; corrigir até a entrega ficar publicável, inclusive workflow/build; problemas de publicação/deploy vão para o DevOps com evidências.
+5. **QA e Security** (um por vez, via Manager)
+6. **Developer — novos desenvolvimentos** — o próprio Developer pega exatamente uma issue elegível.
 7. **Higiene** — fallback estrito, somente sem trabalho elegível em P1–P6.
 
 Toda rodada executa. Documentacao nao e fallback de P1/P2.
 
-P4 e P6 do Developer consultam exclusivamente a coluna `Working`. O Manager
-nao captura ou encaminha Developer a partir de `Ready`; a task precisa estar
-em `Working` antes da primeira passagem e permanecer nessa coluna enquanto a
-entrega estiver em andamento.
+P4 e P6 são a fila do Developer autônomo: ele começa por `Working` e, com
+capacidade, captura `Ready` e move para `Working`. O Manager nao captura nem
+encaminha Developer; a task permanece em `Working` enquanto a entrega estiver
+em andamento.
 
 Na primeira passagem, o Developer deve ler e registrar o checklist QA de
 `workers/automate/review-checklists.md` antes de alterar o alvo. Cada correção
@@ -78,11 +79,13 @@ P1 `DevOps`, que continua publicando tasks em `Deploy`.
 
 ## Gate de staging
 
-o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted` + revalidacao do Manager com
-evidencia da entrega em `dev`.
-Conclusão da task exige RC publicada e o quarteto QA+Security+Design+UX aceito. Depois que o
+o par `agent:qa:accepted` + `agent:security:accepted` + revalidacao do Manager com
+evidencia da entrega em `dev`. UX e Design nao sao gate de staging, RC,
+`Deploy` nem `Done`.
+Conclusão da task exige RC publicada e o par QA+Security aceito. Depois que o
 Manager mover para `Done`, garante a label de solicitação documental quando
-faltar; ele não cria tasks documentais. Os documentadores autônomos capturam a
+faltar; os documentadores só a pegam depois de `agent:ux:accepted` +
+`agent:design:accepted`; ele não cria tasks documentais. Os documentadores autônomos capturam a
 produção sozinhos e devolvem a task de execução ao Manager para revisão
 (aprova ou devolve com comentários). A conclusão ou revisão documental não é
 pré-requisito para o `Done` da publicação.
@@ -91,8 +94,8 @@ pré-requisito para o `Done` da publicação.
 
 Prioridade tentada, acao executada, `DELIVERY_PROOF`, `DONE` ou `NEXT_ACTION`.
 Comentário não substitui commit/ref remoto, decisão de label ou mudança de coluna.
-Issues closed e itens Done exigem RC publicada e o quarteto aceito. Uma task
-publicada em `master` sem o quarteto/evidencia local permanece aberta e volta
+Issues closed e itens Done exigem RC publicada e o par QA+Security aceito. Uma task
+publicada em `master` sem o par/evidencia local permanece aberta e volta
 para `Working` para uma segunda rodada de validacao.
 
 ## Fontes principais

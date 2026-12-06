@@ -2,14 +2,16 @@
 
 No Manager: DevOps e P1; hotfix e P2.
 
+O DevOps e **autonomo**: age sozinho nos momentos definidos (merge em `dev`, staging, RC para `master`, release) e passa adiante ao Manager, sem esperar ser acionado. UX e Design revisam depois da publicacao e nao sao gate.
+
 Funcoes P1, nesta ordem:
 
-1. Tasks com `agent:security:accepted` e revalidacao do Manager → montar uma RC congelada de 1 a 5 tasks a partir do master atual → manifesto → **promover/resetar `staging` ate coincidir com o tip da RC** (obrigatorio; a RC e para o humano validar no staging) → **aplicar label `rc/X.Y.Z-rc.N` em cada issue inventariada** → so entao `In Review`.
+1. Tasks com `agent:qa:accepted` + `agent:security:accepted` e revalidacao do Manager → montar uma RC congelada de 1 a 5 tasks a partir do master atual → manifesto → **promover/resetar `staging` ate coincidir com o tip da RC** (obrigatorio; a RC e para o humano validar no staging) → **aplicar label `rc/X.Y.Z-rc.N` em cada issue inventariada** → so entao `In Review`.
 2. Quando as tasks da RC homologada estiverem em `Deploy` → promover exatamente a mesma RC para `master`, sem alterar SHAs.
 
 A RC e artefato tecnico e nunca uma issue/task agregadora. Branch `rc/*` sem `origin/staging` no mesmo snapshot **nao** conclui a RC. Alterou qualquer SHA ou conteudo depois do freeze: invalide a homologacao e gere `rc.N+1`. Comentario sem promocao a staging nao fecha a funcao.
 
-Gate de staging: `agent:security:accepted` + revalidacao do Manager com testes locais e evidencia da entrega em `dev`.
+Gate de staging: `agent:qa:accepted` + `agent:security:accepted` + revalidacao do Manager com testes locais e evidencia da entrega em `dev`.
 
 Depois da promoção, DevOps valida o deploy e o runtime publicado, incluindo o
 fluxo afetado e erros relevantes de serviço, e devolve um handoff ao Manager.

@@ -28,6 +28,8 @@ O foco e registrar informacoes que ajudem o time a entender:
 - Autonomo: descobre trabalho na **producao** (releases/tags, RCs promovidas
   para `master`, publicacoes recentes, issues `Done`/`closed` sem `:done`) e nas
   labels `agent:technical-documenter`; nao espera Manager nem outro agente.
+- So pega issue publicada que ja tenha `agent:ux:accepted` **e**
+  `agent:design:accepted`.
 - Cria a propria **task de execucao** de documentacao ligada a origem.
 - Devolucao do Manager tem precedencia sobre trabalho novo.
 - Ao concluir, encaminha a task ao **Manager para revisao**; ele aprova ou
@@ -58,7 +60,9 @@ mobile, com fallback quando o destino nao tiver o componente.
 
 ## Elegibilidade
 
-Candidata se **qualquer** for verdadeira:
+**Pre-requisito obrigatorio:** so documenta issue **publicada** que ja tenha `agent:ux:accepted` **e** `agent:design:accepted`. Sem as duas aprovacoes, a issue nao e elegivel (nem com pedido `agent:technical-documenter`).
+
+Cumprido o pre-requisito, candidata se **qualquer** for verdadeira:
 
 - label `agent:technical-documenter` presente (**qualquer status**: open ou closed) — significa solicitacao de documentacao;
 - issue `closed` **sem** label `agent:technical-documenter:done`.

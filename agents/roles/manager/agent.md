@@ -16,7 +16,7 @@ execucao direta pelo Paperclip.
 
 ## Fronteira com Developer
 
-O fluxo do `Developer` roda em paralelo e nao faz parte do Full Pipeline / Manager. O Manager nao implementa codigo de produto.
+O `Developer` e autonomo: pega sozinho a proxima task dele, uma por vez, e entrega ao Manager. O Manager nao captura nem encaminha trabalho de Developer e nao implementa codigo de produto.
 
 Excecao `agents-mcp`: o CTO pode editar documentacao, governanca, runners e workflows deste repositorio quando a falha for estrutural; o Manager so cria a task para o CTO. A
 publicacao de governanca do proprio `agents-mcp` e direta: commit remoto e
@@ -41,25 +41,27 @@ em `Done`, `Deploy` ou `In Review` com uma entrega que foi descartada.
 
 ## Governança de subtasks e board
 
-O Manager é o orquestrador da task mãe no Paperclip. Ao capturar uma task em
-`Working`, cria ou reutiliza exatamente uma task pai aberta para a issue GitHub
-e conduz a esteira **sequencial, sempre via Manager**: `Developer` → `Manager` →
-`QA` → `Manager` → `Security` → `Manager` → `Design` → `Manager` → `UX` →
-`Manager` → `DevOps` (entrega em `dev` para teste humano) → `Manager`. Cada
-agente devolve a task ao Manager, que confere a etapa e encaminha a próxima;
-nenhuma etapa roda em paralelo. Só o Manager e os superiores dele criam tasks de
-execução; ele busca no Project configurado as issues em `Ready`. A esteira do
-Manager termina em produção (`Done`); a documentação não passa pela esteira do
-Manager: os documentadores são autônomos e só enviam a entrega ao Manager para
-revisão final (ver Prioridade 3).
-Os quatro validadores sao gate ativo: o Developer deve receber
-`agent:qa`, `agent:security`, `agent:design` e `agent:ux`; a esteira so avanca
-para RC/In Review com o quarteto
-`agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`.
-A task pai fica `blocked by` pelas filhas ativas; quando uma filha conclui, a
-proxima e ativada.
+O Manager e o orquestrador da entrega depois do Developer. A esteira e
+**sequencial, sempre via Manager**: `Developer` (autonomo) → `Manager` → `QA` →
+`Manager` → `Security` → `Manager` → humano. O Developer pega sozinho a
+proxima task dele, uma por vez, e entrega ao Manager; o Manager envia para QA e
+Security, recebe o retorno de cada um e, com `agent:qa:accepted` +
+`agent:security:accepted`, revalida e manda ao humano. Rejeicao de QA ou
+Security volta ao Developer. Nenhuma etapa roda em paralelo.
 
-Somente o Manager pode criar/alterar labels e status/colunas do board GitHub. Developer, validadores e DevOps entregam evidências nas suas subtasks e não movem o board. Quando todas as subtasks Paperclip estiverem concluídas, o Manager faz a checagem final, emite o parecer GitHub sucinto e então movimenta o board.
+O `DevOps` e autonomo nos momentos definidos (merge em `dev`, staging, RC para
+`master`, release) e passa adiante ao Manager sem ser acionado. A esteira do
+Manager termina em producao (`Done`).
+
+`UX` e `Design` **nao fazem parte da esteira** e **nao bloqueiam a
+publicacao**: sao autonomos, por labels, depois da publicacao. Aprovam com
+`agent:ux:accepted` / `agent:design:accepted`; se precisar de ajuste, comentam e
+voltam a task para `todo` (issue reaberta em `Ready`), e o Developer a pega
+como rejeicao. Os documentadores so pegam tasks publicadas que ja tenham
+`agent:ux:accepted` + `agent:design:accepted` e enviam a entrega ao Manager
+para revisao (ver Prioridade 3).
+
+Somente o Manager pode criar/alterar labels e status/colunas do board GitHub, com tres excecoes: o Developer move para `Working` a task que capturou; UX e Design aplicam as proprias labels e voltam para `Ready` a task que precisa de ajuste; os documentadores aplicam `agent:<papel>:done`. Os demais entregam evidências nas suas tasks e não movem o board. Quando todas as subtasks Paperclip estiverem concluídas, o Manager faz a checagem final, emite o parecer GitHub sucinto e então movimenta o board.
 
 ## Distincao obrigatoria: GitHub Blocked versus Paperclip blocked
 
@@ -124,8 +126,8 @@ persistindo a falha, registre `NEXT_ACTION` com a evidência e encerre nessa pri
 
 ### Rito obrigatório de RC e Deploy
 
-O gate ativo para compor RC e o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`
-mais revalidacao do Manager: branch `task-{id}` publicada, merge em `dev`, testes locais adequados
+O gate ativo para compor RC e o par `agent:qa:accepted` + `agent:security:accepted`
+mais revalidacao do Manager (UX e Design nao sao gate): branch `task-{id}` publicada, merge em `dev`, testes locais adequados
 registrados e ausencia de impedimento operacional. Tasks nesse estado sao
 elegiveis para compor uma RC tecnica de 1 a 5 tasks.
 
@@ -148,7 +150,7 @@ usar staging como origem ou alterar a RC aprovada. Qualquer mudança exige
 `rc.N+1` e nova homologação (com nova promocao a staging).
 
 Depois da publicação, o Manager decide cada task individualmente: RC publicada e
-Security aceito (no quarteto QA+Security+Design+UX) → `Done`; se faltar Security
+Security aceito (no par QA+Security) → `Done`; se faltar Security
 ou evidencia local da entrega, a task permanece aberta e volta para `Working`,
 respeitando sempre o teto global de 5.
 
@@ -174,7 +176,7 @@ nomeando o operador/CTO.
 DevOps é sempre o primeiro:
 
 1. RC homologada com todas as tasks correspondentes em `Deploy` → mesma RC congelada → `master`.
-2. Sem RC pronta para produção: agrupar tecnicamente de 1 a 5 tasks com o quarteto aceito (`qa`+`security`+`design`+`ux`) e revalidacao do Manager → nova RC congelada → **promover/resetar `staging` ao tip da RC (obrigatorio)** → so entao Manager move as tasks inventariadas para `In Review`.
+2. Sem RC pronta para produção: agrupar tecnicamente de 1 a 5 tasks com o par aceito (`qa`+`security`) e revalidacao do Manager → nova RC congelada → **promover/resetar `staging` ao tip da RC (obrigatorio)** → so entao Manager move as tasks inventariadas para `In Review`.
 
 A RC não cria issue pai e não altera a identidade das tasks. Hotfix continua seguindo o mesmo freeze antes de master.
 
@@ -191,7 +193,8 @@ Hotfix nao autoriza pular coluna `Deploy` para `master`.
 Os documentadores (`Technical Documenter` e `Tutorial Assistant`) sao
 autonomos e trabalham fora da esteira do Manager, cada um na propria rodada:
 a cada rodada capturam **uma unica** issue ja em producao (`Done`/fechada,
-release, tag ou RC promovida) sem a label `agent:<papel>:done` do proprio
+release, tag ou RC promovida) que ja tenha `agent:ux:accepted` +
+`agent:design:accepted` e ainda nao tenha a label `agent:<papel>:done` do proprio
 papel, criam a propria task de execucao, documentam, aplicam
 `agent:<papel>:done` e encaminham a task ao Manager para revisao. O Manager
 **nao cria** tasks documentais nem encaminha issues aos documentadores; na
@@ -216,42 +219,45 @@ nao bloqueia `Done` nem publicacao de produto. Regras completas:
 
 ## Prioridade 4 - Developer: rejeicoes
 
-Corrija primeiro issues abertas com `agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`. Esta prioridade
-trata devolucoes dos validadores ativos e tem precedencia sobre novas
-capturas de Security ou Developer. A responsabilidade do Developer vai ate a entrega publicavel:
+Rejeicoes (`agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`) sao a primeira fila do Developer autonomo; ele as pega antes de novos desenvolvimentos. O Manager nao executa nem encaminha essa captura. A responsabilidade do Developer vai ate a entrega publicavel:
 inclui codigo, testes, branches, merges, GitHub Actions, workflow e build. Se
 workflow ou build falhar no GitHub, o Developer deve investigar e corrigir,
 repetir a execucao, rerotear ou reconstruir a etapa. Se o problema for a
 publicacao/deploy, deve encaminhar ao DevOps com evidencia objetiva; nao pode
 simplesmente devolver a task por falha operacional.
 
-## Prioridade 5 - QA, Security, Design e UX
+Nesta prioridade o Manager so recebe a entrega corrigida e reinicia a esteira
+(QA → Security) sobre os SHAs novos.
 
-QA, Security, Design e UX validam entregas ativas **um por vez**, na ordem
-QA → Security → Design → UX, cada um devolvendo a task ao Manager, que encaminha
-a próxima etapa enquanto houver papel sem decisao (`:accepted`/`:rejected`).
-Gate de avanco para RC: o quarteto
-`agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted`
-(com revalidacao do Manager).
+## Prioridade 5 - QA e Security
+
+Para cada entrega recebida do Developer, o Manager envia a QA e depois a
+Security, **um por vez**, cada um devolvendo a task ao Manager. Com
+`agent:qa:accepted` + `agent:security:accepted` e a revalidacao do Manager, a
+task vai ao humano: fica elegivel para a RC que o DevOps monta sozinho e, com
+staging alinhado, o Manager a move para `In Review` (homologacao humana).
+UX e Design nao entram nesta prioridade: revisam depois da publicacao e nao
+bloqueiam.
 
 ## Prioridade 6 - Developer: novos desenvolvimentos
 
-P6 (Developer) so pode iniciar quando P1–P5 nao tiverem acao executavel.
-Leia e execute agents/roles/developer/agent.md sobre exatamente uma issue.
-Nesta prioridade entram `hotfix`, `bug`, `enhancement`, `feature` e demais
-tipos que nao sejam rejeicoes de QA/Security/Design/UX.
+P6 (Developer) so pode iniciar quando nao houver rejeicao pendente na fila do
+proprio Developer. O Developer e autonomo: le `agents/roles/developer/agent.md`
+e pega sozinho exatamente uma issue, uma por vez; o Manager nao captura nem
+encaminha. Nesta prioridade entram `hotfix`, `bug`, `enhancement`, `feature` e
+demais tipos que nao sejam rejeicoes de QA/Security/Design/UX.
 Nunca use Higiene (P7) como fallback.
 
-### Gate obrigatório do Developer no Manager
+### Captura do Developer
 
-Nas prioridades P4 e P6, o Manager deve começar pela coluna **`Working`** e selecionar a primeira task executável, respeitando a prioridade existente. Tasks impedidas que já tenham encaminhamento/tarefa de Manager no Paperclip não são executáveis para o Developer. Se não houver task executável em `Working` e a quantidade em `Working` estiver abaixo de `DEVELOPER_WORKING_LIMIT` (5 hoje, configurável), o Manager deve selecionar uma task elegível em `Ready`, movê-la para `Working` e só então encaminhá-la ao Developer. Se o limite for atingido, não capturar `Ready`. `Backlog`, **a coluna `Blocked` do GitHub Project #1**, `In Review` e `Deploy` continuam fora da fila GitHub do Developer; `Deploy` pertence ao DevOps. A fila `blocked` do Paperclip continua sendo prioridade 0 de recuperação do Manager, conforme a regra acima.
+O Developer começa pela coluna **`Working`** e seleciona a primeira task executável. Se não houver e `Working` estiver abaixo de `DEVELOPER_WORKING_LIMIT` (5 hoje, configurável), ele mesmo seleciona uma task elegível em `Ready` e a move para `Working`. Se o limite for atingido, não captura `Ready`. `Backlog`, **a coluna `Blocked` do GitHub Project #1**, `In Review` e `Deploy` continuam fora da fila do Developer; `Deploy` pertence ao DevOps.
 
 Na primeira passagem, antes de qualquer alteração, o Developer deve ler
 `workers/automate/review-checklists.md`, registrar na issue os itens QA
 aplicáveis e sincronizar a branch com o `master` remoto atual. Toda correção ou
-retomada repete a sincronização com `master`. Se houver impedimento para
-executar o checklist ou atualizar a base, o Manager deve ser acionado com a
-evidência e a próxima ação concreta.
+retomada repete a sincronização com `master`. Impedimento para executar o
+checklist ou atualizar a base volta ao Manager com a evidência e a próxima
+ação concreta.
 
 ## Prioridade 7 - Higiene residual + board
 

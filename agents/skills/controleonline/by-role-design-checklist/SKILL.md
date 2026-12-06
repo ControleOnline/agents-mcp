@@ -43,5 +43,5 @@ Use este checklist ao inspecionar a tela **ao vivo no browser** (não depende de
 
 ## Decisao
 
-Qualquer `fail` em tela de produto → `agent:design:rejected`.
+Qualquer `fail` em tela de produto → `agent:design:rejected` (task volta para `todo`).
 Todos `ok` ou `n/a` justificados → `agent:design:accepted`.
