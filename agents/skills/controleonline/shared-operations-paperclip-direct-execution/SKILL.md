@@ -33,16 +33,18 @@ skill enquanto o Paperclip for o sistema em uso.
 - **Encaminhar etapa** = atribuir a issue Paperclip ao agente da proxima etapa
   e comentar o que ele deve fazer. **Devolver ao Manager** = reatribuir a issue
   ao Manager com o comentario `DELIVERY_PROOF:` ou `NEXT_ACTION:`.
-- **Uma por vez**: a instancia esta configurada com uma execucao simultanea por
-  agente e workspaces serializados. O Manager so captura nova issue do GitHub
-  quando nao houver issue Paperclip aberta em andamento.
+- **Uma por vez por executor**: a instancia esta configurada com uma execucao
+  simultanea por agente e workspaces serializados. O Manager so cria e
+  encaminha issues Paperclip; nunca atribui a um executor uma nova issue
+  enquanto ele tiver outra em andamento.
 - **Encerrar**: o Manager marca a issue Paperclip como `done` quando a issue
   do GitHub chegar a `Done`.
 - **Documentadores**: cada um tem a propria rotina no Paperclip. Cada rodada
   abre uma issue Paperclip atribuida ao documentador; ele captura no GitHub uma
-  unica issue elegivel, documenta, aplica `agent:<papel>:done` no GitHub, comenta
-  o resultado e marca a issue da rodada como `done`. Nao cria outras issues
-  Paperclip.
+  unica issue elegivel em producao, documenta, aplica `agent:<papel>:done` no
+  GitHub, comenta o resultado e reatribui a issue da rodada ao Manager para
+  revisao (o Manager aprova e marca `done`, ou devolve ao documentador). Nao
+  cria outras issues Paperclip.
 
 ## Proibicoes
 
