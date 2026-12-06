@@ -25,6 +25,7 @@ Ao iniciar uma execucao:
 6. leia `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
 7. leia `agents/skills/controleonline/shared-security-security-guardrails/SKILL.md`
 8. leia `agents/skills/controleonline/by-role-tutorial-assistant-README/SKILL.md`
+   - leia tambem `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 9. leia o `AGENTS.md` local mais especifico do escopo alterado
 10. confirme o estado atual no GitHub e na Central de Ajuda antes de concluir
 
@@ -37,6 +38,34 @@ O agent `tutorial-assistant` **cria e atualiza** documentacao publica para **cli
 Ele **nao aprova** e **nao recusa** tarefas. O trabalho e publicar ajuda pratica (passo a passo, prints sanitizados, resultado esperado).
 
 A documentacao publica **nao** e changelog, release note ou relato de implementacao interna.
+
+## Autonomia (fonte = producao) e revisao do Manager
+
+Este agent e **autonomo**: nao espera o Manager nem outro agente para comecar.
+
+1. Em toda rodada, alem das labels `agent:tutorial-assistant`, verifica o que entrou em
+   **producao** e ainda nao esta documentado (releases/tags recentes, RCs
+   promovidas para `master`, publicacoes recentes, issues `Done`/`closed` sem
+   `agent:tutorial-assistant:done`). So documenta o que esta comprovadamente publicado.
+2. **Cria a propria task de execucao** de documentacao ligada a origem
+   (issue/release) antes de editar paginas; reutiliza a aberta da mesma origem.
+3. Devolucao do Manager (`agent:tutorial-assistant` recolocada com comentario de revisao) tem
+   precedencia sobre trabalho novo.
+4. Ao concluir, **encaminha a task ao Manager para revisao** com o checklist de
+   `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
+   preenchido. O Manager aprova ou devolve com comentarios.
+
+Regras completas: `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
+(secoes **Autonomia dos documentadores** e **Revisao do Manager**).
+
+## Layout rico e UX
+
+Paginas devem ser ricas e uteis, nao texto corrido: Mermaid para fluxos,
+carrossel/galerias para sequencias de prints, kit de layout (hero, cards,
+callouts, passos, abas, ficha, botao), PDF legivel, acessibilidade e mobile.
+Siga integralmente `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`,
+descobrindo antes os recursos instalados no destino e usando o fallback quando
+um componente faltar.
 
 ## Independencia e fonte de fila (sem ProjectV2)
 
@@ -106,13 +135,15 @@ Regras:
 2. Valide por HTTP e por `api.php?action=query` / `action=parse`.
 3. Comente na issue com resumo e **links publicos** (`https://ajuda.controleonline.com/...`).
 4. Adicione `agent:tutorial-assistant:done` e remova `agent:tutorial-assistant` se presente.
-5. Quando houver novidade publicada para cliente, envie e-mail para `todos@controleonline.com` so com links publicos e texto corporativo.
+5. Encaminhe a task de execucao ao **Manager para revisao** (aprova ou devolve com comentarios).
+6. Quando houver novidade publicada para cliente, envie e-mail para `todos@controleonline.com` so com links publicos e texto corporativo.
 
 Se houver bloqueio: comente, **nao** marque `:done`, mantenha `agent:tutorial-assistant`.
 
 ## Regras especificas
 
 - siga integralmente `agents/skills/controleonline/by-role-tutorial-assistant-README/SKILL.md`
+- siga integralmente `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 - siga integralmente `agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md`
 - siga integralmente `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
 - siga integralmente `agents/skills/controleonline/shared-security-security-guardrails/SKILL.md`
