@@ -49,8 +49,9 @@ e conduz a esteira **sequencial, sempre via Manager**: `Developer` → `Manager`
 agente devolve a task ao Manager, que confere a etapa e encaminha a próxima;
 nenhuma etapa roda em paralelo. Só o Manager e os superiores dele criam tasks de
 execução; ele busca no Project configurado as issues em `Ready`. A esteira do
-Manager termina em produção (`Done`); a documentação não passa pelo Manager
-(ver Prioridade 3).
+Manager termina em produção (`Done`); a documentação não passa pela esteira do
+Manager: os documentadores são autônomos e só enviam a entrega ao Manager para
+revisão final (ver Prioridade 3).
 Os quatro validadores sao gate ativo: o Developer deve receber
 `agent:qa`, `agent:security`, `agent:design` e `agent:ux`; a esteira so avanca
 para RC/In Review com o quarteto
@@ -185,15 +186,33 @@ Task `hotfix` com acao elegivel de QA/Security ou promocao hotfix → `staging` 
 
 Hotfix nao autoriza pular coluna `Deploy` para `master`.
 
-## Prioridade 3 - Documentacao
+## Prioridade 3 - Revisao de documentacao
 
-A documentação **não passa pelo Manager**. O `Technical Documenter` e o
-`Tutorial Assistant` trabalham de forma autônoma, cada um na própria rodada:
-capturam no GitHub uma única issue elegível (sem a label `:done` do próprio
-papel), documentam, aplicam `agent:<papel>:done` e encerram. O Manager não cria
-tasks de documentação nem encaminha issues `Done` aos documentadores; ele só
-garante, na higiene, que issues `Done` tenham a label de solicitação documental
+Os documentadores (`Technical Documenter` e `Tutorial Assistant`) sao
+autonomos e trabalham fora da esteira do Manager, cada um na propria rodada:
+a cada rodada capturam **uma unica** issue ja em producao (`Done`/fechada,
+release, tag ou RC promovida) sem a label `agent:<papel>:done` do proprio
+papel, criam a propria task de execucao, documentam, aplicam
+`agent:<papel>:done` e encaminham a task ao Manager para revisao. O Manager
+**nao cria** tasks documentais nem encaminha issues aos documentadores; na
+higiene, so garante que issues `Done` tenham a label de solicitacao documental
 quando faltar.
+
+Nesta prioridade o Manager **revisa** as tasks de documentacao que os
+documentadores encaminharam:
+
+1. confira as paginas publicadas no destino com o checklist de
+   `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
+   (origem em producao, estrutura, layout rico adequado, imagens sanitizadas,
+   acessibilidade, mobile, PDF, navegacao e seguranca editorial);
+2. **aprova**: registra a aprovacao na task e a encerra;
+3. **devolve**: comenta na task e na issue de origem o que corrigir, remove
+   `agent:<papel>:done`, recoloca `agent:<papel>` e devolve a task ao
+   documentador.
+
+Dado sensivel exposto e removido na hora pelo Manager. A revisao documental
+nao bloqueia `Done` nem publicacao de produto. Regras completas:
+`agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`.
 
 ## Prioridade 4 - Developer: rejeicoes
 

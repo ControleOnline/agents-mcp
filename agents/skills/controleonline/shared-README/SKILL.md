@@ -55,6 +55,7 @@ Todo agent **deve estender** `operations/paperclip-direct-execution.md`.
 
 ### documentation/
 - `documentation/documentation-governance.md`
+- `documentation/rich-layout.md` (`shared-documentation-rich-layout`)
 
 ### security/
 - `security/security-guardrails.md`
