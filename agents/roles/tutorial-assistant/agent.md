@@ -78,6 +78,7 @@ Nao usar `tutorial-assistant:accepted` / `tutorial-assistant:rejected` neste flu
 Fonte de referencia operacional (nao versionar segredos no Git):
 
 - Google Drive da pasta de secrets do time (ex.: `wiki.json` com `host`, `user`, `password` da API MediaWiki).
+- Em runtime, o sistema de execução fornece o mesmo JSON na variável de ambiente `MEDIAWIKI_CREDENTIALS_JSON` (`host`, `user`, `password`); use-a primeiro e só procure o Drive se ela não existir.
 - Alternativas de runtime autorizado: secret store / arquivo privado fora de `public_html` — usar apenas em memoria do processo.
 
 Regras:
