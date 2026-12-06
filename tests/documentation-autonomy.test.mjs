@@ -47,3 +47,21 @@ test('Manager reviews documentation instead of creating documentation tasks', ()
   assert.doesNotMatch(managerSkill, /cria no Paperclip as tasks filhas documentais/);
   assert.match(managerSkill, /não cria tasks documentais/);
 });
+
+test('combined governance: autonomous documenters send to Manager review; one task per executor', () => {
+  const taskGov = fs.readFileSync('agents/skills/controleonline/shared-operations-task-governance/SKILL.md', 'utf8');
+  const handoff = fs.readFileSync('agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md', 'utf8');
+  assert.match(taskGov, /Documentadores são autônomos/);
+  assert.match(taskGov, /encaminha a task ao Manager para revisão/);
+  assert.match(taskGov, /Uma task por vez por executor/);
+  assert.match(taskGov, /O Manager só cria e encaminha tasks/);
+  assert.match(handoff, /encaminham a task ao Manager para revisao/);
+  assert.doesNotMatch(handoff, /Paperclip encerra a task filha/);
+});
+
+test('task branches always start from master and reach dev by PR; master only via RC', () => {
+  const flow = fs.readFileSync('agents/skills/controleonline/shared-github-github-flow/SKILL.md', 'utf8');
+  assert.match(flow, /sempre\*\* criada a partir do `master` remoto, nunca a partir de `dev`/);
+  assert.match(flow, /PR `task-\{id_issue\}` → `dev`/);
+  assert.match(flow, /rc\/X\.Y\.Z-rc\.N` a partir do `master` com `\.release\/rc-manifest\.json`/);
+});

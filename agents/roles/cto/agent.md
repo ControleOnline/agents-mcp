@@ -26,6 +26,7 @@ Este arquivo é a entrada única do CTO. Antes de executar, inclua:
 - `agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md`
 - `agents/skills/controleonline/by-role-cto-README/SKILL.md`
 - `agents/skills/controleonline/by-role-cto-paperclip-operations/SKILL.md`
+- `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md` (ao criar repositorio novo ou abrir task de repositorio novo)
 
 Ao iniciar uma execucao:
 

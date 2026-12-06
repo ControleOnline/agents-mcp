@@ -74,6 +74,7 @@ Distribuicao obrigatoria:
 - qualidade de codigo, modularizacao e limite de tamanho de componentes vivem em `agents/skills/controleonline/shared-quality-code-quality/SKILL.md`
 - documentacao de cliente e wiki tecnica vivem em `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
 - layout rico e UX das paginas documentais vivem em `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
+- padrao de repositorio (wiki propria como submodulo `docs/wiki`, `AGENTS.md` ponte, README, FUNDING, scrutinizer, LICENSE) vive em `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md`
 - seguranca editorial e sanitizacao de evidencias vivem em `agents/skills/controleonline/shared-security-security-guardrails/SKILL.md`
 - fluxo de branches e entrega (GitHub Flow adaptado) vive em `agents/skills/controleonline/shared-github-github-flow/SKILL.md`
 - papel, ownership, limites e handoff por agent vivem em `agents/skills/controleonline/by-role-<agent>-README/SKILL.md`
@@ -88,6 +89,7 @@ Distribuicao obrigatoria:
 | Home deste repositório | este `AGENTS.md` + skills em `agents/skills/` |
 | Qualidade | [code-quality.md](agents/skills/controleonline/shared-quality-code-quality/SKILL.md) |
 | Governança documental | [documentation-governance.md](agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md) |
+| Padrão de repositório | [repository-standard](agents/skills/controleonline/shared-repository-repository-standard/SKILL.md) |
 
 ### Por categoria — qualidade
 
@@ -133,7 +135,7 @@ coluna só é usada quando o `DevOps` cria/congela uma RC e o `Manager` confirma
 que a task esta no inventario.
 
 - branch de trabalho: `task-{id_issue}` derivada de `master`
-- `Developer` entrega em **`dev`** por **merge** da task branch (sem PR)
+- a branch `task-{id_issue}` nasce **sempre** do `master` (nunca de `dev`) e entra em **`dev`** por **PR** `task-{id_issue}` → `dev`; para chegar ao `master`, só por RC criada a partir do `master` com manifesto
 - `QA`, `Security`, `Design` e `UX` sao validadores ativos em paralelo: criam
   labels `:accepted`/`:rejected` e participam do gate de staging/RC
 - O gate de RC exige o quarteto `agent:qa:accepted` + `agent:security:accepted` +

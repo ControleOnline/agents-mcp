@@ -38,7 +38,9 @@ publicado.
 
 ## Gate de origem das branches protegidas
 
-- `dev`: origem obrigatória `task-{id_issue}`.
+- `dev`: origem obrigatória `task-{id_issue}`, entregue por **PR `task-{id_issue}` → `dev`**.
+- A branch `task-{id_issue}` é **sempre** criada a partir do `master` remoto, nunca a partir de `dev` ou `staging`. Se uma task foi criada fora do `master`, rebaseie-a sobre o `master` antes de abrir ou atualizar a PR para `dev`.
+- Para chegar ao `master`, crie `rc/X.Y.Z-rc.N` a partir do `master` com `.release/rc-manifest.json`; nenhuma task vai direto para `master`.
 - `staging`: recebe RC congelada; depois da publicação, sua árvore de dependências aponta para branches `staging` dos submódulos.
 - `master`: sua árvore de dependências deve apontar somente para branches `master` dos submódulos.
 - `dev`, `staging`, `master`, `release/*`, branches multi-task manuais e tasks agregadoras nunca são origens válidas.
@@ -200,10 +202,10 @@ entrega.
 
 ### Proibições do Developer
 
-- **Não** abre PR no fluxo normal.
+- Abre PR somente `task-{id_issue}` → `dev` (o `dev` é protegido e só aceita PR).
 - **Não** mergeia em `staging` nem em `master`.
 - **Não** commit/push direto em `master`, `main`, `dev`, `staging`.
-- Trabalho só na `task-{id_issue}`; chegada em `dev` é por **merge** da task branch.
+- Trabalho só na `task-{id_issue}`; chegada em `dev` é por **PR** da task branch, mergeada com merge commit.
 
 ### Entrega = branch publicada + task Paperclip
 
