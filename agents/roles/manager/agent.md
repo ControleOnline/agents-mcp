@@ -169,10 +169,28 @@ Task `hotfix` com acao elegivel de QA/Security ou promocao hotfix → `staging` 
 
 Hotfix nao autoriza pular coluna `Deploy` para `master`.
 
-## Prioridade 3 - Documentacao
+## Prioridade 3 - Revisao de documentacao
 
-1. Technical Documenter.
-2. Tutorial Assistant.
+Os documentadores (`Technical Documenter` e `Tutorial Assistant`) sao
+autonomos: descobrem na producao o que documentar, criam a propria task de
+execucao e documentam sem depender do Manager. O Manager **nao cria** tasks
+documentais nem encaminha issues aos documentadores.
+
+Nesta prioridade o Manager **revisa** as tasks de documentacao que os
+documentadores encaminharam:
+
+1. confira as paginas publicadas no destino com o checklist de
+   `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
+   (origem em producao, estrutura, layout rico adequado, imagens sanitizadas,
+   acessibilidade, mobile, PDF, navegacao e seguranca editorial);
+2. **aprova**: registra a aprovacao na task e a encerra;
+3. **devolve**: comenta na task e na issue de origem o que corrigir, remove
+   `agent:<papel>:done`, recoloca `agent:<papel>` e devolve a task ao
+   documentador.
+
+Dado sensivel exposto e removido na hora pelo Manager. A revisao documental
+nao bloqueia `Done` nem publicacao de produto. Regras completas:
+`agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`.
 
 ## Prioridade 4 - Developer: rejeicoes
 
