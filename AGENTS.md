@@ -73,6 +73,8 @@ Distribuicao obrigatoria:
 - comportamento compartilhado, politicas, guardrails e criterios comuns vivem em `agents/skills/controleonline/shared-*/SKILL.md`
 - qualidade de codigo, modularizacao e limite de tamanho de componentes vivem em `agents/skills/controleonline/shared-quality-code-quality/SKILL.md`
 - documentacao de cliente e wiki tecnica vivem em `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
+- layout rico e UX das paginas documentais vivem em `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
+- padrao de repositorio (wiki propria como submodulo `docs/wiki`, `AGENTS.md` ponte, README, FUNDING, scrutinizer, LICENSE) vive em `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md`
 - seguranca editorial e sanitizacao de evidencias vivem em `agents/skills/controleonline/shared-security-security-guardrails/SKILL.md`
 - fluxo de branches e entrega (GitHub Flow adaptado) vive em `agents/skills/controleonline/shared-github-github-flow/SKILL.md`
 - papel, ownership, limites e handoff por agent vivem em `agents/skills/controleonline/by-role-<agent>-README/SKILL.md`
@@ -87,6 +89,7 @@ Distribuicao obrigatoria:
 | Home deste repositório | este `AGENTS.md` + skills em `agents/skills/` |
 | Qualidade | [code-quality.md](agents/skills/controleonline/shared-quality-code-quality/SKILL.md) |
 | Governança documental | [documentation-governance.md](agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md) |
+| Padrão de repositório | [repository-standard](agents/skills/controleonline/shared-repository-repository-standard/SKILL.md) |
 
 ### Por categoria — qualidade
 
@@ -132,7 +135,7 @@ coluna só é usada quando o `DevOps` cria/congela uma RC e o `Manager` confirma
 que a task esta no inventario.
 
 - branch de trabalho: `task-{id_issue}` derivada de `master`
-- `Developer` entrega em **`dev`** por **merge** da task branch (sem PR)
+- a branch `task-{id_issue}` nasce **sempre** do `master` (nunca de `dev`) e entra em **`dev`** por **PR** `task-{id_issue}` → `dev`; para chegar ao `master`, só por RC criada a partir do `master` com manifesto
 - `QA`, `Security`, `Design` e `UX` sao validadores ativos em paralelo: criam
   labels `:accepted`/`:rejected` e participam do gate de staging/RC
 - O gate de RC exige o quarteto `agent:qa:accepted` + `agent:security:accepted` +
@@ -211,7 +214,7 @@ Ordem:
 
 1. P1 DevOps
 2. P2 Hotfix
-3. P3 Documentacao
+3. P3 Revisao de documentacao (documentadores autonomos entregam; Manager revisa)
 4. P4 Developer — rejeicoes de QA/Security
 5. P5 Security
 6. P6 Developer — novas tarefas
@@ -236,9 +239,10 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do Manager**
 2. **P2 Hotfix**
    - Validar ou promover task `hotfix` ja implementada (Security / DevOps → staging)
    - Implementacao de hotfix e P6 Developer, nao P2
-3. **P3 Documentacao**
-   - Technical Documenter
-   - Tutorial Assistant
+3. **P3 Revisao de documentacao**
+   - `Technical Documenter` e `Tutorial Assistant` sao autonomos: pegam o que esta em producao, criam a propria task de execucao e documentam sem depender do Manager
+   - Ao concluir, encaminham a task ao Manager, que revisa e aprova ou devolve com comentarios
+   - Layout rico obrigatorio: `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 4. **P4 Developer — rejeicoes**
    - Corrigir issues com `agent:qa:rejected` ou `agent:security:rejected`
    - A correcao vai ate a entrega publicavel: o Developer deve resolver falhas de workflow, Actions, build, branch, merge ou evidencia que impeçam a entrega

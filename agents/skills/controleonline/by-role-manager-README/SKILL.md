@@ -11,6 +11,11 @@ issues Paperclip com status `blocked`.
   de recuperacao e prioridade maxima do Manager. Investigue a causa, retome ou
   corrija a execucao/task Paperclip e confirme por readback antes de capturar
   nova task.
+- Excecao sem recuperacao pelo Manager: filha bloqueada porque o agent de
+  destino esta pausado manualmente ou sem bindings de secret/env. O dono e
+  humano (operador/CTO). Ver `shared-operations-agent-handoff-governance`,
+  secao **Agent de destino nao despachavel**; nao despause agents, nao
+  reatribua a etapa e nao force o status da filha.
 - Se uma task Paperclip blocked apontar para uma issue GitHub em `Blocked`, a
   recuperacao limita-se ao estado Paperclip que possa ser corrigido sem mutar a
   issue/board GitHub; o trabalho GitHub aguarda acao humana.
@@ -33,7 +38,7 @@ Ordem resumida:
 
 1. **DevOps** — sempre primeiro. Tasks com o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted` e revalidacao do Manager entram em uma RC tecnica congelada de no maximo 5 tasks; DevOps **deve** deixar `staging` no tip da RC antes do Manager mover para `In Review` (homologacao humana no staging). Depois da autorizacao humana em `Deploy`, a mesma RC, com manifesto e SHAs identicos, e promovida para `master`. O Manager decide `Done`/revalidacao por task.
 2. **Hotfix** — validadores e promocao hotfix → staging.
-3. **Documentacao**
+3. **Revisao de documentacao** — revisa as tasks encaminhadas pelos documentadores autonomos; aprova ou devolve com comentarios.
 4. **Developer — rejeicoes** (`agent:qa:rejected` / `agent:security:rejected`) — corrigir até a entrega ficar publicável, inclusive workflow/build; problemas de publicação/deploy vão para o DevOps com evidências.
 5. **QA, Security, Design e UX** (paralelo)
 6. **Developer — novos desenvolvimentos** — exatamente uma issue elegível.
@@ -76,9 +81,11 @@ P1 `DevOps`, que continua publicando tasks em `Deploy`.
 o quarteto `agent:qa:accepted` + `agent:security:accepted` + `agent:design:accepted` + `agent:ux:accepted` + revalidacao do Manager com
 evidencia da entrega em `dev`.
 Conclusão da task exige RC publicada e o quarteto QA+Security+Design+UX aceito. Depois que o
-Manager mover para `Done`, ele cria no Paperclip as tasks filhas documentais
-aplicáveis; a conclusão dos documentadores não é pré-requisito para o `Done` da
-publicação.
+Manager mover para `Done`, garante a label de solicitação documental quando
+faltar; ele não cria tasks documentais. Os documentadores autônomos capturam a
+produção sozinhos e devolvem a task de execução ao Manager para revisão
+(aprova ou devolve com comentários). A conclusão ou revisão documental não é
+pré-requisito para o `Done` da publicação.
 
 ## Output Contract
 

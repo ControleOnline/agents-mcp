@@ -157,7 +157,7 @@ Candidata se **qualquer** for verdadeira:
 
 Papeis: `technical-documenter`, `tutorial-assistant`.
 
-Conclusao documental: comentar + `agent:<papel>:done` + remover `agent:<papel>`. Sem `accepted`/`rejected`.
+Conclusao documental: comentar + `agent:<papel>:done` + remover `agent:<papel>` + encaminhar a task de execucao ao Manager para revisao. Sem `accepted`/`rejected`. Os documentadores tambem descobrem trabalho de forma autonoma na producao (ver `shared-documentation-documentation-governance`, **Autonomia dos documentadores**).
 
 ## Template de elegibilidade — papeis de revisao (`qa`, `security`)
 

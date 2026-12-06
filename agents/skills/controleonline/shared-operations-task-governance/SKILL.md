@@ -27,6 +27,36 @@ O agente no topo da hierarquia não recebe revisor automático. Para tasks do
 próprio Manager ou do próprio CTO, use o superior existente na cadeia como
 revisor; não invente um aprovador quando a regra de aprovação não se aplicar.
 
+## Quem cria tasks de execução
+
+- Somente o **Manager** e os superiores dele (CEO, CTO) criam tasks de execução
+  para os agentes, qualquer que seja o sistema que executa os agentes.
+  Exceção: os documentadores (abaixo).
+- O Manager busca no GitHub Project configurado em `config/ecosystem.config.json`
+  as issues em `Ready` e cria **uma** task de execução por issue, referenciando-a
+  (link e número), sem duplicar: antes de criar, pesquise se já existe task
+  aberta para a mesma issue.
+- Os demais agentes (Developer, QA, Security, Design, UX, DevOps, SysAdmin)
+  **não criam tasks de execução** e
+  não capturam issues do GitHub por conta própria: executam a task que o Manager
+  atribuiu, leem no GitHub apenas a issue referenciada por ela e devolvem a task
+  ao Manager ao concluir a própria etapa.
+- **Documentadores são autônomos**: `Technical Documenter` e `Tutorial
+  Assistant` não dependem do Manager. Cada execução própria (rodada) captura no
+  GitHub **exatamente uma** issue elegível pelas regras do papel (sem a label
+  `agent:<papel>:done`), produz a documentação, aplica `agent:<papel>:done`,
+  remove a label de solicitação e encaminha a task ao Manager para revisão; o
+  Manager aprova e encerra, ou devolve com comentário, removendo `:done` e
+  recolocando `agent:<papel>`. Nunca mais de uma issue por execução; com
+  bloqueio, comentam na issue e não marcam `:done`.
+- O Manager só cria e encaminha tasks (e revisa as entregas devolvidas a ele);
+  não executa a etapa de outro papel.
+- **Uma task por vez por executor**: cada agente executor tem no máximo uma
+  task de execução ativa por vez. O Manager só encaminha nova task a um
+  executor quando a anterior dele tiver sido devolvida.
+- Como esses conceitos se mapeiam no sistema de execução em uso está na skill
+  de operação desse sistema, não nesta governança.
+
 ## Manager: encaminhar antes de executar
 
 O Manager coordena, prioriza e distribui. Depois de identificar a primeira
@@ -38,8 +68,8 @@ prioridade elegível e executável:
 - não implemente a task como se fosse Developer, QA, Security, Design, UX ou
   DevOps quando houver subordinado elegível;
 - se não puder atribuir por falta de permissão, agente elegível ou mecanismo de
-  atribuição disponível, execute a ação necessária sob o papel de Manager e
-  registre a razão objetiva;
+  atribuição disponível, não execute a etapa no lugar do papel: registre a
+  razão objetiva e `NEXT_ACTION` nomeando o responsável (CTO/operador);
 - atribuir não encerra a task: confirme a atribuição e mantenha o estado da
   task coerente com o trabalho realmente iniciado.
 
