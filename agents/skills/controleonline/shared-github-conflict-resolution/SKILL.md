@@ -10,7 +10,7 @@ semanticamente com segurança.
 
 Conflito não é autorização para escolher `ours`, `theirs`, fazer force-push ou
 mesclar diretamente em `master`. Quando a task precisa ser refeita sem
-`agent:security:accepted` e revalidacao do Manager, o estado operacional é
+`agent:security:accepted` e revalidacao do CTO, o estado operacional é
 **Working**, respeitando o limite atual configurado para essa coluna no Project
 #1; **In Review** continua reservado às tasks inventariadas em RC congelada que
 chegou a staging.

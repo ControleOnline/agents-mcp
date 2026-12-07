@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+
+const ctoSkill = fs.readFileSync('agents/skills/controleonline/by-role-cto-README/SKILL.md', 'utf8');
+const ctoAgent = fs.readFileSync('agents/roles/cto/agent.md', 'utf8');
+const queueDiscovery = fs.readFileSync(
+  'agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md',
+  'utf8',
+);
+const directExecutionSkill = fs.readFileSync('agents/skills/controleonline/shared-operations-paperclip-direct-execution/SKILL.md', 'utf8');
+const deliveryProof = fs.readFileSync(
+  'agents/skills/controleonline/shared-operations-delivery-proof-contract/SKILL.md',
+  'utf8',
+);
+const conflictResolution = fs.readFileSync(
+  'agents/skills/controleonline/shared-github-conflict-resolution/SKILL.md',
+  'utf8',
+);
+
+test('cto is fail-closed before hygiene', () => {
+  assert.match(ctoAgent, /prioridade e fail-closed/i);
+  assert.match(ctoAgent, /P7 e fallback estrito/i);
+  assert.match(ctoAgent, /P6 \(Developer\) so pode iniciar/i);
+  assert.match(ctoAgent, /nunca use Higiene \(P7\) como fallback/i);
+  assert.match(ctoAgent, /Prioridade 4 - Developer: rejeicoes/i);
+  assert.match(ctoAgent, /Prioridade 5 - QA e Security/i);
+  assert.match(ctoAgent, /Prioridade 6 - Developer: novos desenvolvimentos/i);
+  assert.match(ctoAgent, /Prioridade 7 - Higiene residual/i);
+});
+
+test('cto prioritizes rejected work before validators and new development', () => {
+  const order = ctoAgent.match(
+    /Prioridade 4 - Developer: rejeicoes[\s\S]*Prioridade 5 - QA e Security[\s\S]*Prioridade 6 - Developer: novos desenvolvimentos[\s\S]*Prioridade 7 - Higiene residual/,
+  );
+  assert.ok(order, 'expected rejection -> validators -> new development -> hygiene order');
+  assert.match(ctoAgent, /agent:qa:rejected/);
+  assert.match(ctoAgent, /agent:security:rejected/);
+  assert.match(ctoAgent, /agent:design:rejected/);
+  assert.match(ctoAgent, /agent:ux:rejected/);
+});
+
+test('Deploy is explicit human publication authorization', () => {
+  assert.match(ctoAgent, /coluna \*\*`Deploy`\*\*[\s\S]*autorizacao humana explicita[\s\S]*deve executar/i);
+  assert.doesNotMatch(ctoAgent, /P1_SKIPPED_HUMAN_DEPLOY/);
+  assert.match(queueDiscovery, /coluna \*\*`Deploy`\*\*[\s\S]*autorizacao humana explicita[\s\S]*publicar em `master`/i);
+  assert.doesNotMatch(queueDiscovery, /unico bloqueio for gate humano de Deploy/i);
+});
+
+test('Deploy publication uses the frozen RC and active Security gate', () => {
+  assert.match(ctoAgent, /todas as tasks[\s\S]*`Deploy`[\s\S]*DevOps[\s\S]*master/i);
+  assert.match(ctoAgent, /Security aceito[\s\S]*`Done`/i);
+  assert.match(ctoAgent, /faltar Security[\s\S]*`Working`/i);
+  assert.match(ctoAgent, /agent:security:accepted/);
+  assert.match(ctoAgent, /agent:design:accepted/);
+  assert.match(ctoAgent, /agent:ux:accepted/);
+  assert.doesNotMatch(ctoAgent, /Design` e `UX` permanecem temporariamente suspensos/);
+  const devopsAgent = fs.readFileSync('agents/roles/devops/agent.md', 'utf8');
+  assert.match(devopsAgent, /mesma RC congelada/i);
+  assert.match(devopsAgent, /agent:security:accepted/i);
+});
+
+test('rejection recovery includes GitHub workflow and publication repair', () => {
+  assert.match(ctoAgent, /responsabilidade do Developer vai ate a entrega publicavel/i);
+  assert.match(ctoAgent, /GitHub Actions.*workflow.*build/is);
+  assert.match(ctoAgent, /repetir a execucao, rerotear ou reconstruir/is);
+  assert.match(ctoAgent, /publicacao\/deploy.*DevOps/is);
+
+  const developerAgent = fs.readFileSync('agents/roles/developer/agent.md', 'utf8');
+  assert.match(developerAgent, /Obrigacao reforcada para rejeicoes/i);
+  assert.match(developerAgent, /workflow.*build/is);
+  assert.match(developerAgent, /publicacao\/deploy.*DevOps/is);
+  assert.match(developerAgent, /Nao mascare\s+falhas/i);
+});
+
+test('confusing merges restart the task from remote master and reset Notion flow', () => {
+  assert.match(conflictResolution, /em qualquer etapa.*confuso/is);
+  assert.match(conflictResolution, /apagar a branch.*recri[aá].*master.*passos iniciais/is);
+  assert.match(conflictResolution, /retroceda o item no Notion.*Working/is);
+  assert.match(conflictResolution, /Nunca herde labels, accepts, screenshots.*execução apagada/is);
+  assert.match(ctoAgent, /descartar a branch.*recriar.*master.*passos iniciais/is);
+  assert.match(ctoAgent, /retroceder a task no Notion.*labels.*evidências/is);
+});
+
+test('cto cannot close a round with commentary-only progress', () => {
+  assert.match(ctoAgent, /delivery-proof-contract(?:\.md|\/SKILL\.md)/i);
+  assert.match(ctoAgent, /coment[aá]rio.*substitui|coment[aá]rio.*não é entrega/i);
+  assert.match(ctoAgent, /DELIVERY_PROOF/i);
+  assert.match(ctoSkill, /NEXT_ACTION/i);
+  assert.doesNotMatch(ctoSkill, /agent:<papel>:blocked/i);
+  assert.match(ctoSkill, /mesmos SHAs, labels, coluna e evid[eê]ncia/i);
+  assert.match(deliveryProof, /Um comentário só pode acompanhar a mutação/i);
+  assert.match(deliveryProof, /commit novo publicado.*ref remota/is);
+  assert.match(deliveryProof, /não crie,[\s\S]*tag `agent:\*:blocked`/is);
+  assert.match(deliveryProof, /mesmos SHAs, labels, coluna e evidência.*não repita/is);
+  assert.match(deliveryProof, /DELIVERY_PROOF:/);
+});
+
+test('agents-mcp governance is published directly without validator approval', () => {
+  assert.match(deliveryProof, /Governança \(`agents-mcp`\)[\s\S]*não aguarda QA, Security, Design, UX ou aprovação humana/i);
+  assert.match(deliveryProof, /governança do próprio `agents-mcp`[\s\S]*Não se cria[\s\S]*handoff para validadores/i);
+  assert.match(ctoAgent, /publicacao de governanca do proprio `agents-mcp`[\s\S]*nao aguarda Security/is);
+  assert.match(ctoSkill, /Governança publicada no próprio `agents-mcp`[\s\S]*sem aprovação ou[\s\S]*handoff para QA/is);
+});
+
+test('scheduled cto recover global backlog independently of push', () => {
+  assert.match(ctoAgent, /Agendamento do CTO.*estado global/is);
+  assert.doesNotMatch(ctoAgent, /\bCodex\b|\bGrok\b/i);
+  assert.doesNotMatch(directExecutionSkill, /\bCodex\b|\bGrok\b/i);
+  assert.match(ctoAgent, /nao depende de novo push/i);
+  assert.match(ctoSkill, /consumidores globais.*recuperacao de backlog/is);
+  assert.match(ctoAgent, /Security[\s\S]*P6|Developer/is);
+});
+
+test('direct Paperclip execution is the active surface', () => {
+  assert.match(directExecutionSkill, /Paperclip executa os agents diretamente/);
+  assert.match(directExecutionSkill, /Nao existe delegacao para wrappers externos/);
+  assert.equal(fs.existsSync('.github/workflows/manager-worker.yml'), false);
+  assert.equal(fs.existsSync('.github/actions/workers'), false);
+  assert.equal(fs.existsSync('.github/agents'), true);
+});
+
+test('active completion contract is QA+Security pair plus CTO revalidation', () => {
+  assert.match(ctoAgent, /par `agent:qa:accepted` \+ `agent:security:accepted`/);
+  assert.doesNotMatch(ctoAgent, /quarteto/i);
+  assert.match(ctoAgent, /agent:qa:accepted/);
+  assert.match(ctoAgent, /agent:security:accepted/);
+  assert.match(ctoAgent, /agent:design:accepted/);
+  assert.match(ctoAgent, /agent:ux:accepted/);
+  assert.match(ctoAgent, /revalidacao do\s+CTO/i);
+  assert.doesNotMatch(ctoAgent, /Design` e `UX` permanecem temporariamente suspensos/);
+  assert.doesNotMatch(ctoAgent, /QA, Design e UX estao\s+suspensos/i);
+});
+
+test('queue ordering is oldest first and never updatedAt', () => {
+  assert.match(ctoAgent, /createdAt.*crescente/i);
+  assert.match(ctoAgent, /updatedAt.*nunca.*orden/i);
+});
+
+test('agents cannot create or apply blocking labels or terminal blocks', () => {
+  assert.match(ctoAgent, /Proibicao de tags de bloqueio/i);
+  assert.match(ctoAgent, /labels `agent:\*:blocked`/i);
+  assert.match(ctoSkill, /labels `agent:\*:blocked`/i);
+  assert.match(deliveryProof, /não crie[\s\S]*tag `agent:\*:blocked`/i);
+  assert.doesNotMatch(ctoAgent, /`agent:<papel>:blocked`/i);
+  assert.doesNotMatch(ctoSkill, /`agent:<papel>:blocked`/i);
+});
+
+
+test('an undispatchable target agent is a human-owned blocker, not a control-plane defect', () => {
+  const handoff = fs.readFileSync(
+    'agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md',
+    'utf8',
+  );
+
+  assert.match(handoff, /Agent de destino nao despachavel/i);
+  // manual pause is a live human decision: no unpausing, no rerouting, no self-serving the step
+  assert.match(handoff, /pauseReason=manual/);
+  assert.match(handoff, /nao\*{0,2}\s+despausam nenhum agent/i);
+  assert.match(handoff, /nao\*{0,2}\s+reatribuem a etapa/i);
+  // missing secret/env bindings is a first-class blocker owned by the operator
+  assert.match(handoff, /required\s+secret\/env bindings are missing/);
+  assert.match(handoff, /operador humano/i);
+  // the two anti-patterns that previously burned a round
+  assert.match(handoff, /PATCH \{"status":"todo"\}/);
+  assert.match(handoff, /nao\*{0,2} crie nova task filha para o mesmo papel/i);
+  assert.match(handoff, /NEXT_ACTION/);
+  // adapterConfig is redacted for other agents, so it is not evidence
+  assert.match(handoff, /redigem\*{0,2}\s*\n?`?adapterConfig/i);
+  assert.match(handoff, /GET \/api\/agents\/me/);
+
+  // the CTO's P0 must point at the exception instead of looping on recovery
+  assert.match(ctoAgent, /nao e recuperavel pelo CTO/i);
+  assert.match(ctoAgent, /Agent de destino nao despachavel/i);
+  assert.match(ctoSkill, /Agent de destino nao despachavel/i);
+});
+
+test('cto repairs Working overflow before doing more work', () => {
+  assert.match(ctoAgent, /mais de 5.*Working/is);
+  assert.match(ctoAgent, /5 mais antigos.*Working/is);
+  assert.match(ctoAgent, /excedente.*Ready/is);
+  assert.match(ctoAgent, /createdAt.*crescente/is);
+});
+
+test('Manager role is merged into CTO (#286)', () => {
+  assert.equal(fs.existsSync('agents/roles/manager'), false);
+  assert.equal(fs.existsSync('agents/skills/controleonline/by-role-manager-README'), false);
+  assert.match(ctoAgent, /Coordenacao da esteira de entrega/);
+  assert.match(ctoAgent, /`Developer` \(autonomo\) → `CTO` → `QA`/);
+  assert.match(ctoAgent, /Prioridade 3 - Revisao de documentacao/);
+  assert.match(ctoAgent, /Excecao `agents-mcp`: o CTO pode editar/);
+  assert.doesNotMatch(ctoAgent, /\bManager\b/);
+  assert.doesNotMatch(ctoSkill, /\bManager\b/);
+});

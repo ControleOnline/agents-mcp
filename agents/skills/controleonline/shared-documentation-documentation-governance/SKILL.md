@@ -20,7 +20,7 @@ Ambas as trilhas usam `agents/skills/controleonline/shared-operations-issue-queu
 
 ## Autonomia dos documentadores
 
-Os documentadores sao **autonomos**: nao esperam o Manager nem outro agente
+Os documentadores sao **autonomos**: nao esperam o CTO nem outro agente
 para comecar e nao dependem de task criada por terceiros.
 
 1. **Fonte de trabalho = producao.** Em cada rodada o documentador verifica o
@@ -39,14 +39,14 @@ para comecar e nao dependem de task criada por terceiros.
    reutiliza a task aberta se ja existir para a mesma origem).
 3. **Documenta** seguindo a skill do papel e
    `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`.
-4. **Envia para revisao do Manager** ao concluir: publica, comenta na issue de
+4. **Envia para revisao do CTO** ao concluir: publica, comenta na issue de
    origem com os links, aplica `agent:<papel>:done`, remove `agent:<papel>` e
-   encaminha a task de execucao ao Manager para revisao, com o checklist de
+   encaminha a task de execucao ao CTO para revisao, com o checklist de
    entrega preenchido.
 
-## Revisao do Manager
+## Revisao do CTO
 
-O Manager **nao inicia** documentacao e nao cria tasks documentais; ele
+O CTO **nao inicia** documentacao e nao cria tasks documentais; ele
 **revisa** as tasks que os documentadores encaminham.
 
 - **Aprova:** checklist de `shared-documentation-rich-layout` atendido e
@@ -56,7 +56,7 @@ O Manager **nao inicia** documentacao e nao cria tasks documentais; ele
   devolve a task ao documentador. A devolucao tem precedencia na proxima
   rodada do documentador.
 - A revisao nao reescreve a pagina no lugar do documentador, salvo dado
-  sensivel exposto, que o Manager remove na hora.
+  sensivel exposto, que o CTO remove na hora.
 - A revisao documental nao bloqueia `Done` nem publicacao de produto.
 
 ## Technical Documenter
@@ -102,6 +102,6 @@ Detalhes operacionais por papel ficam em `agents/skills/controleonline/by-role-<
 Para **nao furar** a documentacao no caminho ate `Done`/`master`:
 
 1. **DevOps** (publish `staging`→`master`): ao mover filhas de produto para `Done`, se ainda nao houver `:done` documental, **aplica** `agent:technical-documenter` e/ou `agent:tutorial-assistant` (solicitacao). Nunca inventa `:done`. Ver `master-publication.md`.
-2. **Manager** (P7 higiene): `Done`/`closed` sem o par `agent:qa:accepted` + `agent:security:accepted` → reabre; com o par, aplica labels de solicitacao documental ausentes. UX e Design nao sao gate de `Done`. Ver `agents/roles/manager/agent.md` e checklist do README do Manager.
+2. **CTO** (P7 higiene): `Done`/`closed` sem o par `agent:qa:accepted` + `agent:security:accepted` → reabre; com o par, aplica labels de solicitacao documental ausentes. UX e Design nao sao gate de `Done`. Ver `agents/roles/cto/agent.md` e checklist do README do CTO.
 3. Documentadores processam a fila por `agent:<papel>` (ou `closed` sem `:done`) conforme `issue-queue-discovery.md`, alem da varredura autonoma de producao (secao **Autonomia dos documentadores**), sempre com o pre-requisito `agent:ux:accepted` + `agent:design:accepted`.
-4. Ao concluir, a task de execucao segue para a **Revisao do Manager**.
+4. Ao concluir, a task de execucao segue para a **Revisao do CTO**.
