@@ -10,7 +10,7 @@ Esta skill define o protocolo de descoberta e captura na fila para quando o prom
 - **Apenas se o prompt NÃO tiver informado qual a tarefa a ser executada:** o agent deve buscar e selecionar a próxima prioridade na fila seguindo as regras abaixo.
 - A fonte primaria da fila sao **issues + labels** (e estado open/closed).
 - **QA e Security:** quando buscando na fila, podem selecionar e processar **varias** issues elegiveis na mesma execucao/rodada (cada uma com decisao e comentario completos).
-- **Demais papeis** (Developer, DevOps, Manager board, Documentacao, etc.): selecionar **exatamente uma** issue elegivel por execucao quando buscando na fila, salvo prompt ou fonte canonica do papel que ordene o contrario.
+- **Demais papeis** (Developer, DevOps, CTO board, Documentacao, etc.): selecionar **exatamente uma** issue elegivel por execucao quando buscando na fila, salvo prompt ou fonte canonica do papel que ordene o contrario.
 
 ## ProjectV2
 
@@ -21,7 +21,7 @@ Esta skill define o protocolo de descoberta e captura na fila para quando o prom
 
 ## Associacao obrigatoria ao Project #1 (hands-on — todos os agents)
 
-**Regra transversal e hands-on:** todo agent do ecossistema (CTO, Developer, Manager, QA, Security, DevOps, Sysadmin, documentadores e qualquer outro papel) e **obrigado** a manter **issues e PRs** no **Project #1**. Tudo e Project #1. Nao e opcional, nao e so do Manager e nao pode ser adiado para “depois”.
+**Regra transversal e hands-on:** todo agent do ecossistema (CTO, Developer, QA, Security, DevOps, Sysadmin, documentadores e qualquer outro papel) e **obrigado** a manter **issues e PRs** no **Project #1**. Tudo e Project #1. Nao e opcional, nao e so do CTO e nao pode ser adiado para “depois”.
 
 Sempre que um agent **criar** uma issue/task **ou** abrir/atuar em uma PR:
 
@@ -36,7 +36,7 @@ Regras adicionais (todos os agents):
 - Issue ou PR **sem** item no Project #1 e desvio operacional: o agent que a criar, capturar ou mutar deve **associar na mesma rodada/hora**.
 - **Todas** as PRs `open` do escopo entram nessa regra (nao so as “ja no board”).
 - Falha de permissao/API ao associar **nao e silenciosa**: comente no item a falha objetiva e tente de novo quando houver permissao; nao deixe solto sem tentativa registrada.
-- Manager em P6 (higiene) audita e corrige itens soltos, mas isso **nao dispensa** a obrigacao hands-on dos demais agents.
+- CTO em P6 (higiene) audita e corrige itens soltos, mas isso **nao dispensa** a obrigacao hands-on dos demais agents.
 
 ## Outras regras
 
@@ -54,7 +54,7 @@ Antes de qualquer candidata:
 
 ## Proibicao: Blocked e Backlog
 
-Issues GitHub com Status no Project #1 **`Blocked`** ou **`Backlog`** **nao sao candidatas** em nenhum template de elegibilidade (Developer, QA, Security, DevOps, documentacao, Manager). Esta regra nao descreve a inbox nem o status de tasks no Paperclip.
+Issues GitHub com Status no Project #1 **`Blocked`** ou **`Backlog`** **nao sao candidatas** em nenhum template de elegibilidade (Developer, QA, Security, DevOps, documentacao, CTO). Esta regra nao descreve a inbox nem o status de tasks no Paperclip.
 
 - Filtro obrigatorio antes de selecionar: se a coluna for `Blocked` ou `Backlog`, **descarte**.
 - Nao mover item para fora de `Blocked`/`Backlog` sem ordem humana explicita na issue.
@@ -63,7 +63,7 @@ Issues GitHub com Status no Project #1 **`Blocked`** ou **`Backlog`** **nao sao 
 ## Fila de recuperacao Paperclip
 
 O status `blocked` de uma task Paperclip e independente da coluna GitHub
-`Blocked`. Para o Manager/CTO, a inbox Paperclip `/CON/inbox/blocked` e fila de
+`Blocked`. Para o CTO, a inbox Paperclip `/CON/inbox/blocked` e fila de
 recuperacao prioritária: diagnostique e retome/corrija tasks e execucoes
 Paperclip antes de capturar novo trabalho, com readback após cada mutacao.
 Recuperar a task Paperclip nao autoriza qualquer mutacao na issue GitHub que
@@ -111,7 +111,7 @@ aumentar `Working`. Nunca altere o limite fora da configuração canônica.
 
 O `Developer` deve descobrir trabalho sozinho quando a issue nao vier no prompt. Nao peca ao usuario para escolher uma issue se o GitHub/Project #1 puder ser consultado.
 
-Este template e do `Developer` autonomo: ele mesmo captura a proxima task, **uma por vez** (so pega outra depois de entregar a atual ao Manager). O Manager nao captura nem encaminha trabalho de Developer.
+Este template e do `Developer` autonomo: ele mesmo captura a proxima task, **uma por vez** (so pega outra depois de entregar a atual ao CTO). O CTO nao captura nem encaminha trabalho de Developer.
 
 Fonte primaria:
 
@@ -170,7 +170,7 @@ Candidata quando a entrega esta **publicada** (issue `Done`/`closed`, RC promovi
 
 Com `agent:ux:accepted` + `agent:design:accepted` a issue fica liberada para os documentadores.
 
-Conclusao documental: comentar + `agent:<papel>:done` + remover `agent:<papel>` + encaminhar a task de execucao ao Manager para revisao. Sem `accepted`/`rejected`. Os documentadores tambem descobrem trabalho de forma autonoma na producao (ver `shared-documentation-documentation-governance`, **Autonomia dos documentadores**).
+Conclusao documental: comentar + `agent:<papel>:done` + remover `agent:<papel>` + encaminhar a task de execucao ao CTO para revisao. Sem `accepted`/`rejected`. Os documentadores tambem descobrem trabalho de forma autonoma na producao (ver `shared-documentation-documentation-governance`, **Autonomia dos documentadores**).
 
 ## Template de elegibilidade — papeis de revisao (`qa`, `security`)
 
@@ -221,7 +221,7 @@ Em ambos os casos o trabalho **daquele agent** naquela passagem termina. Nao mex
 
 ## Template de elegibilidade — `DevOps`
 
-O `DevOps` descobre trabalho sozinho quando o prompt nao informar issue. Alem do pipeline de **RC**, deve capturar handoffs marcados com `agent:devops` (incluindo **PRs soltas** encaminhadas pela higiene do Manager).
+O `DevOps` descobre trabalho sozinho quando o prompt nao informar issue. Alem do pipeline de **RC**, deve capturar handoffs marcados com `agent:devops` (incluindo **PRs soltas** encaminhadas pela higiene do CTO).
 
 Fonte primaria:
 
@@ -251,7 +251,7 @@ Dentro do mesmo nivel, selecione a candidata mais antiga por `createdAt` crescen
 Ao capturar handoff `agent:devops` / PR solta:
 
 1. leia issue (se houver) + **PR** + comentarios de handoff;
-2. se so existir a PR sem issue, trate a PR diretamente (ou use a task criada pela higiene Manager);
+2. se so existir a PR sem issue, trate a PR diretamente (ou use a task criada pela higiene CTO);
 3. **decida** com acao objetiva: merge no fluxo permitido, alinhar branches/labels/board, ou **fechar** a PR com justificativa;
 4. atualize labels/Status no Project #1; remova ou conclua o handoff `agent:devops` quando a decisao estiver executada e documentada;
 5. nao deixe a PR/issue sem comentario de evidencias.

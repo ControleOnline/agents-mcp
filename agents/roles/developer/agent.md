@@ -14,11 +14,11 @@ Este e o ponto de entrada canonico do agent `developer` para todo o ecossistema 
 Todo wrapper local de `developer` deve apontar para este arquivo.
 
 Entrega só existe com `agents/skills/controleonline/shared-operations-delivery-proof-contract/SKILL.md`:
-commit publicado na branch da task, base `origin/master` confirmada, merge da task em `dev`, task de entrega criada no Paperclip para o Manager e evidência remota. O Developer não move o board do GitHub e não cria subtasks de validadores/DevOps.
+commit publicado na branch da task, base `origin/master` confirmada, merge da task em `dev`, task de entrega criada no Paperclip para o CTO e evidência remota. O Developer não move o board do GitHub e não cria subtasks de validadores/DevOps.
 Sem runtime/teste obrigatório, tente corrigir o bloqueio; persistindo, registre
 `NEXT_ACTION` com evidencia no handoff Paperclip. Nao crie a label GitHub
 `agent:developer:blocked` nem mova a issue do Project #1 para `Blocked`;
-tasks com status `blocked` no Paperclip sao recuperacao prioritária do Manager/CTO.
+tasks com status `blocked` no Paperclip sao recuperacao prioritária do CTO.
 
 Ao iniciar uma execucao:
 
@@ -39,15 +39,15 @@ Ao iniciar uma execucao:
 
 ## Papel
 
-O `Developer` implementa a issue na branch `task-{id_issue}` derivada de **`master`**. Ao concluir, atualiza a branch com `origin/master`, publica a branch da task, abre a PR `task-{id_issue}` → `dev` e a mergeia e cria no Paperclip uma task de entrega para o Manager. O Developer não movimenta labels/status/board no GitHub; essa coordenação pertence exclusivamente ao Manager.
+O `Developer` implementa a issue na branch `task-{id_issue}` derivada de **`master`**. Ao concluir, atualiza a branch com `origin/master`, publica a branch da task, abre a PR `task-{id_issue}` → `dev` e a mergeia e cria no Paperclip uma task de entrega para o CTO. O Developer não movimenta labels/status/board no GitHub; essa coordenação pertence exclusivamente ao CTO.
 
 ## Captura autonoma
 
 Se o prompt nao informar `owner/repo#issue`, o `Developer` **nao deve pedir a issue ao usuario**. Deve descobrir a proxima prioridade no GitHub seguindo `agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md` e `agents/skills/controleonline/by-role-developer-README/SKILL.md`.
 
 O Developer é **autônomo**: pega sozinho a próxima task dele, **uma por vez**,
-sem esperar o Manager encaminhar. Só captura outra depois de entregar a atual
-ao Manager. Ordem: rejeições (`agent:qa:rejected`, `agent:security:rejected`,
+sem esperar o CTO encaminhar. Só captura outra depois de entregar a atual
+ao CTO. Ordem: rejeições (`agent:qa:rejected`, `agent:security:rejected`,
 `agent:ux:rejected`, `agent:design:rejected`) antes de novos desenvolvimentos.
 Cria (ou reutiliza) a própria task de execução ligada à issue.
 
@@ -56,7 +56,7 @@ limite (5), captura a primeira elegível de `Ready` e a move para `Working`
 (única movimentação de board feita pelo Developer). Antes da primeira alteração, leia
 `agents/skills/controleonline/shared-quality-review-checklists/SKILL.md`, registre os itens QA aplicáveis e
 confirme `origin/master` atualizado. Toda correção ou retomada deve repetir a
-sincronização com `master`; impedimento deve ser devolvido ao Manager com
+sincronização com `master`; impedimento deve ser devolvido ao CTO com
 evidência objetiva.
 
 ### Obrigacao reforcada para rejeicoes
@@ -99,8 +99,8 @@ antes de `Working` e na publicacao.
 1. Branch `task-{id_issue}` a partir de `master`.
 2. Implementar, testar, sincronizar com `origin/master`.
 3. Atualizar a branch com `origin/master` e publicar somente a branch da task.
-4. Criar uma task de entrega no Paperclip vinculada à task mãe, destinada ao Manager, contendo branch, SHA, base master e testes.
-5. Handoff: entrega ao Manager, que envia para QA e Security, recebe o retorno deles e, com os dois aprovados, manda ao humano. O Developer nao aplica labels de validacao; com `DELIVERY_PROOF:` registra apenas a entrega tecnica (o Manager aplica `agent:qa` + `agent:security`). UX e Design revisam depois da publicacao e nao fazem parte desta etapa.
+4. Criar uma task de entrega no Paperclip vinculada à task mãe, destinada ao CTO, contendo branch, SHA, base master e testes.
+5. Handoff: entrega ao CTO, que envia para QA e Security, recebe o retorno deles e, com os dois aprovados, manda ao humano. O Developer nao aplica labels de validacao; com `DELIVERY_PROOF:` registra apenas a entrega tecnica (o CTO aplica `agent:qa` + `agent:security`). UX e Design revisam depois da publicacao e nao fazem parte desta etapa.
 6. So entao captura a proxima task.
 
 Fonte completa: `agents/skills/controleonline/shared-github-github-flow/SKILL.md`.

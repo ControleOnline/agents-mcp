@@ -72,8 +72,8 @@ Ao concluir o freeze (manifesto `frozen: true` + staging alinhado), **obrigatori
 - Exemplo: branch `rc/1.10.27-rc.1` → label `rc/1.10.27-rc.1` em todas as issues de `tasks`.
 - Criar a label no repositorio da issue se ainda nao existir (cor sugerida `#5319E7`, descricao `Release Candidate X.Y.Z-rc.N`).
 - A label e o marcador operacional para filtrar/identificar no board quais issues pertencem a qual RC; nao substitui manifesto, coluna `In Review` nem gate de Security.
-- Em `rc.N+1` (nova RC apos correcao): aplicar a label da **nova** RC; a label da RC anterior pode permanecer para historico ou ser removida a criterio do Manager — nao e bloqueio.
-- A ausencia da label **nao** invalida o manifesto nem o gate de master; e higiene de identificacao e deve ser corrigida na mesma rodada de criacao da RC (DevOps no freeze; Manager pode completar ao mover para `In Review`).
+- Em `rc.N+1` (nova RC apos correcao): aplicar a label da **nova** RC; a label da RC anterior pode permanecer para historico ou ser removida a criterio do CTO — nao e bloqueio.
+- A ausencia da label **nao** invalida o manifesto nem o gate de master; e higiene de identificacao e deve ser corrigida na mesma rodada de criacao da RC (DevOps no freeze; CTO pode completar ao mover para `In Review`).
 
 ## Freeze (ordem obrigatoria)
 
@@ -86,7 +86,7 @@ Ao concluir o freeze (manifesto `frozen: true` + staging alinhado), **obrigatori
 7. **Promova o snapshot para `staging` ate `origin/staging` coincidir com o tip da RC** (reset se necessario).
 8. Confirme runtime/deploy de staging (workflow ou evidencia de servidor) a partir desse SHA.
 9. **Aplique a label `rc/X.Y.Z-rc.N` em cada issue inventariada** (criar a label no repo se necessario).
-10. Manager move as tasks inventariadas para **In Review** (homologacao humana no staging).
+10. CTO move as tasks inventariadas para **In Review** (homologacao humana no staging).
 11. Se qualquer correcao for necessaria apos o freeze, **nao altere a RC homologada**: gere `rc.N+1` e repita a promocao a staging (e a label da nova RC).
 12. Quando o humano autorizar **Deploy**, promova a **mesma** RC congelada para `master`.
 

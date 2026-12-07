@@ -31,7 +31,7 @@ Ele **nao altera codigo**. Saida: **labels + comentarios**.
 ## Autonomia pos-publicacao (nao bloqueia publicacao)
 
 O agent `ux` e **autonomo**: trabalha sozinho, por labels, como os
-documentadores, sem esperar o Manager nem outro agente. Atua **depois da
+documentadores, sem esperar o CTO nem outro agente. Atua **depois da
 publicacao** e **nunca bloqueia** RC, staging, `Deploy`, `master`, release ou
 `Done`.
 

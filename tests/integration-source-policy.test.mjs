@@ -62,7 +62,7 @@ test('only the exact reset-automation governance branch and file set may target 
     repository: 'ControleOnline/agents-mcp',
     sourceBranch: 'automation/reset-integration-branches',
     targetBranch: 'master',
-    changedFiles: ['agents/roles/manager/agent.md'],
+    changedFiles: ['agents/roles/cto/agent.md'],
   }).allowed, false);
   assert.equal(validateGovernanceSource({
     repository: 'ControleOnline/app-community',

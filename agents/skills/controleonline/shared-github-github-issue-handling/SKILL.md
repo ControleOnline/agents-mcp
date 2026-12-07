@@ -97,7 +97,7 @@ Use a coluna `Ready` ou `Working` quando houver:
 - label de pagina obrigatoria quando a rota/tela for identificavel
 - nao cole tokens, headers sensiveis, screenshots com dados reais ou logs brutos contendo segredo
 - nao use assignee para direcionar; a label `agent:developer` e o roteamento oficial
-- nao marque como bloqueio da publicacao se a falha for flaky, fora do delta publicado ou tiver sido explicitamente diferida; nesse caso, registre que a correcao segue na **P5 Developer** do Manager, com prioridade de `hotfix`
+- nao marque como bloqueio da publicacao se a falha for flaky, fora do delta publicado ou tiver sido explicitamente diferida; nesse caso, registre que a correcao segue na **P5 Developer** do CTO, com prioridade de `hotfix`
 
 Em casos de seguranca, mantenha a issue em `Ready`, mas reduza detalhes exploraveis e preserve somente o contexto seguro necessario.
 
