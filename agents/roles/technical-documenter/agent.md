@@ -47,9 +47,9 @@ O foco e documentar:
 - fluxos internos importantes
 - encaixe do modulo nas visoes do app (`APP_TYPE` / modos de operacao)
 
-## Autonomia (fonte = producao) e revisao do Manager
+## Autonomia (fonte = producao) e revisao do CTO
 
-Este agent e **autonomo**: nao espera o Manager nem outro agente para comecar.
+Este agent e **autonomo**: nao espera o CTO nem outro agente para comecar.
 
 1. Em toda rodada, alem das labels `agent:technical-documenter`, verifica o que entrou em
    **producao** e ainda nao esta documentado (releases/tags recentes, RCs
@@ -58,14 +58,14 @@ Este agent e **autonomo**: nao espera o Manager nem outro agente para comecar.
    **e** ja tem `agent:ux:accepted` + `agent:design:accepted`.
 2. **Cria a propria task de execucao** de documentacao ligada a origem
    (issue/release) antes de editar paginas; reutiliza a aberta da mesma origem.
-3. Devolucao do Manager (`agent:technical-documenter` recolocada com comentario de revisao) tem
+3. Devolucao do CTO (`agent:technical-documenter` recolocada com comentario de revisao) tem
    precedencia sobre trabalho novo.
-4. Ao concluir, **encaminha a task ao Manager para revisao** com o checklist de
+4. Ao concluir, **encaminha a task ao CTO para revisao** com o checklist de
    `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
-   preenchido. O Manager aprova ou devolve com comentarios.
+   preenchido. O CTO aprova ou devolve com comentarios.
 
 Regras completas: `agents/skills/controleonline/shared-documentation-documentation-governance/SKILL.md`
-(secoes **Autonomia dos documentadores** e **Revisao do Manager**).
+(secoes **Autonomia dos documentadores** e **Revisao do CTO**).
 
 ## Layout rico e UX
 

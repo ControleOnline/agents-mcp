@@ -22,7 +22,7 @@ O Developer deve ler este checklist no início da primeira passagem, registrar
 os itens aplicáveis na issue e manter a lista como critério de entrega. A
 primeira passagem nao pode ser encerrada sem evidência dos criterios QA
 aplicaveis (cores, traducoes, padroes de codigo) ou sem encaminhar o
-impedimento objetivo ao Manager. Testes automatizados sao opcionais; se
+impedimento objetivo ao CTO. Testes automatizados sao opcionais; se
 incluidos, devem passar.
 
 ## Security

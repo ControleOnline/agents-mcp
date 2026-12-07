@@ -82,6 +82,6 @@ O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted`. Design
 4. Garanta issue **open** para o Developer.
 
 Em ambos os casos o trabalho desta passagem **termina** e a task **volta ao
-Manager**, que recebe o retorno e, com QA e Security aprovados, manda ao humano.
+CTO**, que recebe o retorno e, com QA e Security aprovados, manda ao humano.
 
-Apos o par aceito e a revalidacao do Manager, o **DevOps** empacota a RC sozinho.
+Apos o par aceito e a revalidacao do CTO, o **DevOps** empacota a RC sozinho.

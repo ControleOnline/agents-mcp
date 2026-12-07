@@ -11,7 +11,7 @@ const canonicalFiles = [
   'agents/skills/controleonline/by-role-technical-documenter-README/SKILL.md',
   'agents/skills/controleonline/by-role-tutorial-assistant-README/SKILL.md',
   'agents/roles/sysadmin/agent.md',
-  'agents/skills/controleonline/by-role-manager-README/SKILL.md',
+  'agents/skills/controleonline/by-role-cto-README/SKILL.md',
 ];
 
 function compareQueueItems(left, right) {
@@ -70,13 +70,13 @@ test('Working capacity is configured centrally in agents-mcp', () => {
   const config = JSON.parse(fs.readFileSync('config/ecosystem.config.json', 'utf8'));
   assert.equal(config.runners.defaults.DEVELOPER_WORKING_LIMIT, '5');
 
-  const manager = fs.readFileSync('agents/roles/manager/agent.md', 'utf8');
+  const cto = fs.readFileSync('agents/roles/cto/agent.md', 'utf8');
   const discovery = fs.readFileSync(
     'agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md',
     'utf8',
   );
-  assert.match(manager, /limite global.*Working.*5 tasks/is);
-  assert.match(manager, /P1[\s\S]*`DevOps`.*única exceção.*Deploy/is);
+  assert.match(cto, /limite global.*Working.*5 tasks/is);
+  assert.match(cto, /P1[\s\S]*`DevOps`.*única exceção.*Deploy/is);
   assert.match(discovery, /limite.*5.*Working/is);
   assert.match(discovery, /única exceção de fila.*Deploy/is);
 });
@@ -125,7 +125,7 @@ test('all agents prioritize Working and DevOps prioritizes Deploy first', () => 
   assert.match(projectDispatch, /Somente Working/);
 });
 
-test('Developer dispatch has no autonomous schedule and only consumes Manager-owned Working tasks', () => {
+test('Developer dispatch has no autonomous schedule and only consumes CTO-owned Working tasks', () => {
   const workflow = fs.readFileSync('workers/automate/workflows/developer-project-dispatch.yml', 'utf8');
   const projectDispatch = fs.readFileSync('workers/automate/scripts/developer-project-dispatch.mjs', 'utf8');
   assert.doesNotMatch(workflow, /schedule:\s*[\s\S]*cron:/);
@@ -136,14 +136,14 @@ test('Developer dispatch has no autonomous schedule and only consumes Manager-ow
 });
 
 test('first pass includes QA checklist and master synchronization gate', () => {
-  const manager = fs.readFileSync('agents/roles/manager/agent.md', 'utf8');
+  const cto = fs.readFileSync('agents/roles/cto/agent.md', 'utf8');
   const developer = fs.readFileSync('agents/roles/developer/agent.md', 'utf8');
   const baseline = fs.readFileSync(
     'agents/skills/controleonline/shared-operations-agent-execution-baseline/SKILL.md',
     'utf8',
   );
   const checklist = fs.readFileSync('agents/skills/controleonline/shared-quality-review-checklists/SKILL.md', 'utf8');
-  assert.match(manager, /coluna \*\*`Working`\*\*/is);
+  assert.match(cto, /coluna \*\*`Working`\*\*/is);
   assert.ok(developer.includes('primeira alteração'));
   assert.ok(developer.includes('agents/skills/controleonline/shared-quality-review-checklists/SKILL.md'));
   assert.ok(developer.includes('origin/master'));
@@ -152,20 +152,20 @@ test('first pass includes QA checklist and master synchronization gate', () => {
 });
 
 test('board mutations fail closed before creating a sixth Working task', () => {
-  const managerOperations = fs.readFileSync(
+  const ctoOperations = fs.readFileSync(
     'workers/automate/scripts/github-operations.mjs',
     'utf8',
   );
-  const manager = fs.readFileSync('agents/roles/manager/agent.md', 'utf8');
+  const cto = fs.readFileSync('agents/roles/cto/agent.md', 'utf8');
   const discovery = fs.readFileSync(
     'agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md',
     'utf8',
   );
 
-  assert.match(managerOperations, /assertWorkingCapacity/);
-  assert.match(managerOperations, /Working capacity exceeded/);
-  assert.match(managerOperations, /DEVELOPER_WORKING_LIMIT/);
-  assert.match(manager, /teto absoluto de 5 tasks/is);
-  assert.match(manager, /não cria uma sexta.*Working/is);
+  assert.match(ctoOperations, /assertWorkingCapacity/);
+  assert.match(ctoOperations, /Working capacity exceeded/);
+  assert.match(ctoOperations, /DEVELOPER_WORKING_LIMIT/);
+  assert.match(cto, /teto absoluto de 5 tasks/is);
+  assert.match(cto, /não cria uma sexta.*Working/is);
   assert.match(discovery, /mutacao que produziria `6\/5`.*recusada/is);
 });

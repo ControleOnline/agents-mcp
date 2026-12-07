@@ -163,8 +163,8 @@ function hasHumanOnlyAssignee(issue, agentLogins) {
   return hasHumanAssignee(issue, agentLogins) && !hasAgentAssignee(issue, agentLogins);
 }
 
-function hasManagerHandoff(issue) {
-  return (issue.labels?.nodes || []).some((label) => /^agent:manager(?::|$)/i.test(label?.name || ''));
+function hasCtoHandoff(issue) {
+  return (issue.labels?.nodes || []).some((label) => /^agent:cto(?::|$)/i.test(label?.name || ''));
 }
 
 function getStatusField(project) {
@@ -204,8 +204,8 @@ function buildDeveloperInstructions(issueRef, issueNumber) {
     'Leia também o `AGENTS.md` mais específico do código afetado.',
     `Trabalhe a partir do branch \`task-${issueNumber}\` derivado de \`master\`, reutilizando-o quando ele já existir.`,
     'Use GitHub como fonte de verdade para issue, PR, comentários, branch e evidências.',
-    'A task já deve estar em `Working`; o Manager é o único responsável por mover o board.',
-    'Ao concluir, publique a branch da task e crie uma task de entrega no Paperclip para o Manager; não altere o board.',
+    'A task já deve estar em `Working`; o CTO é o único responsável por mover o board.',
+    'Ao concluir, publique a branch da task e crie uma task de entrega no Paperclip para o CTO; não altere o board.',
   ].join(' ');
 }
 
@@ -214,8 +214,8 @@ function buildAssignmentComment(issueRef) {
     '### Developer iniciado',
     '',
     `Issue: ${issueRef}`,
-    'Origem: coluna `Working`; o Manager capturou e organizou a task antes da atribuição.',
-    'Critério: prioridade em Working; impedimentos já encaminhados ao Manager não são trabalho executável; Ready só entra abaixo do limite configurado.',
+    'Origem: coluna `Working`; o CTO capturou e organizou a task antes da atribuição.',
+    'Critério: prioridade em Working; impedimentos já encaminhados ao CTO não são trabalho executável; Ready só entra abaixo do limite configurado.',
     'Ação inicial: confirme `origin/master` e leia o checklist QA antes de alterar.',
     'Ação: o runner atribuiu o agent `Developer` para iniciar a execução.',
   ].join('\n');
@@ -349,7 +349,7 @@ async function main() {
   const isExecutable = (item) => {
     if (hasAgentAssignee(item.content, agentLogins)) return false;
     if (hasHumanOnlyAssignee(item.content, agentLogins)) return false;
-    if (hasManagerHandoff(item.content)) return false;
+    if (hasCtoHandoff(item.content)) return false;
     return true;
   };
   const workingCandidates = workingItems.filter(isExecutable);
@@ -376,7 +376,7 @@ async function main() {
     candidateCount: candidateItems.length,
     workingCandidateCount: workingCandidates.length,
     readyCandidateCount: readyCandidates.length,
-    selectionPolicy: "Somente Working; o Manager captura Ready, cria subtasks Paperclip e organiza o board.",
+    selectionPolicy: "Somente Working; o CTO captura Ready, cria subtasks Paperclip e organiza o board.",
     activeItems: activeItems.map((item) => serializeItem(item, agentLogins, preferredAgentLogin)),
     humanOwnedItems: humanOwnedItems.map((item) => serializeItem(item, agentLogins, preferredAgentLogin)),
     candidateItems: candidateItems.map((item) => serializeItem(item, agentLogins, preferredAgentLogin)),
@@ -385,7 +385,7 @@ async function main() {
   if (workingItems.length >= workingColumnLimit) {
     result.ok = true;
     result.skipped = true;
-    result.reason = `Working atingiu o limite configurado de ${workingColumnLimit} tasks; Ready não é capturado pelo Developer; o Manager é responsável pela captura e orquestração.`;
+    result.reason = `Working atingiu o limite configurado de ${workingColumnLimit} tasks; Ready não é capturado pelo Developer; o CTO é responsável pela captura e orquestração.`;
     const outPath = writeOutputFile(result);
     console.log(JSON.stringify({ ok: true, skipped: true, reason: result.reason, outPath }, null, 2));
     return;
@@ -428,7 +428,7 @@ async function main() {
     }
 
     if (!dryRun) {
-      // Board mutations belong exclusively to the Manager.
+      // Board mutations belong exclusively to the CTO.
       await assignIssueToAgent(
         issue.id,
         actor.id,
