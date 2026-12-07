@@ -44,7 +44,7 @@ Checklist **incrementável** para varredura e manutenção de infraestrutura. O 
 
 - [ ] Pacotes de sistema desatualizados relevantes ao stack
 - [ ] Extensões PHP / módulos nativos críticos
-- [ ] Bibliotecas compartilhadas (`ldd` / package manager) com alerta de segurança
+- [ ] Bibliotecas compartilhadas (`ldd` / package cto) com alerta de segurança
 - [ ] Ferramentas CLI operacionais (composer, npm, awscli…) — presença e versão mínima
 
 > **Atenção:** desatualização de **dependência de código** no repositório Git (`package.json`, `composer.json`) é task `agent:developer` + `checklist-system-dev.md`. Desatualização **instalada no servidor** (pacote SO / runtime do host) permanece neste checklist + `agent:sysadmin`.

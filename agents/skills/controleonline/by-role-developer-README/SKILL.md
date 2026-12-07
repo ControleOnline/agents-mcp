@@ -2,7 +2,7 @@
 
 ## Papel
 
-`Developer` executa a mudanca em issues elegiveis: branch a partir de `master`, entrega da branch e task Paperclip para o Manager.
+`Developer` executa a mudanca em issues elegiveis: branch a partir de `master`, entrega da branch e task Paperclip para o CTO.
 
 ## Skills compartilhadas essenciais
 
@@ -19,21 +19,21 @@
 - leitura de backlog: issues abertas com ownership de `Developer` (`agent:developer`) ou entrada padrao em `Ready`/`Working` sem `agent:*`, sem pendencia ativa de Security
 - limite operacional: a coluna `Working` comporta no máximo **5 tasks**; ao atingir cinco, não capture outra task até uma sair da coluna. O P1 `DevOps` continua sendo a única exceção para publicação em `Deploy`.
 - `Ready` e `Working` sao a fila operacional compartilhada; todos os agents priorizam `Working` antes de `Ready`. `In Review` so ocorre para tasks em RC congelada publicada em staging; DevOps consulta `Deploy` antes de `Working`
-- autonomo: pega sozinho a proxima task, **uma por vez**; so captura outra depois de entregar a atual ao Manager
+- autonomo: pega sozinho a proxima task, **uma por vez**; so captura outra depois de entregar a atual ao CTO
 - prioridade por **tipo**: `hotfix` → recusas (`agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected`, `agent:design:rejected`) → `bug` → demais (`enhancement`/`feature`/sem tipo)
 - desempate **dentro de cada tipo**: `p0` → `p1` → `p2` → … (sem `p*` por ultimo) → depois `createdAt` crescente → menor numero da issue; `updatedAt` nao altera a posicao
 - branch permitida: apenas `task-{id_issue}` derivada de **`master`**
 - branches proibidas para trabalho direto: `master`, `main`, `dev`, `staging` e qualquer outra fora da task
 - **PR proibida** no fluxo normal
-- destino da entrega: branch `task-{id}` publicada + task Paperclip para o Manager
+- destino da entrega: branch `task-{id}` publicada + task Paperclip para o CTO
 
 ## Regras de execucao
 
 - siga `agents/skills/controleonline/shared-github-github-flow/SKILL.md`
 - investigacao com acao segura no escopo → implemente na mesma rodada
 - handoff por task de entrega no Paperclip, com PR `task-{id_issue}` → `dev` e sem alteração do board
-- após a entrega da branch, o Manager envia para QA e Security, recebe o retorno e, com os dois aprovados, manda ao humano
-- recusa: corrigir na mesma `task-{id}` sobre `origin/master` e devolver nova task de entrega ao Manager
+- após a entrega da branch, o CTO envia para QA e Security, recebe o retorno e, com os dois aprovados, manda ao humano
+- recusa: corrigir na mesma `task-{id}` sobre `origin/master` e devolver nova task de entrega ao CTO
 - fila inicial `Working`; sem task executável e com capacidade, o próprio Developer captura `Ready` e move para `Working`
 
 ## Fontes principais

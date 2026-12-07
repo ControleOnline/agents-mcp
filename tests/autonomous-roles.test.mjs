@@ -44,17 +44,17 @@ test('documenters only take published issues already approved by UX and Design',
   }
 });
 
-test('Developer captures its own next task, one at a time, and delivers to Manager', () => {
+test('Developer captures its own next task, one at a time, and delivers to CTO', () => {
   const developer = role('developer');
   assert.match(developer, /\*\*autônomo\*\*: pega sozinho a próxima task dele, \*\*uma por vez\*\*/);
-  assert.match(developer, /entrega ao Manager, que envia para QA e Security/);
-  assert.doesNotMatch(developer, /captura do Developer é executada pelo Manager/);
+  assert.match(developer, /entrega ao CTO, que envia para QA e Security/);
+  assert.doesNotMatch(developer, /captura do Developer é executada pelo CTO/);
 });
 
-test('Manager sends to QA and Security and then to the human', () => {
-  const manager = role('manager');
-  assert.match(manager, /`Developer` \(autonomo\) → `Manager` → `QA` →\s+`Manager` → `Security` → `Manager` → humano/);
-  assert.match(manager, /UX` e `Design` \*\*nao fazem parte da esteira\*\*/);
+test('CTO sends to QA and Security and then to the human', () => {
+  const cto = role('cto');
+  assert.match(cto, /`Developer` \(autonomo\) → `CTO` → `QA` →\s+`CTO` → `Security` → `CTO` → humano/);
+  assert.match(cto, /UX` e `Design` \*\*nao fazem parte da esteira\*\*/);
   const taskGov = skill('shared-operations-task-governance');
   assert.match(taskGov, /Developer é autônomo/);
   assert.match(taskGov, /DevOps é autônomo/);
@@ -64,16 +64,16 @@ test('Manager sends to QA and Security and then to the human', () => {
 test('DevOps acts on its own at the defined moments and hands off', () => {
   const devops = role('devops');
   assert.match(devops, /## Autonomia/);
-  assert.match(devops, /sem esperar\s+ser acionado pelo Manager/);
+  assert.match(devops, /sem esperar\s+ser acionado pelo CTO/);
   for (const moment of [/Merge em `dev`/, /\| Staging \|/, /RC para `master`/, /\| Release \|/]) {
     assert.match(devops, moment);
   }
 });
 
-test('QA and Security return to Manager and form the RC gate', () => {
+test('QA and Security return to CTO and form the RC gate', () => {
   for (const name of ['qa', 'security']) {
     const source = role(name);
-    assert.match(source, /volta ao\s+Manager/, name);
+    assert.match(source, /volta ao\s+CTO/, name);
     assert.match(source, /agent:qa:accepted` \+ `agent:security:accepted`/, name);
   }
 });
