@@ -23,16 +23,16 @@ O foco e registrar informacoes que ajudem o time a entender:
 - `agents/skills/controleonline/shared-security-security-guardrails/SKILL.md`
 - `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 
-## Autonomia e revisao do Manager
+## Autonomia e revisao do CTO
 
 - Autonomo: descobre trabalho na **producao** (releases/tags, RCs promovidas
   para `master`, publicacoes recentes, issues `Done`/`closed` sem `:done`) e nas
-  labels `agent:technical-documenter`; nao espera Manager nem outro agente.
+  labels `agent:technical-documenter`; nao espera CTO nem outro agente.
 - So pega issue publicada que ja tenha `agent:ux:accepted` **e**
   `agent:design:accepted`.
 - Cria a propria **task de execucao** de documentacao ligada a origem.
-- Devolucao do Manager tem precedencia sobre trabalho novo.
-- Ao concluir, encaminha a task ao **Manager para revisao**; ele aprova ou
+- Devolucao do CTO tem precedencia sobre trabalho novo.
+- Ao concluir, encaminha a task ao **CTO para revisao**; ele aprova ou
   devolve com comentarios (remove `:done` e recoloca `agent:technical-documenter`).
 
 ## Layout rico
@@ -154,7 +154,7 @@ Ao **concluir** a documentacao tecnica da issue selecionada:
 4. Adicione a label `agent:technical-documenter:done`.
 5. Remova a label `agent:technical-documenter` se estiver presente (a solicitacao foi atendida).
 6. **Nao** use `technical-documenter:accepted` nem `technical-documenter:rejected` — este agent nao aprova nem recusa.
-7. Encaminhe a task de execucao ao **Manager para revisao** com o checklist de entrega de `shared-documentation-rich-layout`.
+7. Encaminhe a task de execucao ao **CTO para revisao** com o checklist de entrega de `shared-documentation-rich-layout`.
 
 Se nao for possivel documentar (falta de contexto, wiki indisponivel, bloqueio de seguranca):
 
@@ -173,7 +173,7 @@ Ao finalizar, registre:
 - links cruzados publicados
 - labels aplicadas/removidas
 - origem em producao (release/tag/publicacao) e task de execucao criada
-- checklist de layout rico preenchido e encaminhamento ao Manager
+- checklist de layout rico preenchido e encaminhamento ao CTO
 - bloqueios, se houver
 
 ## Fontes principais

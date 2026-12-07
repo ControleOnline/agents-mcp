@@ -96,7 +96,7 @@ Regras de uso:
   nitidos, carrossel impresso como grade, nada cortado entre paginas;
 - links importantes com texto autoexplicativo, porque no papel nao ha clique.
 
-## Checklist de entrega (usado tambem pela revisao do Manager)
+## Checklist de entrega (usado tambem pela revisao do CTO)
 
 - [ ] fonte em producao confirmada (release/tag/publicacao) e citada na task
 - [ ] estrutura do tipo de pagina respeitada

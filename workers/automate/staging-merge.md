@@ -31,4 +31,4 @@ A RC so congela com:
 
 ## Ownership
 
-Developer nao publica staging/master. DevOps cria/promove RC. Manager controla board. Humano autoriza Deploy.
+Developer nao publica staging/master. DevOps cria/promove RC. CTO controla board. Humano autoriza Deploy.

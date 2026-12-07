@@ -92,7 +92,7 @@ revisado semanticamente, aborte e registre o bloqueio.
 | Branch | Papel |
 | --- | --- |
 | `master` | Linha principal / produção |
-| `dev` | Integração contínua, promovida pelo Manager/DevOps após a entrega |
+| `dev` | Integração contínua, promovida pelo CTO/DevOps após a entrega |
 | `staging` | RC congelada publicada para homologação; todos os gitlinks apontam para `staging` nos submódulos |
 | `task-{id_issue}` | Branch de trabalho do Developer |
 
@@ -101,11 +101,11 @@ revisado semanticamente, aborte e registre o bloqueio.
 ```text
 master
   └─ task-{id}                         (Developer cria a partir de master)
-       └─ task de entrega no Paperclip  (Developer → Manager)
+       └─ task de entrega no Paperclip  (Developer → CTO)
             └─ subtasks Developer + Security + DevOps
-                 └─ Manager organiza labels, status e board
+                 └─ CTO organiza labels, status e board
                       └─ Security
-                      └─ agent:security:accepted + revalidacao Manager
+                      └─ agent:security:accepted + revalidacao CTO
                       └─ DevOps publica RC congelada e alinha gitlinks staging → staging
                            └─ coluna In Review
                                 └─ humano → coluna Deploy
@@ -119,7 +119,7 @@ master
 Se o estado real do GitHub mostrar que o passo **já foi feito**, o agent não refaz. Deve confirmar evidência (commits, merge-base, labels, coluna), pular só o concluído, avançar o próximo estágio e comentar a justificativa.
 
 **Não** pule etapas por intuição. `QA` e `Security` validam um por vez, via
-Manager, e o gate de RC exige `agent:qa:accepted` + `agent:security:accepted`.
+CTO, e o gate de RC exige `agent:qa:accepted` + `agent:security:accepted`.
 `Design` e `UX` revisam depois da publicação, de forma autônoma, e não bloqueiam
 a publicação.
 
@@ -177,7 +177,7 @@ merge em `dev`.
 ### Regra explícita de status e revalidação após entrega em `dev`
 
 Quando a task reconstruída ou corrigida tiver sido publicada somente em
-`dev`, o Manager deve, na mesma rodada:
+`dev`, o CTO deve, na mesma rodada:
 
 1. manter ou retornar o item do Project #1 para **`Working`**;
 2. remover todas as decisões anteriores de `Security` daquela entrega
@@ -197,9 +197,9 @@ entrega.
 2. Cria ou reutiliza `task-{id_issue}` **a partir de `master`** atualizado.
 3. Implementa e valida na branch da tarefa.
 4. Sincroniza com `origin/master` antes de continuar/encerrar.
-5. Publica somente `task-{id_issue}` e cria task de entrega no Paperclip para o Manager.
+5. Publica somente `task-{id_issue}` e cria task de entrega no Paperclip para o CTO.
 6. Executa o gate compartilhado de entrega local: toda alteração em projeto principal, submódulo ou gitlink deve estar publicada; cada checkout afetado deve ser conferido contra `origin/master` e ficar sem staged/unstaged/untracked. Registra exceções de branch com SHA e ref remoto.
-7. O Manager cria as subtasks ativas de Security e DevOps, organiza labels/status/board e só então promove a integração.
+7. O CTO cria as subtasks ativas de Security e DevOps, organiza labels/status/board e só então promove a integração.
 
 ### Proibições do Developer
 
@@ -210,7 +210,7 @@ entrega.
 
 ### Entrega = branch publicada + task Paperclip
 
-A entrega técnica é a branch `task-{id_issue}` publicada e a task de entrega no Paperclip. O Manager decide, por suas subtasks concluídas e pela checagem final, quando promover a integração e mover o board.
+A entrega técnica é a branch `task-{id_issue}` publicada e a task de entrega no Paperclip. O CTO decide, por suas subtasks concluídas e pela checagem final, quando promover a integração e mover o board.
 
 ## Revisão ativa (Security)
 
@@ -229,13 +229,13 @@ Gate de staging/RC (task comum):
 
 ## DevOps — integração contínua por task (sem RC)
 
-No Manager, DevOps é **P1**. Hotfix é **P2**.
+No CTO, DevOps é **P1**. Hotfix é **P2**.
 
 ### Entrada (P1)
 
 1. Todas as tasks na coluna **`Deploy`** (cada delta publicado separadamente em
    `master`) — primeiro.
-2. Task com `agent:security:accepted` e revalidacao do Manager ainda fora de RC / `staging` / `In Review`.
+2. Task com `agent:security:accepted` e revalidacao do CTO ainda fora de RC / `staging` / `In Review`.
 3. Issues/PRs com `agent:devops` com ação de merge restante.
 
 Promoção de `hotfix` → staging é P2, não P1.
@@ -257,7 +257,7 @@ Promoção de `hotfix` → staging é P2, não P1.
    não dispensa a revisão semântica do resultado.
 4. Versão em `package.json` / `app.json` quando o bump for necessário: **somente números** (SemVer). Sem sufixo `-rc`.
 5. Push em `staging` dispara deploy de conferência.
-6. A passagem para **`In Review`** é feita pelo Manager somente para tasks
+6. A passagem para **`In Review`** é feita pelo CTO somente para tasks
    presentes no manifesto da RC congelada que chegou a staging; o DevOps não
    move a task para essa coluna.
 
@@ -273,9 +273,9 @@ freeze da RC sem pedido humano explicito para gerar `rc.N+1`.
    de coluna é a autorização explícita para publicar em `master`.
 2. DevOps aplica o **Gate de atenção redobrada antes de qualquer merge** e
    mescla somente o delta da task (`task-{id}`) → `master` (pai + submódulos).
-3. devolva ao Manager o handoff com SHA, versão publicada, runtime e estado de
+3. devolva ao CTO o handoff com SHA, versão publicada, runtime e estado de
    `Security`.
-4. O Manager decide a coluna final. Com `agent:security:accepted`, move para
+4. O CTO decide a coluna final. Com `agent:security:accepted`, move para
    **`Done`** e cria no Paperclip as filhas documentais aplicáveis. Sem Security
    aceito, move para **`Working`** e reativa `agent:security`; com rejeição,
    aciona o Developer para corrigir e depois reencaminha a Security.
@@ -288,21 +288,21 @@ Detalhes: `agents/skills/controleonline/shared-github-master-publication/SKILL.m
 
 - Não implementa feature de produto no lugar do Developer.
 - Não monta RC.
-- Não inclui task comum sem `agent:security:accepted` e revalidacao do Manager (exceção `hotfix` na P2).
+- Não inclui task comum sem `agent:security:accepted` e revalidacao do CTO (exceção `hotfix` na P2).
 
 ## Quem pode o que
 
 | Acao | Developer | Validadores | DevOps |
 |------|-----------|-------------|--------|
 | Branch `task-{id}` a partir de `master` | sim | nao | so excecao |
-| Merge `task-{id}` → `dev` | não | não | Manager/DevOps conforme subtask |
+| Merge `task-{id}` → `dev` | não | não | CTO/DevOps conforme subtask |
 | Merge `task-{id}` → `staging` | **nao** | **nao** | **sim** |
 | Abrir PR de produto / task | **nao** | **nao** | **nao** (salvo excecao) |
 | Labels `:accepted` / `:rejected` | nao | sim | nao |
 | Criar task pai RC | **nao** | **nao** | **nao** |
 | Merge delta → `master` | **nao** | **nao** | **sim** (coluna Deploy) |
 
-## Hotfix (P2 do Manager)
+## Hotfix (P2 do CTO)
 
 Label obrigatória: `hotfix`.
 
@@ -321,7 +321,7 @@ master
 - Dual-gate **não** bloqueia entrada em `staging` no hotfix.
 - `master` ainda exige coluna **Deploy**.
 - Publica **somente o delta** da `task-{id}`.
-- Manager P1 = DevOps. Manager P2 = hotfix. Manager **não** implementa produto; exceção estrutural em `agents-mcp` (docs/governança/runners).
+- CTO P1 = DevOps. CTO P2 = hotfix. CTO **não** implementa produto; exceção estrutural em `agents-mcp` (docs/governança/runners).
 
 ## Quality Bar
 
@@ -338,5 +338,5 @@ master
 Esta regra se refere exclusivamente a colunas do **GitHub Project #1**:
 agents nao selecionam, comentam, validam, rotulam, editam nem movem issues em
 `Blocked` ou `Backlog`. O status `blocked` de tasks Paperclip e distinto e
-constitui fila prioritária de recuperacao para Manager/CTO; essa recuperacao
+constitui fila prioritária de recuperacao para CTO; essa recuperacao
 operacional nao autoriza mutacao na issue/board GitHub `Blocked`.

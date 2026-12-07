@@ -9,6 +9,6 @@ rito de Release Candidate definido em `shared-github-github-flow/SKILL.md` e
 - `dev` recebe merges por task a partir de `task-{id}`.
 - `staging` recebe somente RC congelada `rc/X.Y.Z-rc.N`.
 - `master` recebe somente a mesma RC homologada em `Deploy`.
-- `Security` e o gate ativo antes da revalidacao do Manager.
+- `Security` e o gate ativo antes da revalidacao do CTO.
 - RC exige o par `agent:qa:accepted` + `agent:security:accepted`. `Design` e `UX` revisam depois da publicacao, de forma autonoma, e nao bloqueiam a publicacao.
 - Hotfix tambem precisa de RC congelada antes de master.
