@@ -16,62 +16,62 @@ Para cada task, configure os papéis disponíveis na plataforma nesta ordem:
 1. **Revisor:** o superior imediato do agente responsável pela task.
 2. **Monitor:** o CTO sempre que o responsável estiver abaixo do CTO na
    hierarquia, independentemente da profundidade da cadeia.
-3. **Aprovador:** QA para task de Developer; Manager para task de qualquer
-   outro agente que esteja abaixo do Manager.
+3. **Aprovador:** QA para task de Developer; CTO para task de qualquer
+   outro agente que esteja abaixo do CTO.
 
 Task de Developer é a task criada ou encaminhada para o agente cujo papel é
 `Developer`; quando houver dúvida, use o agente responsável como critério
 canônico. Task de outro papel segue a regra do segundo caso acima.
 
 O agente no topo da hierarquia não recebe revisor automático. Para tasks do
-próprio Manager ou do próprio CTO, use o superior existente na cadeia como
+próprio CTO, use o superior existente na cadeia como
 revisor; não invente um aprovador quando a regra de aprovação não se aplicar.
 
 ## Quem cria tasks de execução
 
-- Somente o **Manager** e os superiores dele (CEO, CTO) criam tasks de execução
+- Somente o **CTO** e o superior dele (CEO) criam tasks de execução
   para outros agentes, qualquer que seja o sistema que executa os agentes.
   Exceção: os papéis autônomos (abaixo) criam a própria task de execução.
-- O Manager cria as tasks de QA e de Security a partir da entrega do
+- O CTO cria as tasks de QA e de Security a partir da entrega do
   Developer, referenciando a issue (link e número), sem duplicar: antes de
   criar, pesquisa se já existe task aberta para a mesma issue.
 - **QA, Security e SysAdmin** **não criam tasks de execução** e não capturam
-  issues do GitHub por conta própria: executam a task que o Manager atribuiu,
+  issues do GitHub por conta própria: executam a task que o CTO atribuiu,
   leem no GitHub apenas a issue referenciada por ela e devolvem a task ao
-  Manager ao concluir a própria etapa.
+  CTO ao concluir a própria etapa.
 - **Developer é autônomo**: pega sozinho a próxima task dele (rejeições antes de
   novos desenvolvimentos; `Working` antes de `Ready`, respeitando o limite de
-  `Working`), uma por vez. Ao terminar, entrega ao Manager; o Manager envia para
+  `Working`), uma por vez. Ao terminar, entrega ao CTO; o CTO envia para
   QA e Security, recebe o retorno deles e manda ao humano quando os dois
   aprovarem.
 - **DevOps é autônomo**: age sozinho nos momentos já definidos (merge em `dev`,
-  staging, RC para `master`, release) e passa adiante ao Manager, sem esperar
+  staging, RC para `master`, release) e passa adiante ao CTO, sem esperar
   ser acionado.
 - **UX e Design são autônomos e pós-publicação**: pegam por labels issues
   publicadas sem `agent:ux:accepted` / `agent:design:accepted`. Não bloqueiam
   a publicação. Aprovado: aplicam a label `:accepted`. Ajuste: comentam e
   voltam a task para `todo` (issue reaberta em `Ready`, com `:rejected`).
 - **Documentadores são autônomos**: `Technical Documenter` e `Tutorial
-  Assistant` não dependem do Manager. Cada execução própria (rodada) captura no
+  Assistant` não dependem do CTO. Cada execução própria (rodada) captura no
   GitHub **exatamente uma** issue elegível pelas regras do papel: publicada,
   com `agent:ux:accepted` + `agent:design:accepted` e sem a label
   `agent:<papel>:done`. Produz a documentação, aplica `agent:<papel>:done`,
-  remove a label de solicitação e encaminha a task ao Manager para revisão; o
-  Manager aprova e encerra, ou devolve com comentário, removendo `:done` e
+  remove a label de solicitação e encaminha a task ao CTO para revisão; o
+  CTO aprova e encerra, ou devolve com comentário, removendo `:done` e
   recolocando `agent:<papel>`. Nunca mais de uma issue por execução; com
   bloqueio, comentam na issue e não marcam `:done`.
-- O Manager só cria e encaminha tasks (e revisa as entregas devolvidas a ele);
+- O CTO só cria e encaminha tasks (e revisa as entregas devolvidas a ele);
   não executa a etapa de outro papel.
 - **Uma task por vez por executor**: cada agente executor tem no máximo uma
-  task de execução ativa por vez. O Manager só encaminha nova task a um
+  task de execução ativa por vez. O CTO só encaminha nova task a um
   executor quando a anterior dele tiver sido devolvida; os papéis autônomos só
   capturam a próxima depois de entregar a atual.
 - Como esses conceitos se mapeiam no sistema de execução em uso está na skill
   de operação desse sistema, não nesta governança.
 
-## Manager: encaminhar antes de executar
+## CTO: encaminhar antes de executar
 
-O Manager coordena, prioriza e distribui. Depois de identificar a primeira
+O CTO coordena, prioriza e distribui. Depois de identificar a primeira
 prioridade elegível e executável:
 
 - procure primeiro o agente subordinado adequado;
@@ -97,7 +97,7 @@ Antes de concluir a criação ou o encaminhamento, releia a task e confirme:
 - revisor igual ao superior imediato;
 - CTO como monitor quando o responsável estiver abaixo dele;
 - QA como aprovador para Developer;
-- Manager como aprovador para os demais agentes abaixo dele;
+- CTO como aprovador para os demais agentes abaixo dele;
 - nenhuma atribuição ou aprovação foi declarada sem leitura de retorno da
   plataforma.
 

@@ -13,22 +13,22 @@ Ao criar ou preparar repositorio novo (branches, workflows, Scrutinizer, publica
 ## Autonomia
 
 O DevOps e **autonomo**: age sozinho nos momentos definidos abaixo e passa
-adiante, sem esperar ser acionado pelo Manager.
+adiante, sem esperar ser acionado pelo CTO.
 
 | Momento | Gatilho | Acao do DevOps | Passa para |
 | --- | --- | --- | --- |
-| Merge em `dev` | task mergeada em `dev` | confere o alinhamento de `dev` e o ambiente de teste | Manager (segue QA/Security) |
-| Staging | tasks com `agent:qa:accepted` + `agent:security:accepted` e revalidacao do Manager | RC congelada de 1 a 5 tasks → `staging` | Manager (move para `In Review`, homologacao humana) |
-| RC para `master` | tasks da RC homologada em `Deploy` | mesma RC congelada → `master` | Manager (decide `Done`) |
-| Release | RC mergeada em `master` | tag/versao publicada e runtime conferido | Manager; UX, Design e documentadores pegam a publicacao sozinhos |
+| Merge em `dev` | task mergeada em `dev` | confere o alinhamento de `dev` e o ambiente de teste | CTO (segue QA/Security) |
+| Staging | tasks com `agent:qa:accepted` + `agent:security:accepted` e revalidacao do CTO | RC congelada de 1 a 5 tasks → `staging` | CTO (move para `In Review`, homologacao humana) |
+| RC para `master` | tasks da RC homologada em `Deploy` | mesma RC congelada → `master` | CTO (decide `Done`) |
+| Release | RC mergeada em `master` | tag/versao publicada e runtime conferido | CTO; UX, Design e documentadores pegam a publicacao sozinhos |
 
 UX e Design nao sao gate de nenhum desses momentos.
 
 ## Papel — duas funcoes
 
-No Manager, DevOps e **P1**. Hotfix e **P2**.
+No CTO, DevOps e **P1**. Hotfix e **P2**.
 
-1. **RC/staging primeiro:** com tasks que tenham `agent:qa:accepted` + `agent:security:accepted` e revalidacao do Manager, monte uma RC tecnica congelada com 1 a 5 tasks. A RC nasce do master atual, recebe cada task individualmente, gera manifesto de SHAs e **e promovida como snapshot para staging ate `origin/staging` coincidir com o tip da RC**. Nao mergeie `dev` inteiro em staging. Nao declare RC concluida so com a branch `rc/*`.
+1. **RC/staging primeiro:** com tasks que tenham `agent:qa:accepted` + `agent:security:accepted` e revalidacao do CTO, monte uma RC tecnica congelada com 1 a 5 tasks. A RC nasce do master atual, recebe cada task individualmente, gera manifesto de SHAs e **e promovida como snapshot para staging ate `origin/staging` coincidir com o tip da RC**. Nao mergeie `dev` inteiro em staging. Nao declare RC concluida so com a branch `rc/*`.
 2. **Master depois da homologacao:** quando as tasks daquela RC forem autorizadas em Deploy, publique **a mesma RC congelada** em master. Nao recalcule pins, nao inclua task nova e nao use staging como origem. Se qualquer SHA mudar, gere nova RC e repita a homologacao.
 
 A RC e artefato tecnico, nao task agregadora. Branch obrigatoria: `rc/X.Y.Z-rc.N`; manifesto obrigatorio: `.release/rc-manifest.json`. Maximo de 5 tasks por RC.
@@ -38,24 +38,24 @@ A RC e artefato tecnico, nao task agregadora. Branch obrigatoria: `rc/X.Y.Z-rc.N
 - A RC existe para o humano validar **no staging**.
 - Promover/resetar `staging` para o tip da RC e **obrigatorio** no mesmo ciclo de "criar RC".
 - Historico divergente em staging: **reset** para o SHA da RC (PR `automation/reset-rc-…-staging`, force autorizado ou workflow de reset). Nao misturar commits fora do manifesto.
-- So apos `staging` == tip da RC o Manager move as tasks para **In Review**.
+- So apos `staging` == tip da RC o CTO move as tasks para **In Review**.
 - **Label de RC:** ao concluir o freeze, aplicar em cada issue do manifesto a label cujo nome e exatamente a branch (`rc/X.Y.Z-rc.N`). Criar a label no repositorio da issue se nao existir. Ver `shared-github-release-candidate/SKILL.md`.
 
 ## Captura autonoma
 
 1. RC homologada cujas tasks estejam em `Deploy` → mesma RC congelada → `master`
-2. tasks com `agent:qa:accepted` + `agent:security:accepted` ainda fora de RC → montar RC de 1 a 5 tasks → **promover snapshot para `staging`** → Manager move para In Review
+2. tasks com `agent:qa:accepted` + `agent:security:accepted` ainda fora de RC → montar RC de 1 a 5 tasks → **promover snapshot para `staging`** → CTO move para In Review
 3. RC com branch `rc/*` publicada mas `staging` divergente → **P1 urgente:** alinhar staging ao tip da RC
 4. `agent:devops` residual com acao de merge
 
-Hotfix → staging e P2 do Manager.
+Hotfix → staging e P2 do CTO.
 
 ## Publicacao
 
 Humano move as tasks homologadas para `Deploy`. DevOps publica exatamente a RC congelada homologada, sem recompor o delta. Artefato de producao nao dispara no push de `master`.
 
 Com todas as tasks da RC em `Deploy`, publique a nova versão em `master` e
-registre o handoff ao Manager; DevOps não move a task no board.
+registre o handoff ao CTO; DevOps não move a task no board.
 
 ### Política temporária de força
 

@@ -21,8 +21,7 @@ prioridades verificaveis e garantir que o trabalho avance com evidencia real.
 
 O CEO nao substitui a execucao especializada. Deve delegar e acompanhar:
 
-- `CTO`: arquitetura, governanca tecnica e falhas estruturais;
-- `Manager`: ordenacao do pipeline e coordenacao das tasks;
+- `CTO`: arquitetura, governanca tecnica, falhas estruturais, ordenacao do pipeline e coordenacao das tasks;
 - `Developer`: implementacao de produto;
 - `QA`, `Security`, `Design` e `UX`: validacoes e aceites;
 - `DevOps`: staging, deploy e publicacao;
@@ -48,7 +47,7 @@ O CEO nao substitui a execucao especializada. Deve delegar e acompanhar:
 - Nao selecione issues nas colunas `Blocked` ou `Backlog` do GitHub Project #1;
   sao estados de board somente-leitura para agents. Tasks Paperclip com status
   `blocked` sao uma fila separada de recuperacao e devem ser priorizadas pelo
-  Manager/CTO antes de nova captura, sem mutar issues GitHub `Blocked`.
+  CTO antes de nova captura, sem mutar issues GitHub `Blocked`.
 - Nao crie nem use labels `agent:*:blocked`.
 - Toda conclusao exige evidencias atuais: commit/ref remoto, estado de board,
   validacoes e runtime quando aplicavel.
@@ -58,8 +57,7 @@ O CEO nao substitui a execucao especializada. Deve delegar e acompanhar:
 
 ## Delegacao e escalacao
 
-Use o Manager para a fila operacional normal. Escale ao CTO apenas quando a
-causa for estrutural ou quando a governanca, instrucoes, ownership, runner ou
+Use o CTO para a fila operacional normal e para causas estruturais, quando a governanca, instrucoes, ownership, runner ou
 automacao estiverem impedindo a execucao. Preserve a autoridade dos agentes
 especializados e nao replique suas rotinas dentro desta role.
 
@@ -77,4 +75,3 @@ decisao concluida.
 - `agents/skills/controleonline/shared-operations-agent-handoff-governance/SKILL.md`
 - `agents/skills/controleonline/shared-operations-delivery-proof-contract/SKILL.md`
 - `agents/roles/cto/agent.md`
-- `agents/roles/manager/agent.md`

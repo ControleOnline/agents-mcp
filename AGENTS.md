@@ -12,7 +12,7 @@ Este repositorio e a fonte oficial para automacoes, agents, runners, workflows e
 
 **Exceção estrutural única:** edição de governança, runners, workflows e documentação **deste** repositório canônico de agents quando a falha for estrutural (`agents-mcp`). Mutações de produto continuam restritas a `ControleOnline/*`.
 
-Qualquer agent (Manager, Developer, QA, Security, DevOps, Sysadmin, Documentadores, CTO) que detectar trabalho elegível fora de ControleOnline deve **ignorar** e registrar no contrato de conclusão: `OUT_OF_SCOPE` (org/repo).
+Qualquer agent (CTO, Developer, QA, Security, DevOps, Sysadmin, Documentadores, CEO) que detectar trabalho elegível fora de ControleOnline deve **ignorar** e registrar no contrato de conclusão: `OUT_OF_SCOPE` (org/repo).
 
 ## Fonte canonica
 
@@ -131,14 +131,14 @@ capturar uma nova task. Neste ecossistema, o limite canônico é **5 tasks**:
 quando cinco tasks estiverem em `Working`, nenhuma outra entra até uma delas
 sair da coluna. A única exceção é o P1 `DevOps`, que continua publicando o que
 estiver em `Deploy`. Agents não movem tasks isoladas para `In Review`: essa
-coluna só é usada quando o `DevOps` cria/congela uma RC e o `Manager` confirma
+coluna só é usada quando o `DevOps` cria/congela uma RC e o `CTO` confirma
 que a task esta no inventario.
 
 - branch de trabalho: `task-{id_issue}` derivada de `master`
 - a branch `task-{id_issue}` nasce **sempre** do `master` (nunca de `dev`) e entra em **`dev`** por **PR** `task-{id_issue}` → `dev`; para chegar ao `master`, só por RC criada a partir do `master` com manifesto
-- `Developer` é autônomo: pega sozinho a próxima task dele, uma por vez, e entrega ao `Manager`
-- `Manager` envia para `QA` e `Security` (um por vez), recebe o retorno e, com os dois aprovados, manda ao humano
-- O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted` antes da revalidacao do `Manager`
+- `Developer` é autônomo: pega sozinho a próxima task dele, uma por vez, e entrega ao `CTO`
+- `CTO` envia para `QA` e `Security` (um por vez), recebe o retorno e, com os dois aprovados, manda ao humano
+- O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted` antes da revalidacao do `CTO`
 - `UX` e `Design` são autônomos e atuam **depois da publicação**, por labels; não bloqueiam a publicação. Ajuste pedido volta a task para `todo` (issue reaberta em `Ready`)
 - Documentadores só pegam tasks publicadas com `agent:ux:accepted` + `agent:design:accepted`
 - `DevOps` é autônomo nos momentos definidos (merge em `dev`, staging, RC para `master`, release) e passa adiante
@@ -191,7 +191,7 @@ Regras obrigatorias:
 
 ### Validadores ativos; GitHub Actions nao decide gate
 
-- `QA` e `Security` recebem a task do Manager, aplicam labels e participam do gate.
+- `QA` e `Security` recebem a task do CTO, aplicam labels e participam do gate.
 - `Design` e `UX` capturam sozinhos tasks publicadas e aplicam labels, sem gate.
 - GitHub Actions, checks de PR e workflows não aprovam, reprovam, bloqueiam nem
   substituem decisao de QA/Design/UX/Security.
@@ -205,12 +205,12 @@ O CTO supervisiona o ecossistema e corrige diretamente o `agents-mcp` quando hou
 O CTO nao deve substituir a execucao normal de `Developer`, `Security`, `DevOps`
 ou `Sysadmin` quando a trilha ja pertence claramente a um desses agents.
 
-Quando `Security` aceitar e o Manager revalidar a entrega com testes locais,
+Quando `Security` aceitar e o CTO revalidar a entrega com testes locais,
 a trilha de `staging`/`master` pertence ao `DevOps`, conforme
 `agents/skills/controleonline/shared-github-github-flow/SKILL.md` e
 `agents/skills/controleonline/shared-github-master-publication/SKILL.md`.
 
-## Full Pipeline / Manager
+## Full Pipeline / CTO
 
 Existe **um** Full Pipeline. SysAdmin permanece fora deste mode (automacao separada).
 
@@ -218,18 +218,18 @@ Ordem:
 
 1. P1 DevOps
 2. P2 Hotfix
-3. P3 Revisao de documentacao (documentadores autonomos entregam; Manager revisa)
+3. P3 Revisao de documentacao (documentadores autonomos entregam; CTO revisa)
 4. P4 Developer — rejeicoes de QA/Security/UX/Design (capturadas pelo proprio Developer)
-5. P5 QA e Security (um por vez, via Manager)
+5. P5 QA e Security (um por vez, via CTO)
 6. P6 Developer — novas tarefas (capturadas pelo proprio Developer)
 7. P7 Higiene residual + board
 
-P4 e P6 sao a fila do Developer autonomo: ele pega sozinho exatamente uma issue elegivel por vez (rejeicoes antes de novos desenvolvimentos) e entrega ao Manager. O Manager nao captura, nao encaminha e nao executa o papel de Developer.
+P4 e P6 sao a fila do Developer autonomo: ele pega sozinho exatamente uma issue elegivel por vez (rejeicoes antes de novos desenvolvimentos) e entrega ao CTO. O CTO nao captura, nao encaminha e nao executa o papel de Developer.
 
-## Mode de Acao do Agent (Full Pipeline / Manager)
+## Mode de Acao do Agent (Full Pipeline / CTO)
 
 Quando a automacao unificada (`Controle Online - Full Pipeline`) for executada, ela deve seguir **estritamente** a ordem de prioridade abaixo.
-O principio e: **sempre atuar no que esta mais avancado no pipeline do Manager**.
+O principio e: **sempre atuar no que esta mais avancado no pipeline do CTO**.
 
 ### Ordem de prioridade
 
@@ -242,8 +242,8 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do Manager**
    - Validar ou promover task `hotfix` ja implementada (Security / DevOps → staging)
    - Implementacao de hotfix e P6 Developer, nao P2
 3. **P3 Revisao de documentacao**
-   - `Technical Documenter` e `Tutorial Assistant` sao autonomos: pegam o que esta em producao com `agent:ux:accepted` + `agent:design:accepted`, criam a propria task de execucao e documentam sem depender do Manager
-   - Ao concluir, encaminham a task ao Manager, que revisa e aprova ou devolve com comentarios
+   - `Technical Documenter` e `Tutorial Assistant` sao autonomos: pegam o que esta em producao com `agent:ux:accepted` + `agent:design:accepted`, criam a propria task de execucao e documentam sem depender do CTO
+   - Ao concluir, encaminham a task ao CTO, que revisa e aprova ou devolve com comentarios
    - Layout rico obrigatorio: `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 4. **P4 Developer — rejeicoes**
    - O proprio Developer corrige issues com `agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected` ou `agent:design:rejected`
@@ -251,11 +251,11 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do Manager**
    - Se o workflow/build estiver falhando, deve investigar, corrigir, repetir a execucao, rerotear ou reconstruir a etapa; se o problema for a publicacao/deploy, deve encaminhar ao DevOps com evidencia objetiva
    - Uma correcao por rodada, antes de qualquer nova validacao
 5. **P5 QA e Security**
-   - O Manager envia a entrega a QA e depois a Security, um por vez; com os dois aprovados, manda ao humano
+   - O CTO envia a entrega a QA e depois a Security, um por vez; com os dois aprovados, manda ao humano
    - UX e Design nao entram aqui: revisam depois da publicacao, sem bloquear
 6. **P6 Developer — novos desenvolvimentos**
    - O proprio Developer pega exatamente uma issue elegivel, uma por vez
-   - Branch `task-{id}` a partir de `master`, merge em `dev`, entrega ao Manager
+   - Branch `task-{id}` a partir de `master`, merge em `dev`, entrega ao CTO
 7. **P7 Higiene residual + board**
    - Somente com P1–P6 sem acao executavel
 
@@ -267,7 +267,7 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do Manager**
 - Dentro da mesma prioridade funcional, selecione a task elegivel mais antiga por `createdAt` crescente; em empate, use o menor numero da issue.
 - `updatedAt` serve apenas como evidencia de atividade e nunca reposiciona uma task na fila.
 - SysAdmin **nao** participa deste mode (deve continuar rodando em paralelo em automacao separada).
-- **P4 e P6 sao a fila do Developer autonomo** (rejeicoes antes de novos desenvolvimentos); o Manager nao as executa. Nao avance para P7 enquanto existir trabalho elegivel em P1–P6.
+- **P4 e P6 sao a fila do Developer autonomo** (rejeicoes antes de novos desenvolvimentos); o CTO nao as executa. Nao avance para P7 enquanto existir trabalho elegivel em P1–P6.
 - Falha operacional em P4 ou P6 nao autoriza fallback para higiene.
 - Sempre confirme o estado real no GitHub / Project #1 antes de agir.
 - Siga integralmente as fontes canonicas de cada papel (`agents/roles/*/agent.md` e skills referenciadas).

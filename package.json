@@ -1,6 +1,6 @@
 {
   "name": "agents-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "ControleOnline orchestration repository for GitHub agents, runners, and project automation.",

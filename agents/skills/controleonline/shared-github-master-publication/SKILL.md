@@ -26,7 +26,7 @@ Leia antes: `shared-github-github-flow/SKILL.md`, `shared-github-release-candida
 7. O resultado em master deve representar o mesmo snapshot homologado; composição diferente falha fechado.
 8. Gere a tag estável `vX.Y.Z` somente depois da promoção verde.
 9. Rode smokes pós-deploy e registre o SHA anterior para rollback determinístico.
-10. Manager decide o estado final de cada task individual.
+10. CTO decide o estado final de cada task individual.
 
 ## Dependencias de pacotes
 

@@ -1,6 +1,6 @@
 # Contrato de entrega verificável
 
-Este contrato vale para Manager, Developer, DevOps e validadores. Comentário,
+Este contrato vale para CTO, Developer, DevOps e validadores. Comentário,
 diagnóstico, plano, handoff textual ou mudança local não são entrega.
 
 ## O que conta como mutação real
@@ -28,7 +28,7 @@ Um comentário só pode acompanhar a mutação. Nunca pode substituí-la.
 ## Nova entrega somente em `dev`: reset obrigatório de validação
 
 Após reconstrução ou correção, se os novos SHAs chegaram somente em `dev`, o
-estado obrigatório é **`Working`**. O Manager deve remover as labels históricas
+estado obrigatório é **`Working`**. O CTO deve remover as labels históricas
 `agent:*:accepted` e `agent:*:rejected` da entrega anterior e reativar as
 solicitações aplicáveis `agent:qa` e `agent:security`. QA e Security devem
 decidir novamente sobre os SHAs novos; UX e Design revisam de novo, sozinhos,
@@ -64,7 +64,7 @@ Quando uma dependência impedir a ação:
 Este limite aplica-se ao **GitHub Project #1**: `Blocked`/`Backlog` sao estados
 de board sob controle humano; nenhum agent, worker ou automacao pode comentar,
 validar, rotular, editar ou mover issues nessas colunas. O status `blocked` no
-Paperclip e uma fila operacional separada de recuperacao: Manager/CTO devem
+Paperclip e uma fila operacional separada de recuperacao: CTO devem
 prioriza-la, diagnosticar e retomar/corrigir a task/execucao Paperclip com
 readback. Isso nao autoriza mutar a issue/board GitHub caso ela tambem esteja
 em `Blocked`.

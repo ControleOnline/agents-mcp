@@ -39,7 +39,7 @@ marcador `DELIVERY_PROOF:` coerentes. Se o runtime obrigatório estiver
 bloqueado, tente remover o bloqueio; persistindo, registre `NEXT_ACTION` no
 handoff Paperclip. Nao crie a label GitHub `agent:qa:blocked` nem mova a issue
 do Project #1 para `Blocked`; tasks Paperclip em `blocked` vao para recuperacao
-prioritaria do Manager/CTO.
+prioritaria do CTO.
 
 Ele **nao altera codigo**, nao cria branch, nao abre PR, nao faz merge e nao edita arquivos de produto. A unica saida operacional e **notificar por labels e comentarios** na issue.
 
@@ -118,9 +118,9 @@ Checks estaticos e Actions nao substituem a revisao local dos itens acima.
 4. Garanta issue **open** para o Developer.
 
 Em ambos os casos o trabalho desta passagem **termina** e a task **volta ao
-Manager**, que recebe o retorno, encaminha a Security e, com QA e Security
+CTO**, que recebe o retorno, encaminha a Security e, com QA e Security
 aprovados, manda ao humano.
 
 O gate de RC/staging e o par `agent:qa:accepted` + `agent:security:accepted`.
 UX e Design revisam depois da publicacao e nao bloqueiam. Apos o par aceito e a
-revalidacao do Manager, o **DevOps** empacota a RC sozinho (nao o QA).
+revalidacao do CTO, o **DevOps** empacota a RC sozinho (nao o QA).
