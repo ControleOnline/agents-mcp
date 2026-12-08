@@ -18,5 +18,5 @@ test('CTO starts every run by resolving the Paperclip blocked inbox', () => {
 test('blocked-inbox automation keeps safety boundaries explicit', () => {
   assert.match(ctoSkill, /não autoriza limpar dependências/i);
   assert.match(ctoSkill, /matar execução\s+viva/i);
-  assert.match(paperclipSkill, /não capture uma nova tarefa do GitHub enquanto houver pendência/i);
+  assert.match(paperclipSkill, /não avance para outra task atribuída enquanto houver pendência/i);
 });

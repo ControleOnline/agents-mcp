@@ -80,8 +80,8 @@ issues Paperclip com status `blocked`.
   dessas colunas.
 - `blocked` no Paperclip (`issue.status=blocked` / `/CON/inbox/blocked`) e a fila
   de recuperacao e prioridade maxima do CTO. Investigue a causa, retome ou
-  corrija a execucao/task Paperclip e confirme por readback antes de capturar
-  nova task.
+  corrija a execucao/task Paperclip e confirme por readback antes de avancar
+  para outra task atribuida.
 - Excecao sem recuperacao pelo CTO: filha bloqueada porque o agent de
   destino esta pausado manualmente ou sem bindings de secret/env. O dono e
   humano (operador/CTO). Ver `shared-operations-agent-handoff-governance`,
@@ -97,8 +97,11 @@ issues Paperclip com status `blocked`.
 
 ### Papel
 
-O CTO recebe a entrega do Developer autônomo (que pega sozinho a próxima
-task dele, uma por vez), envia para QA e depois para Security, recebe o retorno
+Tasks chegam atribuídas pela integração de entrada; não pegue tasks do board
+por conta própria. O CTO age sobre as tasks atribuídas a ele (revisão,
+handoffs e movimentos de board que lhe pertencem) e não varre o board para
+capturar ou distribuir trabalho. Recebe a entrega do Developer (que executa as
+tasks atribuídas a ele, uma por vez), envia para QA e depois para Security, recebe o retorno
 de cada um e, com `agent:qa:accepted` + `agent:security:accepted`, revalida e
 manda ao humano. O DevOps age sozinho nos momentos definidos e passa adiante.
 UX e Design são autônomos depois da publicação e não bloqueiam a publicação;
@@ -111,16 +114,17 @@ Ordem resumida:
 1. **DevOps** — sempre primeiro e autônomo. Tasks com o par `agent:qa:accepted` + `agent:security:accepted` e revalidacao do CTO entram em uma RC tecnica congelada de no maximo 5 tasks; DevOps **deve** deixar `staging` no tip da RC antes do CTO mover para `In Review` (homologacao humana no staging). Depois da autorizacao humana em `Deploy`, a mesma RC, com manifesto e SHAs identicos, e promovida para `master`. O CTO decide `Done`/revalidacao por task.
 2. **Hotfix** — validadores e promocao hotfix → staging.
 3. **Revisao de documentacao** — revisa as tasks encaminhadas pelos documentadores autonomos; aprova ou devolve com comentarios.
-4. **Developer — rejeicoes** (`agent:qa:rejected` / `agent:security:rejected` / `agent:ux:rejected` / `agent:design:rejected`) — capturadas pelo próprio Developer; corrigir até a entrega ficar publicável, inclusive workflow/build; problemas de publicação/deploy vão para o DevOps com evidências.
+4. **Developer — rejeicoes** (`agent:qa:rejected` / `agent:security:rejected` / `agent:ux:rejected` / `agent:design:rejected`) — chegam ao Developer como tasks atribuídas; corrigir até a entrega ficar publicável, inclusive workflow/build; problemas de publicação/deploy vão para o DevOps com evidências.
 5. **QA e Security** (um por vez, via CTO)
-6. **Developer — novos desenvolvimentos** — o próprio Developer pega exatamente uma issue elegível.
+6. **Developer — novos desenvolvimentos** — o Developer executa, uma por vez, as tasks atribuídas a ele pela integração de entrada.
 7. **Higiene** — fallback estrito, somente sem trabalho elegível em P1–P6.
 
 Toda rodada executa. Documentacao nao e fallback de P1/P2.
 
-P4 e P6 são a fila do Developer autônomo: ele começa por `Working` e, com
-capacidade, captura `Ready` e move para `Working`. O CTO nao captura nem
-encaminha Developer; a task permanece em `Working` enquanto a entrega estiver
+P4 e P6 são o trabalho do Developer, que chega atribuído pela integração de
+entrada (abertura quando o item entra em `Ready`, reabertura quando entra em
+`Deploy`). Nem o Developer nem o CTO capturam `Ready` ou movem `Ready`→`Working`
+por conta própria; a task permanece em `Working` enquanto a entrega estiver
 em andamento.
 
 Na primeira passagem, o Developer deve ler e registrar o checklist QA de

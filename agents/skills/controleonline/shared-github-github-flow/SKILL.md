@@ -193,7 +193,7 @@ entrega.
 
 ## Developer
 
-1. Captura issue elegível.
+1. Recebe a task atribuída pela integração de entrada (não pega tasks do board por conta própria).
 2. Cria ou reutiliza `task-{id_issue}` **a partir de `master`** atualizado.
 3. Implementa e valida na branch da tarefa.
 4. Sincroniza com `origin/master` antes de continuar/encerrar.

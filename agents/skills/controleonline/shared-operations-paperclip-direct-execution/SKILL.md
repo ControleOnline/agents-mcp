@@ -27,9 +27,11 @@ skill enquanto o Paperclip for o sistema em uso.
   GitHub (link `owner/repo#numero` no titulo e na descricao).
 - **Criar task de execucao**: somente CTO e CEO criam issues no
   Paperclip. Os demais agentes nunca criam issues nem subtarefas no Paperclip.
-- **Captura**: a cada rodada o CTO le as issues em `Ready` do Project
-  configurado e cria a issue Paperclip correspondente se ainda nao existir
-  nenhuma aberta para ela (busque pelo `owner/repo#numero` antes de criar).
+- **Entrada de trabalho**: tasks chegam atribuídas pela integração de
+  entrada; não pegue tasks do board por conta própria. A integracao abre a
+  task quando o item entra numa coluna de abertura (hoje `Ready`) e a reabre
+  quando entra numa coluna de reabertura (hoje `Deploy`). O CTO nao varre o
+  board para capturar nem para distribuir trabalho.
 - **Encaminhar etapa** = atribuir a issue Paperclip ao agente da proxima etapa
   e comentar o que ele deve fazer. **Devolver ao CTO** = reatribuir a issue
   ao CTO com o comentario `DELIVERY_PROOF:` ou `NEXT_ACTION:`.

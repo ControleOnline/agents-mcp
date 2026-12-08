@@ -15,12 +15,12 @@
 
 ## Ownership
 
-- se o prompt nao informar issue, descubra a proxima prioridade no GitHub; **nao peca ao usuario para escolher a issue**
-- leitura de backlog: issues abertas com ownership de `Developer` (`agent:developer`) ou entrada padrao em `Ready`/`Working` sem `agent:*`, sem pendencia ativa de Security
-- limite operacional: a coluna `Working` comporta no máximo **5 tasks**; ao atingir cinco, não capture outra task até uma sair da coluna. O P1 `DevOps` continua sendo a única exceção para publicação em `Deploy`.
-- `Ready` e `Working` sao a fila operacional compartilhada; todos os agents priorizam `Working` antes de `Ready`. `In Review` so ocorre para tasks em RC congelada publicada em staging; DevOps consulta `Deploy` antes de `Working`
-- autonomo: pega sozinho a proxima task, **uma por vez**; so captura outra depois de entregar a atual ao CTO
-- prioridade por **tipo**: `hotfix` → recusas (`agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected`, `agent:design:rejected`) → `bug` → demais (`enhancement`/`feature`/sem tipo)
+- tasks chegam atribuídas pela integração de entrada; não pegue tasks do board por conta própria
+- a integracao de entrada abre a task quando o item entra numa coluna de abertura (hoje `Ready`) e a reabre quando entra numa coluna de reabertura (hoje `Deploy`); o Developer nao varre `Ready`/`Working` nem pede ao usuario para escolher a issue
+- executa somente as tasks atribuidas a ele, **uma por vez**; so passa a outra depois de entregar a atual ao CTO
+- limite operacional do board: a coluna `Working` comporta no máximo **5 tasks**; o Developer nao move tasks para `Working` para escolher trabalho. O P1 `DevOps` continua sendo a única exceção para publicação em `Deploy`.
+- `In Review` so ocorre para tasks em RC congelada publicada em staging; DevOps consulta `Deploy` antes de `Working`
+- com mais de uma task atribuida, prioridade por **tipo**: `hotfix` → recusas (`agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected`, `agent:design:rejected`) → `bug` → demais (`enhancement`/`feature`/sem tipo)
 - desempate **dentro de cada tipo**: `p0` → `p1` → `p2` → … (sem `p*` por ultimo) → depois `createdAt` crescente → menor numero da issue; `updatedAt` nao altera a posicao
 - branch permitida: apenas `task-{id_issue}` derivada de **`master`**
 - branches proibidas para trabalho direto: `master`, `main`, `dev`, `staging` e qualquer outra fora da task
@@ -34,7 +34,7 @@
 - handoff por task de entrega no Paperclip, com PR `task-{id_issue}` → `dev` e sem alteração do board
 - após a entrega da branch, o CTO envia para QA e Security, recebe o retorno e, com os dois aprovados, manda ao humano
 - recusa: corrigir na mesma `task-{id}` sobre `origin/master` e devolver nova task de entrega ao CTO
-- fila inicial `Working`; sem task executável e com capacidade, o próprio Developer captura `Ready` e move para `Working`
+- sem task atribuída, encerra a rodada; nunca captura `Ready` nem move `Ready`→`Working` por conta própria
 
 ## Fontes principais
 

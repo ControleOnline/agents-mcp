@@ -39,9 +39,10 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
   issues do GitHub por conta própria: executam a task que o CTO atribuiu,
   leem no GitHub apenas a issue referenciada por ela e devolvem a task ao
   CTO ao concluir a própria etapa.
-- **Developer é autônomo**: pega sozinho a próxima task dele (rejeições antes de
-  novos desenvolvimentos; `Working` antes de `Ready`, respeitando o limite de
-  `Working`), uma por vez. Ao terminar, entrega ao CTO; o CTO envia para
+- **Developer é autônomo** na execução, mas não captura: tasks chegam
+  atribuídas pela integração de entrada; não pegue tasks do board por conta
+  própria. Executa as tasks atribuídas a ele (rejeições antes de novos
+  desenvolvimentos), uma por vez. Ao terminar, entrega ao CTO; o CTO envia para
   QA e Security, recebe o retorno deles e manda ao humano quando os dois
   aprovarem.
 - **DevOps é autônomo**: age sozinho nos momentos já definidos (merge em `dev`,
@@ -71,8 +72,9 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
 
 ## CTO: encaminhar antes de executar
 
-O CTO coordena, prioriza e distribui. Depois de identificar a primeira
-prioridade elegível e executável:
+O CTO coordena e encaminha as tasks atribuídas a ele; não varre o board para
+capturar trabalho. Depois de identificar a primeira prioridade elegível e
+executável entre elas:
 
 - procure primeiro o agente subordinado adequado;
 - se puder atribuir, atribua a task, configure revisor, monitor e aprovador, e
@@ -86,7 +88,7 @@ prioridade elegível e executável:
   task coerente com o trabalho realmente iniciado.
 
 A prioridade continua sendo definida pelo fluxo canônico: resolver trabalho
-pendente e bloqueios reais antes de capturar uma nova task. Não crie estados ou
+pendente e bloqueios reais antes de avançar para outra task atribuída. Não crie estados ou
 labels de bloqueio apenas para representar uma falha de encaminhamento.
 
 ## Verificação antes da conclusão
