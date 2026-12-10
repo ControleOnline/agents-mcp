@@ -39,6 +39,7 @@ Ao encontrar fila/item fora de ControleOnline → ignorar e reportar `OUT_OF_SCO
 11. ao consultar ou alterar GitHub, pode usar qualquer API, busca, listagem, ferramenta ou superficie que estiver disponivel na sessao
 12. se nao houver outra superficie de escrita viavel, o agent pode usar a chave do GitHub anexada a sessao como fallback operacional, desde que preserve o segredo e limite o uso ao necessario
 13. use memoria apenas como apoio operacional externo ao repositorio
+14. antes de usar navegador (painel web, tela de sistema, pagina que exige login), leia `agents/skills/controleonline/shared-operations-browser-usage/SKILL.md`
 
 ## Output Contract
 

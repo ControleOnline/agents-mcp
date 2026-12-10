@@ -76,6 +76,7 @@ Todo agent **deve estender** `operations/paperclip-direct-execution.md`.
 - `operations/operational-source-of-truth.md`
 - `operations/log-investigation-evidence.md`
 - `operations/email-reading-fallback.md`
+- `operations/browser-usage.md` — uso do navegador do dono (Claude in Chrome): sem senhas, login/captcha do dono (`agents/skills/controleonline/shared-operations-browser-usage/SKILL.md`)
 - `operations/paperclip-direct-execution.md — cooperacao obrigatoria com Paperclip/workers/runners/Actions
 - `operations/issue-queue-discovery.md`
 
