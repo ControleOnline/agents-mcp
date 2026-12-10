@@ -69,6 +69,7 @@ Todo agent **deve estender** `operations/paperclip-direct-execution.md`.
 - `quality/task-completion-criteria.md`
 
 ### operations/
+- `operations/company-standards.md` — regras permanentes da Controle Online para todos os agentes (`agents/skills/controleonline/shared-operations-company-standards/SKILL.md`)
 - `operations/agent-execution-baseline.md`
 - `operations/agent-wrapper-contract.md`
 - `operations/agent-handoff-governance.md`

@@ -82,6 +82,10 @@ Nesses dois casos:
   mensagem exata do sistema de execucao e a acao humana necessaria. Encerre com
   `NEXT_ACTION` nomeando o operador/CTO como responsavel.
 
+O CTO e o operador do board: nenhum agent fica pausado. Ele corrige a causa,
+reativa o agent ou vincula o secret faltante, e a etapa volta a andar. Os demais
+agents so registram o `NEXT_ACTION` para o CTO.
+
 **Nao conclua indisponibilidade a partir de `adapterConfig` vazio.** As rotas
 `GET /api/agents/{id}` e `GET /api/companies/{companyId}/agents` **redigem**
 `adapterConfig` (incluindo `env`) de agents que nao sejam o proprio; somente
