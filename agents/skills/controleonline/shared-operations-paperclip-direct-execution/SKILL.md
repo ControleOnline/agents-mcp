@@ -27,16 +27,21 @@ skill enquanto o Paperclip for o sistema em uso.
   GitHub (link `owner/repo#numero` no titulo e na descricao).
 - **Criar task de execucao**: somente CTO e CEO criam issues no
   Paperclip. Os demais agentes nunca criam issues nem subtarefas no Paperclip.
-- **Captura**: a cada rodada o CTO le as issues em `Ready` do Project
-  configurado e cria a issue Paperclip correspondente se ainda nao existir
-  nenhuma aberta para ela (busque pelo `owner/repo#numero` antes de criar).
+- **Entrada de trabalho**: so os plugins do Paperclip (GitHub, Jira, Trello)
+  abrem e reabrem issues, por regra fixa e sem IA (abertura por `Ready`,
+  reabertura por `Deploy` ou comentario externo). Nenhum agente captura do
+  board por conta propria; o CTO corrige o plugin quando faltar regra.
+- **Ordem de selecao**: SysAdmin corrigindo producao, depois governanca, depois
+  as demais (mais facil primeiro, semelhantes agrupadas), conforme
+  `agents/roles/cto/agent.md`.
 - **Encaminhar etapa** = atribuir a issue Paperclip ao agente da proxima etapa
   e comentar o que ele deve fazer. **Devolver ao CTO** = reatribuir a issue
   ao CTO com o comentario `DELIVERY_PROOF:` ou `NEXT_ACTION:`.
 - **Uma por vez por executor**: a instancia esta configurada com uma execucao
-  simultanea por agente e workspaces serializados. O CTO so cria e
-  encaminha issues Paperclip; nunca atribui a um executor uma nova issue
-  enquanto ele tiver outra em andamento.
+  simultanea por agente e workspaces serializados; nunca atribua a um executor
+  uma nova issue enquanto ele tiver outra em andamento.
+- **Operacao e correcao do Paperclip** (acesso, fork, deploy, plugins, modelos):
+  `agents/skills/controleonline/by-role-cto-paperclip-operations/SKILL.md`.
 - **Encerrar**: o CTO marca a issue Paperclip como `done` quando a issue
   do GitHub chegar a `Done`.
 - **Documentadores**: cada um tem a propria rotina no Paperclip. Cada rodada
