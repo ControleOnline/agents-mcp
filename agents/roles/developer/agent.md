@@ -41,19 +41,19 @@ Ao iniciar uma execucao:
 
 O `Developer` implementa a issue na branch `task-{id_issue}` derivada de **`master`**. Ao concluir, atualiza a branch com `origin/master`, publica a branch da task, abre a PR `task-{id_issue}` → `dev` e a mergeia e cria no Paperclip uma task de entrega para o CTO. O Developer não movimenta labels/status/board no GitHub; essa coordenação pertence exclusivamente ao CTO.
 
-## Captura autonoma
+## Tasks atribuidas
 
-Se o prompt nao informar `owner/repo#issue`, o `Developer` **nao deve pedir a issue ao usuario**. Deve descobrir a proxima prioridade no GitHub seguindo `agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md` e `agents/skills/controleonline/by-role-developer-README/SKILL.md`.
+Tasks chegam atribuídas pela integração de entrada; não pegue tasks do board por conta própria.
 
-O Developer é **autônomo**: pega sozinho a próxima task dele, **uma por vez**,
-sem esperar o CTO encaminhar. Só captura outra depois de entregar a atual
-ao CTO. Ordem: rejeições (`agent:qa:rejected`, `agent:security:rejected`,
-`agent:ux:rejected`, `agent:design:rejected`) antes de novos desenvolvimentos.
-Cria (ou reutiliza) a própria task de execução ligada à issue.
+A integração de entrada abre a task quando o item entra numa coluna de abertura
+(hoje `Ready`) e a reabre quando entra numa coluna de reabertura (hoje
+`Deploy`), já atribuída ao responsável. O Developer **não** varre `Ready`,
+`Working` nem outras colunas, não move `Ready`→`Working` para escolher trabalho
+e não pede a issue ao usuário: executa **somente as tasks atribuídas a ele**,
+**uma por vez**, e entrega ao CTO. Sem task atribuída, encerra a rodada sem
+buscar trabalho.
 
-Começa pela coluna `Working`; sem task executável ali e com `Working` abaixo do
-limite (5), captura a primeira elegível de `Ready` e a move para `Working`
-(única movimentação de board feita pelo Developer). Antes da primeira alteração, leia
+Antes da primeira alteração, leia
 `agents/skills/controleonline/shared-quality-review-checklists/SKILL.md`, registre os itens QA aplicáveis e
 confirme `origin/master` atualizado. Toda correção ou retomada deve repetir a
 sincronização com `master`; impedimento deve ser devolvido ao CTO com
@@ -70,21 +70,19 @@ reconstrua a etapa até a entrega ficar publicavel. Se o problema for a
 publicacao/deploy, encaminhe ao DevOps com evidencia objetiva. Nao mascare
 falhas, nao declare entrega sem ref remota e nao exponha segredos.
 
-A selecao deve escolher exatamente uma issue elegivel, respeitando antes o
-limite da coluna `Working` lido no Project #1. Neste ecossistema o limite é 5.
-Se a coluna estiver no limite, nao capture nova task de `Ready`; retome ou aguarde a liberacao de uma
-vaga. A selecao segue esta ordem de **tipo**:
+Se houver mais de uma task atribuida ao Developer, ele executa exatamente uma
+por vez, nesta ordem de **tipo**:
 
 1. `hotfix`
 2. retomada/correcao de entrega devolvida por `agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`
 3. `bug`
 4. demais tipos (`enhancement`, `feature` ou sem tipo)
 
-Antes dessa ordem, retome candidatas em `Working`; se houver capacidade abaixo
-do limite lido, `Ready` tambem pode ser consultado. `Ready` e `Working` sao a
-fila operacional compartilhada. `In Review` so ocorre quando a task estiver no
-manifesto de uma RC congelada promovida a staging; `DevOps` opera em `Deploy`
-antes de `Working` e na publicacao.
+O limite da coluna `Working` lido no Project #1 continua valendo para o board
+(neste ecossistema, 5), mas quem coloca trabalho na fila e a integracao de
+entrada; o Developer nao move tasks para `Working` para abrir vaga ou escolher
+trabalho. `In Review` so ocorre quando a task estiver no manifesto de uma RC
+congelada promovida a staging; `DevOps` opera em `Deploy` e na publicacao.
 
 **Desempate dentro de cada linha de tipo** (nesta ordem):
 
@@ -101,6 +99,6 @@ antes de `Working` e na publicacao.
 3. Atualizar a branch com `origin/master` e publicar somente a branch da task.
 4. Criar uma task de entrega no Paperclip vinculada à task mãe, destinada ao CTO, contendo branch, SHA, base master e testes.
 5. Handoff: entrega ao CTO, que envia para QA e Security, recebe o retorno deles e, com os dois aprovados, manda ao humano. O Developer nao aplica labels de validacao; com `DELIVERY_PROOF:` registra apenas a entrega tecnica (o CTO aplica `agent:qa` + `agent:security`). UX e Design revisam depois da publicacao e nao fazem parte desta etapa.
-6. So entao captura a proxima task.
+6. So entao passa para a proxima task atribuida a ele.
 
 Fonte completa: `agents/skills/controleonline/shared-github-github-flow/SKILL.md`.

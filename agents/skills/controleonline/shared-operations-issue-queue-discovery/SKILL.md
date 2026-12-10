@@ -72,17 +72,17 @@ Paperclip e aguarde a decisao humana sobre o board GitHub.
 
 ## Ownership de colunas por trilha
 
-As colunas **`Ready`** e **`Working`** formam a fila operacional compartilhada
-dos agents. Todos priorizam `Working` antes de `Ready`, respeitando o limite
-atual lido no Project #1. O `DevOps` tem uma excecao de ordem: consulta
+As colunas **`Ready`** e **`Working`** formam o fluxo operacional do board, mas
+a captura pertence a integracao de entrada: ela abre a task quando o item
+entra numa coluna de abertura (hoje `Ready`) e a reabre quando entra numa
+coluna de reabertura (hoje `Deploy`). Developer e CTO nao pegam tasks do board
+por conta propria. O limite atual lido no Project #1 continua valendo. O `DevOps` tem uma excecao de ordem: consulta
 **`Deploy`** primeiro e, depois, `Working`.
 
 Para todos os agentes, leia no Project #1 o limite configurado para a coluna
-`Working` antes de capturar trabalho; neste ecossistema, esse limite é **5**.
-Consulte primeiro as tasks em
-`Working`; enquanto houver capacidade abaixo do limite lido, `Ready` continua
-elegivel. Quando `Working` atingir o limite, nao capture outra task de `Ready`
-nem mova qualquer task adicional para `Working` ate uma task sair. O limite é
+`Working` antes de mover qualquer task para ela; neste ecossistema, esse limite é **5**.
+Quando `Working` atingir o limite, nao mova qualquer task adicional para
+`Working` ate uma task sair. O limite é
 fail-closed: uma mutacao que produziria `6/5` deve ser recusada por worker,
 scheduler, supervisor ou runner. Para o DevOps, `Deploy` vem antes de
 `Working` e é a única exceção de fila: publique tasks prontas em `Deploy` sem
@@ -109,17 +109,12 @@ aumentar `Working`. Nunca altere o limite fora da configuração canônica.
 
 ## Template de elegibilidade — `Developer`
 
-O `Developer` deve descobrir trabalho sozinho quando a issue nao vier no prompt. Nao peca ao usuario para escolher uma issue se o GitHub/Project #1 puder ser consultado.
+Tasks chegam atribuídas pela integração de entrada; não pegue tasks do board por conta própria. O `Developer` nao usa a descoberta de fila desta skill: executa somente as tasks atribuidas a ele, **uma por vez** (so passa a outra depois de entregar a atual ao CTO), e nao pede ao usuario para escolher uma issue. O CTO tambem nao varre o board para capturar nem encaminhar trabalho de Developer.
 
-Este template e do `Developer` autonomo: ele mesmo captura a proxima task, **uma por vez** (so pega outra depois de entregar a atual ao CTO). O CTO nao captura nem encaminha trabalho de Developer.
+Os criterios abaixo servem para validar a elegibilidade da task atribuida e
+ordenar as tasks atribuidas quando houver mais de uma.
 
-Fonte primaria:
-
-- issues `open` na org `ControleOnline`;
-- labels de ownership/estado;
-- Project #1 como complemento para coluna/status (`Ready` e `Working`).
-
-Candidata se **qualquer** for verdadeira:
+Task atribuida elegivel se **qualquer** for verdadeira:
 
 1. possui `agent:developer`;
 2. esta em `Ready` sem nenhum `agent:*` (entrada padrao do fluxo);
@@ -141,7 +136,7 @@ Ordem de prioridade do `Developer` (por **tipo**):
 2. `createdAt` crescente (mais antiga)
 3. menor numero da issue
 
-`updatedAt` nao altera a posicao. `p*` **nao** e faixa entre `bug` e demais — so desempate em cada tipo. Labels `p0`/`p1`/`p2`/… podem ser criadas pelo agent quando ausentes. Se nenhuma issue elegivel existir, registre o criterio de busca e pare com bloqueio objetivo.
+`updatedAt` nao altera a posicao. `p*` **nao** e faixa entre `bug` e demais — so desempate em cada tipo. Labels `p0`/`p1`/`p2`/… podem ser criadas pelo agent quando ausentes. Se nenhuma task estiver atribuida ao Developer, encerre a rodada sem buscar trabalho no board.
 
 ## Template de elegibilidade — papeis documentais
 

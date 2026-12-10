@@ -12,10 +12,10 @@ handoff textual ou commit apenas local não são entrega.
 1. confirme a tag `agent:*` esperada para a etapa atual
 2. nunca atribua a task a pessoas, bots ou fallbacks tecnicos; assignee nao faz parte do fluxo
 3. agentes nao fecham tasks fora do rito de colunas; humanos controlam `closed` quando aplicavel
-4. se a task estiver em `Ready` ou `Working` sem `agent:*`, a entrada padrao e `Developer`
+4. tasks chegam atribuídas pela integração de entrada; não pegue tasks do board por conta própria. Item que entra em `Ready` (coluna de abertura) sem `agent:*` tem como entrada padrao o `Developer`
 5. fluxo tecnico padrao (sequencial, sempre via CTO):
    - toda etapa de validacao devolve a task ao `CTO`, que confere a entrega e encaminha a proxima etapa; nenhuma etapa encaminha direto para outra e nenhuma roda em paralelo
-   - `Developer` e autonomo: pega sozinho a proxima task dele, uma por vez, implementa em `task-{id}` (de `master`), **merge em `dev`**, task em `Working`, e entrega ao CTO
+   - `Developer` executa somente as tasks atribuidas a ele pela integracao de entrada, uma por vez, implementa em `task-{id}` (de `master`), **merge em `dev`**, task em `Working`, e entrega ao CTO
    - CTO confere e encaminha ao `QA`, que registra `agent:qa:accepted` ou `agent:qa:rejected` e devolve ao CTO
    - CTO encaminha ao `Security`, que registra `agent:security:accepted` ou `agent:security:rejected` e devolve ao CTO
    - rejeicao de QA ou Security: volta ao `Developer` e a esteira recomeca pela etapa que rejeitou

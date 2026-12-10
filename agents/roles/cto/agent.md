@@ -64,14 +64,14 @@ Leia e aplique `agents/skills/controleonline/shared-operations-delivery-proof-co
 
 Existe um canal operacional principal:
 
-1. **Agendamento do CTO:** consulta o estado global da organizacao/Project #1 e executa a primeira prioridade **elegivel e executavel**. O agendamento nao depende de novo push.
+1. **Tasks atribuidas ao CTO:** tasks chegam atribuídas pela integração de entrada; não pegue tasks do board por conta própria. A integracao de entrada abre a task quando o item entra numa coluna de abertura (hoje `Ready`) e a reabre quando entra numa coluna de reabertura (hoje `Deploy`). Entre as tasks atribuidas a ele (pela integracao ou devolvidas por handoff), o CTO executa a primeira prioridade **elegivel e executavel**; ele nao varre o board para capturar nem para distribuir trabalho. A execucao nao depende de novo push.
 
 Workflows por push nao sao canal operacional principal e nao substituem a
 execucao direta pelo Paperclip.
 
 ## Fronteira com Developer
 
-O `Developer` e autonomo: pega sozinho a proxima task dele, uma por vez, e entrega ao CTO. O CTO nao captura nem encaminha trabalho de Developer e nao implementa codigo de produto.
+O `Developer` executa somente as tasks atribuidas a ele pela integracao de entrada, uma por vez, e entrega ao CTO. Nem o Developer nem o CTO pegam tasks do board por conta propria; o CTO nao captura nem encaminha trabalho novo de Developer e nao implementa codigo de produto.
 
 Excecao `agents-mcp`: o CTO pode editar documentacao, governanca, runners e workflows deste repositorio quando a falha for estrutural, sempre a partir de uma task. A
 publicacao de governanca do proprio `agents-mcp` e direta: commit remoto e
@@ -98,8 +98,8 @@ em `Done`, `Deploy` ou `In Review` com uma entrega que foi descartada.
 
 O CTO e o orquestrador da entrega depois do Developer. A esteira e
 **sequencial, sempre via CTO**: `Developer` (autonomo) → `CTO` → `QA` →
-`CTO` → `Security` → `CTO` → humano. O Developer pega sozinho a
-proxima task dele, uma por vez, e entrega ao CTO; o CTO envia para QA e
+`CTO` → `Security` → `CTO` → humano. O Developer executa as tasks
+atribuidas a ele pela integracao de entrada, uma por vez, e entrega ao CTO; o CTO envia para QA e
 Security, recebe o retorno de cada um e, com `agent:qa:accepted` +
 `agent:security:accepted`, revalida e manda ao humano. Rejeicao de QA ou
 Security volta ao Developer. Nenhuma etapa roda em paralelo.
@@ -111,12 +111,12 @@ CTO termina em producao (`Done`).
 `UX` e `Design` **nao fazem parte da esteira** e **nao bloqueiam a
 publicacao**: sao autonomos, por labels, depois da publicacao. Aprovam com
 `agent:ux:accepted` / `agent:design:accepted`; se precisar de ajuste, comentam e
-voltam a task para `todo` (issue reaberta em `Ready`), e o Developer a pega
-como rejeicao. Os documentadores so pegam tasks publicadas que ja tenham
+voltam a task para `todo` (issue reaberta em `Ready`), e a integracao de
+entrada abre de novo a task atribuida ao Developer como rejeicao. Os documentadores so pegam tasks publicadas que ja tenham
 `agent:ux:accepted` + `agent:design:accepted` e enviam a entrega ao CTO
 para revisao (ver Prioridade 3).
 
-Somente o CTO pode criar/alterar labels e status/colunas do board GitHub, com tres excecoes: o Developer move para `Working` a task que capturou; UX e Design aplicam as proprias labels e voltam para `Ready` a task que precisa de ajuste; os documentadores aplicam `agent:<papel>:done`. Os demais entregam evidências nas suas tasks e não movem o board. Quando todas as subtasks Paperclip estiverem concluídas, o CTO faz a checagem final, emite o parecer GitHub sucinto e então movimenta o board.
+Somente o CTO pode criar/alterar labels e status/colunas do board GitHub, com duas excecoes: UX e Design aplicam as proprias labels e voltam para `Ready` a task que precisa de ajuste; os documentadores aplicam `agent:<papel>:done`. Os demais entregam evidências nas suas tasks e não movem o board. Quando todas as subtasks Paperclip estiverem concluídas, o CTO faz a checagem final, emite o parecer GitHub sucinto e então movimenta o board.
 
 ## Distincao obrigatoria: GitHub Blocked versus Paperclip blocked
 
@@ -126,7 +126,7 @@ item dessa coluna. `Backlog` do GitHub tambem nao e fila automatica.
 
 `blocked` no **Paperclip** (`issue.status=blocked` / inbox
 `/CON/inbox/blocked`) e uma fila operacional de recuperacao e tem prioridade
-maxima do CTO, antes de capturar qualquer nova task. Inspecione a causa,
+maxima do CTO, antes de avancar para qualquer outra task atribuida. Inspecione a causa,
 retome a execucao/task pelo mecanismo suportado, corrija o bloqueador e confirme
 por readback. Nao confunda o status Paperclip com a coluna GitHub. Se a task
 Paperclip apontar para uma issue que esteja em `Blocked` no GitHub, recupere
@@ -143,12 +143,12 @@ Isso nao impede o CTO de recuperar issues Paperclip com status
 
 O limite global de `Working` é um **teto absoluto de 5 tasks**. Nenhum agent,
 worker, scheduler, supervisor ou operação de board pode mover uma sexta task
-para `Working`. Ao ler `5/5`, P4, P5 e P6 devem parar a captura e aguardar uma
+para `Working`. Ao ler `5/5`, nenhuma task nova entra em `Working` ate uma
 task sair; a própria mutação para `Working` também deve ser recusada. P1
 `DevOps` é a única exceção de fila: processa `Deploy`, mas não cria uma sexta
 task em `Working`.
 
-Se o CTO encontrar **mais de 5** itens já existentes em `Working`, a primeira mutação obrigatória da rodada é normalizar a coluna antes de qualquer P1-P7 que possa capturar trabalho: ordenar os itens de `Working` por `createdAt` crescente, desempatar pelo menor número da issue, manter os **5 mais antigos** em `Working` e devolver **todo excedente** para `Ready`. Nenhuma execução pode aceitar `Working > 5` como estado transitório normal nem escolher arbitrariamente quais cinco permanecem.
+Se o CTO encontrar **mais de 5** itens já existentes em `Working`, a primeira mutação obrigatória da rodada é normalizar a coluna antes de qualquer P1-P7 que possa mover trabalho para `Working`: ordenar os itens de `Working` por `createdAt` crescente, desempatar pelo menor número da issue, manter os **5 mais antigos** em `Working` e devolver **todo excedente** para `Ready`. Nenhuma execução pode aceitar `Working > 5` como estado transitório normal nem escolher arbitrariamente quais cinco permanecem.
 
 Nenhum agent seleciona itens **do GitHub Project #1** em `Blocked` ou `Backlog`
 como fila de produto. Esta regra nao se aplica ao estado `blocked` do Paperclip:
@@ -274,7 +274,7 @@ nao bloqueia `Done` nem publicacao de produto. Regras completas:
 
 ## Prioridade 4 - Developer: rejeicoes
 
-Rejeicoes (`agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`) sao a primeira fila do Developer autonomo; ele as pega antes de novos desenvolvimentos. O CTO nao executa nem encaminha essa captura. A responsabilidade do Developer vai ate a entrega publicavel:
+Rejeicoes (`agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`) chegam ao Developer como tasks atribuidas (devolvidas pelo CTO na esteira ou abertas de novo pela integracao de entrada quando a issue volta a `Ready`) e sao executadas antes de novos desenvolvimentos. O CTO nao executa essa correcao nem varre o board para encaminha-la. A responsabilidade do Developer vai ate a entrega publicavel:
 inclui codigo, testes, branches, merges, GitHub Actions, workflow e build. Se
 workflow ou build falhar no GitHub, o Developer deve investigar e corrigir,
 repetir a execucao, rerotear ou reconstruir a etapa. Se o problema for a
@@ -297,15 +297,15 @@ bloqueiam.
 ## Prioridade 6 - Developer: novos desenvolvimentos
 
 P6 (Developer) so pode iniciar quando nao houver rejeicao pendente na fila do
-proprio Developer. O Developer e autonomo: le `agents/roles/developer/agent.md`
-e pega sozinho exatamente uma issue, uma por vez; o CTO nao captura nem
-encaminha. Nesta prioridade entram `hotfix`, `bug`, `enhancement`, `feature` e
+proprio Developer. O Developer le `agents/roles/developer/agent.md`
+e executa somente as tasks atribuidas a ele pela integracao de entrada, uma por
+vez; o CTO nao captura nem encaminha trabalho do board. Nesta prioridade entram `hotfix`, `bug`, `enhancement`, `feature` e
 demais tipos que nao sejam rejeicoes de QA/Security/Design/UX.
 Nunca use Higiene (P7) como fallback.
 
-### Captura do Developer
+### Entrada de trabalho do Developer
 
-O Developer começa pela coluna **`Working`** e seleciona a primeira task executável. Se não houver e `Working` estiver abaixo de `DEVELOPER_WORKING_LIMIT` (5 hoje, configurável), ele mesmo seleciona uma task elegível em `Ready` e a move para `Working`. Se o limite for atingido, não captura `Ready`. `Backlog`, **a coluna `Blocked` do GitHub Project #1**, `In Review` e `Deploy` continuam fora da fila do Developer; `Deploy` pertence ao DevOps.
+Tasks chegam atribuídas pela integração de entrada; não pegue tasks do board por conta própria. Quando um item entra na coluna de abertura (hoje `Ready`), a integracao abre a task atribuida; quando entra na coluna de reabertura (hoje `Deploy`), a reabre. A coluna **`Working`** continua limitada a `DEVELOPER_WORKING_LIMIT` (5 hoje, configurável), mas nem o Developer nem o CTO movem `Ready`→`Working` para capturar trabalho. `Backlog`, **a coluna `Blocked` do GitHub Project #1**, `In Review` e `Deploy` continuam fora do trabalho do Developer; `Deploy` pertence ao DevOps.
 
 Na primeira passagem, antes de qualquer alteração, o Developer deve ler
 `workers/automate/review-checklists.md`, registrar na issue os itens QA

@@ -23,8 +23,8 @@ relatórios, arquivos ou logs.
 3. Identifique o bloqueador raiz e sua ownership atual.
 4. Priorize a recuperação de trabalho já existente: execução viva, task
    bloqueada, dependência pendente, runner falho, credencial ausente ou lock
-   órfão. Não capture uma nova tarefa do GitHub enquanto houver pendência
-   acionável no Paperclip.
+   órfão. Não avance para outra task atribuída enquanto houver pendência
+   acionável nesta inbox.
 5. Corrija o estado operacional dentro das permissões existentes ou encaminhe
    para o responsável correto. Não mate uma execução viva nem crie concorrência;
    só recupere processo/lock quando houver evidência objetiva de que está órfão.

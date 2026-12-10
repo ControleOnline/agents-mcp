@@ -127,7 +127,7 @@ aceites e evidências da entrega descartada e reativar os handoffs aplicáveis;
 isso é uma exceção explícita às regras usuais de não movimentação de coluna.
 Agents nunca mesclam diretamente em `master`. Todos
 os agents devem ler no Project #1 o limite da coluna `Working` antes de
-capturar uma nova task. Neste ecossistema, o limite canônico é **5 tasks**:
+mover uma task para ela. Neste ecossistema, o limite canônico é **5 tasks**:
 quando cinco tasks estiverem em `Working`, nenhuma outra entra até uma delas
 sair da coluna. A única exceção é o P1 `DevOps`, que continua publicando o que
 estiver em `Deploy`. Agents não movem tasks isoladas para `In Review`: essa
@@ -136,7 +136,8 @@ que a task esta no inventario.
 
 - branch de trabalho: `task-{id_issue}` derivada de `master`
 - a branch `task-{id_issue}` nasce **sempre** do `master` (nunca de `dev`) e entra em **`dev`** por **PR** `task-{id_issue}` → `dev`; para chegar ao `master`, só por RC criada a partir do `master` com manifesto
-- `Developer` é autônomo: pega sozinho a próxima task dele, uma por vez, e entrega ao `CTO`
+- tasks chegam atribuídas pela integração de entrada; não pegue tasks do board por conta própria. A integração de entrada abre a task quando o item entra numa coluna de abertura (hoje `Ready`) e a reabre quando entra numa coluna de reabertura (hoje `Deploy`)
+- `Developer` executa somente as tasks atribuídas a ele, uma por vez, e entrega ao `CTO`; o `CTO` age sobre as tasks atribuídas a ele e não varre o board para capturar ou distribuir trabalho
 - `CTO` envia para `QA` e `Security` (um por vez), recebe o retorno e, com os dois aprovados, manda ao humano
 - O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted` antes da revalidacao do `CTO`
 - `UX` e `Design` são autônomos e atuam **depois da publicação**, por labels; não bloqueiam a publicação. Ajuste pedido volta a task para `todo` (issue reaberta em `Ready`)
@@ -219,12 +220,12 @@ Ordem:
 1. P1 DevOps
 2. P2 Hotfix
 3. P3 Revisao de documentacao (documentadores autonomos entregam; CTO revisa)
-4. P4 Developer — rejeicoes de QA/Security/UX/Design (capturadas pelo proprio Developer)
+4. P4 Developer — rejeicoes de QA/Security/UX/Design (tasks atribuidas ao Developer)
 5. P5 QA e Security (um por vez, via CTO)
-6. P6 Developer — novas tarefas (capturadas pelo proprio Developer)
+6. P6 Developer — novas tarefas (atribuidas ao Developer pela integracao de entrada)
 7. P7 Higiene residual + board
 
-P4 e P6 sao a fila do Developer autonomo: ele pega sozinho exatamente uma issue elegivel por vez (rejeicoes antes de novos desenvolvimentos) e entrega ao CTO. O CTO nao captura, nao encaminha e nao executa o papel de Developer.
+P4 e P6 sao o trabalho do Developer: tasks chegam atribuídas pela integração de entrada; não pegue tasks do board por conta própria. O Developer executa uma task atribuida por vez (rejeicoes antes de novos desenvolvimentos) e entrega ao CTO. O CTO nao captura, nao encaminha trabalho do board e nao executa o papel de Developer.
 
 ## Mode de Acao do Agent (Full Pipeline / CTO)
 
@@ -254,7 +255,7 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do CTO**.
    - O CTO envia a entrega a QA e depois a Security, um por vez; com os dois aprovados, manda ao humano
    - UX e Design nao entram aqui: revisam depois da publicacao, sem bloquear
 6. **P6 Developer — novos desenvolvimentos**
-   - O proprio Developer pega exatamente uma issue elegivel, uma por vez
+   - O Developer executa as tasks atribuidas a ele pela integracao de entrada, uma por vez
    - Branch `task-{id}` a partir de `master`, merge em `dev`, entrega ao CTO
 7. **P7 Higiene residual + board**
    - Somente com P1–P6 sem acao executavel
@@ -262,12 +263,12 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do CTO**.
 ### Regras deste mode
 
 - Tente a prioridade mais alta com trabalho elegivel e executavel.
-- Se `Working` já tiver 5 tasks, não capture outra task para P5 ou P6; continue
+- Se `Working` já tiver 5 tasks, nenhuma task nova entra em `Working` para P5 ou P6; continue
   resolvendo as tasks ativas. P1 `DevOps` permanece executável para `Deploy`.
 - Dentro da mesma prioridade funcional, selecione a task elegivel mais antiga por `createdAt` crescente; em empate, use o menor numero da issue.
 - `updatedAt` serve apenas como evidencia de atividade e nunca reposiciona uma task na fila.
 - SysAdmin **nao** participa deste mode (deve continuar rodando em paralelo em automacao separada).
-- **P4 e P6 sao a fila do Developer autonomo** (rejeicoes antes de novos desenvolvimentos); o CTO nao as executa. Nao avance para P7 enquanto existir trabalho elegivel em P1–P6.
+- **P4 e P6 sao o trabalho do Developer**, recebido por tasks atribuidas (rejeicoes antes de novos desenvolvimentos); o CTO nao as executa nem varre o board para captura-las. Nao avance para P7 enquanto existir trabalho elegivel em P1–P6.
 - Falha operacional em P4 ou P6 nao autoriza fallback para higiene.
 - Sempre confirme o estado real no GitHub / Project #1 antes de agir.
 - Siga integralmente as fontes canonicas de cada papel (`agents/roles/*/agent.md` e skills referenciadas).
