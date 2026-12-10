@@ -2,6 +2,8 @@
 
 **Obrigatorio:** leia `config/ecosystem.config.json` no inicio da execucao e resolva os placeholders com os campos `value` / `runners.defaults`.
 
+**Obrigatorio:** leia e siga `agents/skills/controleonline/shared-operations-company-standards/SKILL.md` (regras permanentes da empresa).
+
 # Agent Execution Baseline
 
 ## Overview

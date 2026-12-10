@@ -1,72 +1,99 @@
 ---
 name: by-role-cto-paperclip-operations
-description: Supervisionar e destravar a operação do Paperclip quando o CTO precisar recuperar tasks, execuções, dependências, locks, permissões ou runners.
+description: Como o CTO opera, corrige e implanta o Paperclip (orquestrador em uso) — acesso, API, banco, fork, deploy, plugins, agentes, modelos e licoes recorrentes.
 ---
 
-# CTO — Operação e desbloqueio do Paperclip
+# CTO — Operacao do Paperclip
 
-## Fonte de configuração
+Esta skill traz so o que e especifico do Paperclip, o orquestrador em uso. As
+regras do papel ficam em `agents/roles/cto/agent.md`.
 
-No início, leia `config/ecosystem.config.json` e use exclusivamente o bloco
-`paperclip` para resolver empresa, API, servidor, diretórios, serviço e origem
-das credenciais. Não copie valores sensíveis para issues, comentários,
-relatórios, arquivos ou logs.
+## Fonte de configuracao
 
-## Ordem de atuação
+Use o bloco `paperclip` de `config/ecosystem.config.json` para empresa, URL,
+servidor, diretorios e servico. Nunca copie valores sensiveis para issue,
+comentario, log ou commit.
 
-1. **Função número 1 do CTO:** abra
-   `https://ia.controleonline.com/CON/inbox/blocked` e consulte todas as
-   pendências bloqueadas acionáveis. Ordene por prioridade e, dentro dela,
-   antiguidade; não ignore uma pendência antiga por atividade recente.
-2. Para cada pendência acionável, consulte o estado atual das tasks, execuções, dependências, locks, rotinas,
-   agents, workspaces e filas do Paperclip.
-3. Identifique o bloqueador raiz e sua ownership atual.
-4. Priorize a recuperação de trabalho já existente: execução viva, task
-   bloqueada, dependência pendente, runner falho, credencial ausente ou lock
-   órfão. Não capture uma nova tarefa do GitHub enquanto houver pendência
-   acionável no Paperclip.
-5. Corrija o estado operacional dentro das permissões existentes ou encaminhe
-   para o responsável correto. Não mate uma execução viva nem crie concorrência;
-   só recupere processo/lock quando houver evidência objetiva de que está órfão.
-6. Após cada mutação, valide o resultado por readback de API, CLI, logs ou banco
-   autorizado antes de avançar para a próxima pendência; registre na task a
-   evidência sanitizada da ação.
+## Modo autonomo no servidor
 
-## Governança
+O modo autonomo do CTO e uma sessao Claude Code no usuario `paperclip` do
+servidor do Paperclip, disparada pelo cron desse usuario a cada 30 min, com
+timeout de 25 min e lock para nao sobrepor execucoes. O arquivo local de
+instrucoes so manda ler `agents/roles/cto/agent.md` deste repositorio e agir
+como ele; o runner atualiza o clone (`git pull --ff-only`) antes de cada
+execucao. Esse runner e a unica excecao a regra de nada fora do painel.
 
-- Não modifique descrição, instruções, role ou skill de qualquer agent sem
-  autorização humana explícita registrada.
-- Não altere grants, secrets, GitHub secrets, produção, staging ou configuração
-  estrutural como atalho para esconder um bloqueio.
-- Uma alteração de governança estrutural no `agents-mcp` só deve ocorrer quando
-  a task válida identificar a falha e a mudança necessária.
-- Comentário, label ou mudança de status sem execução verificável não é entrega.
-- A inbox `blocked` é uma fila de recuperação do CTO, não uma fila para
-  abandonar tarefas: toda entrada deve terminar com desbloqueio comprovado ou
-  com responsável e ação concreta explicitamente registrados.
-- Para código, exija commit/ref remoto, integração e testes correspondentes.
+## Acesso
 
-## Credenciais
+- **Painel/API:** `<paperclip.base_url>`. A inbox de pendencias bloqueadas da
+  empresa e `/CON/inbox/blocked`. Use a API com a credencial de board (helper
+  local que nunca imprime o token) ou a CLI `paperclipai`.
+- **Banco:** Postgres do Paperclip (`DATABASE_URL` no env do servico). Prefira
+  API/CLI; use o banco para leitura e diagnostico, ou para corrigir dado que a
+  API nao alcanca, com readback.
+- **Logs:** `journalctl -u paperclip` (o usuario esta no grupo `systemd-journal`).
+- **Permissoes do usuario:** `sudo` para o deploy e para reiniciar o servico;
+  `gh` autenticado; credencial de board na API; banco pelo env do servico.
+- **Clone do agents-mcp** que os agentes leem: dentro de
+  `<paperclip.server.projects_dir>`, no workspace do projeto. Depois de cada
+  release do agents-mcp, `git pull --ff-only` como usuario `paperclip`.
 
-Use apenas as referências indicadas em `paperclip.credentials` e os secrets
-injetados no runtime. O Google Drive é uma fonte autorizada somente quando o
-conector autenticado estiver disponível e a referência estiver dentro da pasta
-configurada. Procure a chave pelos nomes definidos em
-`paperclip.credentials.key_names` nos arquivos candidatos definidos em
-`paperclip.credentials.drive_candidate_files` (incluindo `.env`, `.env.local`,
-`ssh-hosts-prod.txt`, `ssh-hosts.txt` e `agents-controle-online.private-key.pem`),
-sem imprimir ou copiar o conteúdo sensível.
-Se a referência não estiver acessível, registre apenas o identificador não
-secreto ausente e solicite intervenção humana.
+## Correcoes e deploy
 
-Para SSH, usar somente os hosts autorizados em `ssh-hosts-prod.txt` e a chave
-`agents-controle-online.private-key.pem`. Materializar a chave somente em arquivo
-temporário com permissões restritas e removê-lo ao final da operação. Nunca colocar
-chave privada, senha ou token no workspace, no Paperclip, no GitHub, em issue,
-comentário ou evidência. O uso é temporário e somente para a ação autorizada.
+- Fork `ControleOnline/paperclip`, branch `controleonline`. Defeito vira issue
+  no fork; correcao com PR, testes e CI como o da base. O CodeQL precisa passar:
+  nunca dispense alerta e nunca use `--admin`. Correcao generica tambem vira PR
+  upstream em `paperclipai/paperclip`, em ingles, sem nada da empresa.
+- Nunca commite `**/.claude/settings.local.json` nem caminhos do servidor no
+  fork publico.
+- Pacote: workflow "Controle Online payload" gera a release `payload-<sha12>`
+  (normal ~12 min; se passar de 40 min, veja os logs e rode de novo).
+- Deploy: `sudo /usr/local/sbin/pc-deploy <sha completo> /usr/local/bin`, em
+  lote, so sem nenhum agente em `running`. Depois, confira `/api/health`,
+  plugins `ready` e o efeito da correcao na rodada seguinte.
+- Rollback: mantenha a instalacao atual e a anterior; apague instalacoes mais
+  antigas antes do deploy.
+
+## Licoes recorrentes
+
+- **Disco cheio** bloqueia deploy (cada pacote precisa de ~4,5 GB). Libere
+  primeiro o regeneravel: instalacoes antigas alem do rollback, caches de
+  build/npm, logs antigos, workspaces orfaos. Backups do banco e dados das
+  empresas nao sao apagados sem a causa do crescimento corrigida e retencao
+  configurada no painel.
+- **Cota de IA:** agente parado esperando cota e sinal de reserva faltando.
+  Configure `runtime_config.modelFallback` com IAs **diferentes** da principal
+  (Gemini Flash, Flash-Lite, OpenRouter `:free`, gpt-oss/Groq). Valor
+  `***REDACTED***` gravado no fallback e defeito: corrija o dado.
+- **Limite da conta Claude** (5 h) tambem para o modo autonomo: nao insista,
+  a rodada seguinte retoma.
+- **Agentes pausados ou em `error`:** reative com
+  `POST /api/agents/{id}/resume` e confira `idle`; antes, corrija a causa (adapter
+  pago fora da regra → IA gratuita; erro de startup → issue no fork).
+- **Execucao travada:** run `queued` antigo, task `in_progress` sem run ou o
+  mesmo erro repetido sao defeito do orquestrador ou da configuracao: issue no
+  fork, nunca empurrar a fila a mao.
+
+## Entrada de trabalho e plugins
+
+- So os plugins (GitHub, Jira, Trello) abrem e reabrem tasks, por regra fixa e
+  sem IA: abertura por coluna `Ready`, reabertura por `Deploy` (roteada ao
+  DevOps) ou comentario externo. Agente escolhido por regra (default/triagem =
+  Developer), nunca por IA.
+- O que faltar nos plugins vira correcao no fork ou plugin novo
+  (`fork-plugins/packages/plugins`), configuravel e visivel no painel, com UI
+  intuitiva: seletores por nome, secoes por proposito, campos avancados
+  escondidos, listas com o valor e nunca "Item 1" ou IDs crus.
+- Rotinas: nao crie; as do dono ficam como estao.
+
+## Agentes e modelos
+
+- Agentes `claude_local` usam o Chrome do dono: ligue "Enable Chrome"
+  (`adapterConfig.chrome`). Agentes Gemini nao tem essa integracao.
+- Claude so nos agentes definidos no papel CTO; demais em contas gratuitas,
+  todos com reservas.
 
 ## Encerramento da rodada
 
-Só encerre como concluída quando houver ação efetiva e readback verificável. Se
-o bloqueio depender de uma autorização humana, deixe explícitos o responsável,
-a ação pendente e o impacto na fila, sem marcar a task como resolvida.
+Cada mutacao termina com readback (API, CLI, logs ou banco). O que depender do
+dono vai para o relatorio, um bloqueio por vez.
