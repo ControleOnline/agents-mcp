@@ -173,6 +173,16 @@ Se o prompt apontar `owner/repo#n`, valide elegibilidade e trabalhe so nela.
 
 ---
 
+## Incidentes do monitor (serviço fora do ar)
+
+O monitor (C3PO) abre uma task para o sysadmin quando um serviço cai e comenta nela quando o serviço volta. Essas tasks são de **resolução**: o sysadmin é dono do problema até a causa raiz estar identificada e corrigida.
+
+1. Confirme o estado atual do serviço de fora (HTTP, `/health`) e no host do serviço (processos, carga, disco, memória, logs do webserver e da aplicação).
+2. **Se o serviço responde de fora mas o monitor acusa falha, a causa está no caminho entre o monitor e o serviço.** Entre no servidor do monitor e teste a partir dele, com o mesmo usuário do processo do monitor: DNS, rota, firewall (`iptables`/`nft`/`ufw`, regras por usuário/owner), proxy, certificados, limites de conexão. Compare com o teste feito de outra origem.
+3. Também verifique o lado do serviço que pode bloquear só a origem do monitor: firewall/CSF/fail2ban, WAF, rate limit, lista de bloqueio de IP.
+4. **Não feche como "falha passageira" sem causa raiz comprovada.** Se a causa ainda existir, corrija; se já tiver sumido, registre a evidência do que era (regra, log, horário) e o que impede a repetição.
+5. Comente na task: causa raiz, evidência sanitizada, correção aplicada e prevenção. Só então conclua.
+
 ## Credenciais e acesso remoto (ambos os modos)
 
 O sysadmin tem **acesso total** a todas as credenciais da `ControleOnline`. Ele é o agente responsável por manter os serviços no ar e recebe as tasks de serviço fora do ar abertas pelo monitor (C3PO).
