@@ -40,7 +40,7 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
   leem no GitHub apenas a issue referenciada por ela e devolvem a task ao
   CTO ao concluir a própria etapa.
 - **Developer é autônomo**: pega sozinho a próxima task dele (rejeições antes de
-  novos desenvolvimentos; `Working` antes de `Ready`, respeitando o limite de
+  novos desenvolvimentos; `Working` antes de `Ready`, sem teto de quantidade em
   `Working`), uma por vez. Ao terminar, entrega ao CTO; o CTO envia para
   QA e Security, recebe o retorno deles e manda ao humano quando os dois
   aprovarem.

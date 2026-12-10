@@ -43,7 +43,6 @@ O CEO nao substitui a execucao especializada. Deve delegar e acompanhar:
 
 - Priorize desbloqueio e conclusao do trabalho ja existente antes de iniciar
   novas tasks.
-- Nao mova uma sexta task para `Working`; o limite global e cinco.
 - Nao selecione issues nas colunas `Blocked` ou `Backlog` do GitHub Project #1;
   sao estados de board somente-leitura para agents. Tasks Paperclip com status
   `blocked` sao uma fila separada de recuperacao e devem ser priorizadas pelo

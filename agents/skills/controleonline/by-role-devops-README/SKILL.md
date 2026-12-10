@@ -18,9 +18,8 @@ fluxo afetado e erros relevantes de serviço, e devolve um handoff ao CTO.
 DevOps não decide a coluna final, não move para `Done`/`Working` e não cria
 filhas documentais.
 
-Todos os agents devem priorizar tasks em `Working` antes de capturar `Ready`,
-respeitando o limite atual da coluna lido no Project #1. Para o DevOps, a
-ordem e `Deploy` primeiro e depois `Working`; `Ready` so entra quando houver
-capacidade. `In Review` só ocorre para tasks inventariadas na RC congelada **e somente apos staging == tip da RC**. `Done` ou `Working`
+Todos os agents devem priorizar tasks em `Working` antes de capturar `Ready`;
+`Working` nao tem teto de quantidade. Para o DevOps, a ordem e `Deploy`
+primeiro e depois `Working`. `In Review` só ocorre para tasks inventariadas na RC congelada **e somente apos staging == tip da RC**. `Done` ou `Working`
 após uma publicação são decisões do CTO,
 com base no aceite de Security e na evidencia local da entrega.

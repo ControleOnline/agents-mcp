@@ -31,16 +31,14 @@ credenciais usadas pelo CTO ficam em `paperclip`. Este bloco é versionado sem
 valores secretos; tokens, senhas e chaves permanecem no runtime ou nas
 referências autorizadas de credenciais.
 
-## Limite operacional
+## Captura de tasks
 
-`runners.defaults.DEVELOPER_WORKING_LIMIT` está definido como **5** e é um teto
-absoluto para `Working`. Com cinco tasks, a seleção de novas tasks e qualquer
-mutação que tente colocar uma sexta task em `Working` devem ser recusadas. A
-única exceção é o P1 `DevOps` processar `Deploy`, sem aumentar `Working`.
-
-O dispatcher lê o valor canônico a cada execução e falha fechado quando ele
-está ausente ou inválido. Não use override de ambiente ou do projeto para
-alterar esse limite sem mudar a configuração versionada.
+Não existe teto de quantidade para a coluna `Working` do Project #1. O
+Developer executa **uma task por vez, sequencialmente**: captura, entrega ao
+CTO e só então pega a próxima. Quando não houver task executável em `Working`,
+ele captura a próxima elegível de `Ready`, independentemente de quantas tasks
+estejam em `Working` aguardando validação. A ordem de captura continua definida
+em `agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md`.
 
 ## Fork checklist
 

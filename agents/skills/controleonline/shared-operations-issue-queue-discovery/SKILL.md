@@ -73,20 +73,15 @@ Paperclip e aguarde a decisao humana sobre o board GitHub.
 ## Ownership de colunas por trilha
 
 As colunas **`Ready`** e **`Working`** formam a fila operacional compartilhada
-dos agents. Todos priorizam `Working` antes de `Ready`, respeitando o limite
-atual lido no Project #1. O `DevOps` tem uma excecao de ordem: consulta
+dos agents. Todos priorizam `Working` antes de `Ready`. O `DevOps` tem uma excecao de ordem: consulta
 **`Deploy`** primeiro e, depois, `Working`.
 
-Para todos os agentes, leia no Project #1 o limite configurado para a coluna
-`Working` antes de capturar trabalho; neste ecossistema, esse limite é **5**.
-Consulte primeiro as tasks em
-`Working`; enquanto houver capacidade abaixo do limite lido, `Ready` continua
-elegivel. Quando `Working` atingir o limite, nao capture outra task de `Ready`
-nem mova qualquer task adicional para `Working` ate uma task sair. O limite é
-fail-closed: uma mutacao que produziria `6/5` deve ser recusada por worker,
-scheduler, supervisor ou runner. Para o DevOps, `Deploy` vem antes de
-`Working` e é a única exceção de fila: publique tasks prontas em `Deploy` sem
-aumentar `Working`. Nunca altere o limite fora da configuração canônica.
+A coluna `Working` nao tem teto de quantidade. Consulte primeiro as tasks em
+`Working`; sem task executavel ali, `Ready` continua elegivel, independentemente
+de quantas tasks estejam em `Working` aguardando validacao. A concorrencia é
+controlada por execucao sequencial: cada agent executa uma task por vez e so
+captura a proxima depois de entregar a atual. Para o DevOps, `Deploy` vem antes
+de `Working`.
 
 ## Fonte de verdade da fila
 

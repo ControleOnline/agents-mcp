@@ -60,25 +60,41 @@ test('Working takes precedence over Ready before priority ordering', () => {
   assert.deepEqual(eligible.map((item) => item.number), [2]);
 });
 
-test('Developer respects the Working capacity read from Project #1', () => {
-  const workingColumnLimit = 3;
-  assert.equal([1, 2].length < workingColumnLimit, true);
-  assert.equal([1, 2, 3].length >= workingColumnLimit, true);
-});
-
-test('Working capacity is configured centrally in agents-mcp', () => {
+test('Working has no capacity cap; capture stays sequential (agents-mcp#306)', () => {
   const config = JSON.parse(fs.readFileSync('config/ecosystem.config.json', 'utf8'));
-  assert.equal(config.runners.defaults.DEVELOPER_WORKING_LIMIT, '5');
+  assert.equal(config.runners.defaults.DEVELOPER_WORKING_LIMIT, undefined);
 
   const cto = fs.readFileSync('agents/roles/cto/agent.md', 'utf8');
+  const developerAgent = fs.readFileSync('agents/roles/developer/agent.md', 'utf8');
   const discovery = fs.readFileSync(
     'agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md',
     'utf8',
   );
-  assert.match(cto, /limite global.*Working.*5 tasks/is);
-  assert.match(cto, /P1[\s\S]*`DevOps`.*única exceção.*Deploy/is);
-  assert.match(discovery, /limite.*5.*Working/is);
-  assert.match(discovery, /única exceção de fila.*Deploy/is);
+  assert.match(cto, /`Working` não tem teto de quantidade/i);
+  assert.match(discovery, /`Working` nao tem teto de quantidade/i);
+  assert.match(discovery, /uma task por vez/i);
+  assert.match(developerAgent, /uma por vez/i);
+  assert.match(developerAgent, /nao\s+tem teto de quantidade/i);
+});
+
+test('no Working limit references remain in the repository (agents-mcp#306)', () => {
+  const roots = ['AGENTS.md', 'agents', 'config', 'workers', '.github'];
+  const files = [];
+  const walk = (path) => {
+    const stat = fs.statSync(path);
+    if (stat.isDirectory()) {
+      for (const entry of fs.readdirSync(path)) walk(`${path}/${entry}`);
+    } else if (/\.(md|mjs|js|json|ya?ml)$/.test(path)) {
+      files.push(path);
+    }
+  };
+  for (const root of roots) if (fs.existsSync(root)) walk(root);
+  for (const path of files) {
+    const source = fs.readFileSync(path, 'utf8');
+    assert.doesNotMatch(source, /WORKING_LIMIT/, path);
+    assert.doesNotMatch(source, /limite canônico/i, path);
+    assert.doesNotMatch(source, /assertWorkingCapacity|Working capacity exceeded/, path);
+  }
 });
 
 test('canonical instructions reject updatedAt ordering', () => {
@@ -98,7 +114,6 @@ test('canonical instructions reject updatedAt ordering', () => {
   const developerAgent = fs.readFileSync('agents/roles/developer/agent.md', 'utf8');
   assert.match(developerAgent, /createdAt` crescente/i);
   assert.doesNotMatch(developerAgent, /`updated` mais recente/i);
-  assert.match(developerAgent, /limite.*coluna `Working`.*Project #1/is);
 });
 
 test('all agents prioritize Working and DevOps prioritizes Deploy first', () => {
@@ -107,21 +122,18 @@ test('all agents prioritize Working and DevOps prioritizes Deploy first', () => 
   const dispatch = fs.readFileSync('workers/automate/scripts/agent-project-dispatch.mjs', 'utf8');
   const projectDispatch = fs.readFileSync('workers/automate/scripts/developer-project-dispatch.mjs', 'utf8');
 
-  assert.match(discovery, /todos os agentes[\s\S]*limite[\s\S]*`Working`/i);
+  assert.match(discovery, /Todos priorizam `Working` antes de `Ready`/i);
   assert.match(discovery, /DevOps,[\s\S]*`Deploy`[\s\S]*`Working`/i);
   assert.match(devops, /`In Review`/i);
   assert.match(devops, /`Done`/i);
   assert.match(devops, /`Deploy`[\s\S]*`Working`[\s\S]*`Ready`/i);
   assert.match(dispatch, /prioritizeWorkingItems/);
   assert.match(projectDispatch, /workingItems/);
-  assert.match(projectDispatch, /workingColumnLimit/);
+  assert.doesNotMatch(projectDispatch, /workingColumnLimit/);
   assert.match(projectDispatch, /DEVELOPER_WORK_STATUSES.*Working/);
   assert.match(projectDispatch, /workingCandidates/);
   assert.doesNotMatch(projectDispatch, /candidateItems = workingCandidates.length/);
-  assert.match(projectDispatch, /ecosystem\.config\.json/);
-  assert.match(projectDispatch, /DEVELOPER_WORKING_LIMIT/);
-  assert.match(projectDispatch, /Working column limit is unavailable/is);
-  assert.match(projectDispatch, /Working .*limite configurado|Working está em .*não há vaga.*Ready/is);
+  assert.doesNotMatch(projectDispatch, /não há vaga para capturar Ready/i);
   assert.match(projectDispatch, /Somente Working/);
 });
 
@@ -162,10 +174,8 @@ test('board mutations fail closed before creating a sixth Working task', () => {
     'utf8',
   );
 
-  assert.match(ctoOperations, /assertWorkingCapacity/);
-  assert.match(ctoOperations, /Working capacity exceeded/);
-  assert.match(ctoOperations, /DEVELOPER_WORKING_LIMIT/);
-  assert.match(cto, /teto absoluto de 5 tasks/is);
-  assert.match(cto, /não cria uma sexta.*Working/is);
-  assert.match(discovery, /mutacao que produziria `6\/5`.*recusada/is);
+  assert.doesNotMatch(ctoOperations, /assertWorkingCapacity/);
+  assert.doesNotMatch(cto, /teto absoluto de 5 tasks/is);
+  assert.doesNotMatch(cto, /sexta task/is);
+  assert.doesNotMatch(discovery, /6\/5/);
 });

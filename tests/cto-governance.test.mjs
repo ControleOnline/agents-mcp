@@ -176,10 +176,10 @@ test('an undispatchable target agent is a human-owned blocker, not a control-pla
   assert.match(ctoSkill, /Agent de destino nao despachavel/i);
 });
 
-test('cto repairs Working overflow before doing more work', () => {
-  assert.match(ctoAgent, /mais de 5.*Working/is);
-  assert.match(ctoAgent, /5 mais antigos.*Working/is);
-  assert.match(ctoAgent, /excedente.*Ready/is);
+test('cto never returns Working tasks to Ready because of column count (#306)', () => {
+  assert.doesNotMatch(ctoAgent, /mais de 5.*Working/is);
+  assert.doesNotMatch(ctoAgent, /5 mais antigos/i);
+  assert.match(ctoAgent, /`Working` não tem teto de quantidade/i);
   assert.match(ctoAgent, /createdAt.*crescente/is);
 });
 

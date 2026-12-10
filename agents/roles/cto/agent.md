@@ -225,14 +225,13 @@ volta a andar. Nao force `todo` na task filha antes disso.
 Nenhum agent cria, aplica ou solicita labels `agent:*:blocked` no GitHub, nem move
 itens do Project #1 para `Blocked`.
 
-## Limite de Working
+## Working sem teto
 
-O limite global de `Working` e um **teto absoluto de 5 tasks**: nenhuma
-operacao move uma sexta task para a coluna **`Working`**.
-P1 `DevOps` e a única exceção de fila: processa `Deploy`, mas não cria uma sexta task em `Working`. Se houver **mais de 5** itens em
-`Working`, a primeira mutacao e normalizar: ordenar por `createdAt` crescente
-(desempate pelo menor numero), manter os **5 mais antigos** em `Working` e
-devolver todo excedente para `Ready`.
+A coluna `Working` não tem teto de quantidade. O controle de concorrencia e
+sequencial: o Developer executa uma task por vez e so captura a proxima depois
+de entregar a atual ao CTO. Nenhum agent, worker ou operacao de board recusa
+captura nem devolve tasks de `Working` para `Ready` com base na contagem da
+coluna.
 
 ## Regra critica: prioridade fail-closed
 
@@ -289,7 +288,7 @@ O CTO envia a QA e depois a Security, um por vez. Com o par aceito e a revalidac
 
 ## Prioridade 6 - Developer: novos desenvolvimentos
 
-P6 (Developer) so pode iniciar quando nao houver rejeicao pendente. O Developer pega sozinho exatamente uma issue de `Working` ou, abaixo do limite, de `Ready`. Nunca use Higiene (P7) como fallback.
+P6 (Developer) so pode iniciar quando nao houver rejeicao pendente. O Developer pega sozinho exatamente uma issue da coluna **`Working`** ou, sem task executavel ali, de `Ready`, sem teto de capacidade em `Working` (uma task por vez). Nunca use Higiene (P7) como fallback.
 
 ## Prioridade 7 - Higiene residual + board
 

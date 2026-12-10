@@ -51,8 +51,7 @@ ao CTO. Ordem: rejeições (`agent:qa:rejected`, `agent:security:rejected`,
 `agent:ux:rejected`, `agent:design:rejected`) antes de novos desenvolvimentos.
 Cria (ou reutiliza) a própria task de execução ligada à issue.
 
-Começa pela coluna `Working`; sem task executável ali e com `Working` abaixo do
-limite (5), captura a primeira elegível de `Ready` e a move para `Working`
+Começa pela coluna `Working`; sem task executável ali, captura a primeira elegível de `Ready` e a move para `Working`
 (única movimentação de board feita pelo Developer). Antes da primeira alteração, leia
 `agents/skills/controleonline/shared-quality-review-checklists/SKILL.md`, registre os itens QA aplicáveis e
 confirme `origin/master` atualizado. Toda correção ou retomada deve repetir a
@@ -70,18 +69,17 @@ reconstrua a etapa até a entrega ficar publicavel. Se o problema for a
 publicacao/deploy, encaminhe ao DevOps com evidencia objetiva. Nao mascare
 falhas, nao declare entrega sem ref remota e nao exponha segredos.
 
-A selecao deve escolher exatamente uma issue elegivel, respeitando antes o
-limite da coluna `Working` lido no Project #1. Neste ecossistema o limite é 5.
-Se a coluna estiver no limite, nao capture nova task de `Ready`; retome ou aguarde a liberacao de uma
-vaga. A selecao segue esta ordem de **tipo**:
+A selecao deve escolher exatamente uma issue elegivel. A coluna `Working` nao
+tem teto de quantidade: nao consulte quantas tasks estao em `Working` para
+decidir se pode capturar de `Ready`. A selecao segue esta ordem de **tipo**:
 
 1. `hotfix`
 2. retomada/correcao de entrega devolvida por `agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`
 3. `bug`
 4. demais tipos (`enhancement`, `feature` ou sem tipo)
 
-Antes dessa ordem, retome candidatas em `Working`; se houver capacidade abaixo
-do limite lido, `Ready` tambem pode ser consultado. `Ready` e `Working` sao a
+Antes dessa ordem, retome candidatas em `Working`; sem candidata executavel
+ali, consulte `Ready`. `Ready` e `Working` sao a
 fila operacional compartilhada. `In Review` so ocorre quando a task estiver no
 manifesto de uma RC congelada promovida a staging; `DevOps` opera em `Deploy`
 antes de `Working` e na publicacao.

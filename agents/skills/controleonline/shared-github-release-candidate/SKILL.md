@@ -8,7 +8,6 @@ A RC existe para o **humano validar no staging**. Criar a branch `rc/*` sem prom
 
 ## Contrato
 
-- `Working` continua limitado a no maximo 5 tasks.
 - `dev` integra somente branches individuais `task-{id}`.
 - Uma RC contem de **1 a 5** tasks ja integradas/aceitas para composicao.
 - A branch da RC usa `rc/X.Y.Z-rc.N`.
