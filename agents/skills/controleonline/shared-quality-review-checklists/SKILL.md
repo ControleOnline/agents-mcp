@@ -32,3 +32,36 @@ incluidos, devem passar.
 - IDOR, mass assignment e alteracao indevida de status foram considerados
 - o `securityFilter` do service equivalente foi localizado e validado para proteger leitura e escrita quando aplicavel
 - as regras sensiveis do dominio e o `AGENTS.md` do escopo foram conferidos
+
+## Auditoria do Project #1
+
+O historico de colunas do **GitHub Project #1** e legivel por maquina: cada
+movimento fica na timeline da issue (`ProjectV2ItemStatusChangedEvent`, com
+coluna anterior, nova coluna, ator e horario). A conferencia usa a ferramenta
+somente leitura `workers/automate/scripts/project-board-audit.mjs`, que nunca
+altera o GitHub:
+
+```bash
+# itens auditados, um a um
+node workers/automate/scripts/project-board-audit.mjs --issue ControleOnline/<repo>#<n> [--issue ...]
+# tudo que mudou no board desde o inicio da janela auditada
+node workers/automate/scripts/project-board-audit.mjs --updated-since <ISO> --since <ISO> [--until <ISO>] --format json
+# retrato de uma coluna (repetivel)
+node workers/automate/scripts/project-board-audit.mjs --column Working --column Blocked
+```
+
+Checklist, item a item:
+
+- **Working antes do trabalho:** `PASS` quando a issue entrou em `Working`
+  antes da primeira evidencia de trabalho (commit que referencia a issue, PR
+  ligada a ela ou PR/commit da branch `task-{n}`); `FAIL` quando a evidencia
+  veio antes ou a issue nunca passou por `Working`; `NOT_APPLICABLE` sem
+  evidencia de trabalho na janela.
+- **Backlog/Blocked intocados:** `UNTOUCHED` quando nao ha movimento de
+  entrada ou saida de `Backlog` ou `Blocked` na janela; `TOUCHED` lista cada
+  movimento com horario e ator. A colocacao inicial automatica do proprio
+  Project (`github-project-automation`) nao conta.
+- Agents e humanos podem operar com o mesmo login do GitHub; para atribuir um
+  movimento `TOUCHED` a um agent, cruze o horario com as execucoes registradas
+  no Paperclip. Use `--since`/`--until` com a janela da execucao auditada.
+- Registre na auditoria a tabela gerada (ou o JSON) como evidencia.
