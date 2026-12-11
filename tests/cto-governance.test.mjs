@@ -36,8 +36,7 @@ test('cto prioritizes rejected work before validators and new development', () =
   assert.ok(order, 'expected rejection -> validators -> new development -> hygiene order');
   assert.match(ctoAgent, /agent:qa:rejected/);
   assert.match(ctoAgent, /agent:security:rejected/);
-  assert.match(ctoAgent, /agent:design:rejected/);
-  assert.match(ctoAgent, /agent:ux:rejected/);
+  assert.match(ctoAgent, /agent:design-ux:rejected/);
 });
 
 test('Deploy is explicit human publication authorization', () => {
@@ -52,8 +51,7 @@ test('Deploy publication uses the frozen RC and active Security gate', () => {
   assert.match(ctoAgent, /Security aceito[\s\S]*`Done`/i);
   assert.match(ctoAgent, /faltar Security[\s\S]*`Working`/i);
   assert.match(ctoAgent, /agent:security:accepted/);
-  assert.match(ctoAgent, /agent:design:accepted/);
-  assert.match(ctoAgent, /agent:ux:accepted/);
+  assert.match(ctoAgent, /agent:design-ux:accepted/);
   assert.doesNotMatch(ctoAgent, /Design` e `UX` permanecem temporariamente suspensos/);
   const devopsAgent = fs.readFileSync('agents/roles/devops/agent.md', 'utf8');
   assert.match(devopsAgent, /mesma RC congelada/i);
@@ -97,7 +95,7 @@ test('cto cannot close a round with commentary-only progress', () => {
 });
 
 test('agents-mcp governance is published directly without validator approval', () => {
-  assert.match(deliveryProof, /Governança \(`agents-mcp`\)[\s\S]*não aguarda QA, Security, Design, UX ou aprovação humana/i);
+  assert.match(deliveryProof, /Governança \(`agents-mcp`\)[\s\S]*não aguarda QA, Security, Design\/UX ou aprovação humana/i);
   assert.match(deliveryProof, /governança do próprio `agents-mcp`[\s\S]*Não se cria[\s\S]*handoff para validadores/i);
   assert.match(ctoAgent, /publicacao de governanca do proprio `agents-mcp`[\s\S]*nao aguarda Security/is);
   assert.match(ctoSkill, /Governança publicada no próprio `agents-mcp`[\s\S]*sem aprovação ou[\s\S]*handoff para QA/is);
@@ -125,8 +123,7 @@ test('active completion contract is QA+Security pair plus CTO revalidation', () 
   assert.doesNotMatch(ctoAgent, /quarteto/i);
   assert.match(ctoAgent, /agent:qa:accepted/);
   assert.match(ctoAgent, /agent:security:accepted/);
-  assert.match(ctoAgent, /agent:design:accepted/);
-  assert.match(ctoAgent, /agent:ux:accepted/);
+  assert.match(ctoAgent, /agent:design-ux:accepted/);
   assert.match(ctoAgent, /revalidacao do\s+CTO/i);
   assert.doesNotMatch(ctoAgent, /Design` e `UX` permanecem temporariamente suspensos/);
   assert.doesNotMatch(ctoAgent, /QA, Design e UX estao\s+suspensos/i);

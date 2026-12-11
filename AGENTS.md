@@ -139,8 +139,8 @@ que a task esta no inventario.
 - `Developer` é autônomo: pega sozinho a próxima task dele, uma por vez, e entrega trocando a label de estágio `agent:developer` → `agent:qa`
 - o plugin Paperclip (`paperclip.github-issues`) roteia pela label: `QA` aprovado troca para `agent:security`, `Security` aprovado troca para `agent:devops`; recusa troca para `agent:developer`. O `CTO` não é etapa de roteamento (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`)
 - O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted`
-- `UX` e `Design` são autônomos e atuam **depois da publicação**, por labels; não bloqueiam a publicação. Ajuste pedido volta a task para `todo` (issue reaberta em `Ready`)
-- Documentadores só pegam tasks publicadas com `agent:ux:accepted` + `agent:design:accepted`
+- `Design/UX` são autônomos e atuam **depois da publicação**, por labels; não bloqueiam a publicação. Ajuste pedido volta a task para `todo` (issue reaberta em `Ready`)
+- Documentadores só pegam tasks publicadas com `agent:design-ux:accepted`
 - `DevOps` é autônomo nos momentos definidos (merge em `dev`, staging, RC para `master`, release) e passa adiante
 - `DevOps` reúne tecnicamente de 1 a 5 tasks com o par aceito em uma RC congelada `rc/X.Y.Z-rc.N`, sem criar task pai
 - a RC nasce do `master`, possui manifesto imutável de SHAs e é homologada como composição em `staging`
@@ -167,12 +167,11 @@ Labels oficiais de review na task:
 
 - `agent:qa:accepted` / `agent:qa:rejected`
 - `agent:security:accepted` / `agent:security:rejected`
-- `agent:design:accepted` / `agent:design:rejected`
-- `agent:ux:accepted` / `agent:ux:rejected`
+- `agent:design-ux:accepted` / `agent:design-ux:rejected`
 
 `QA` e `Security` sao gate de `staging`, `In Review`, `Deploy` e `Done`
-(excecao: hotfix e governanca estrutural de `agents-mcp`). `Design` e `UX` nao
-sao gate: revisam depois da publicacao e liberam a documentacao.
+(excecao: hotfix e governanca estrutural de `agents-mcp`). `Design/UX` nao
+e gate: revisam depois da publicacao e liberam a documentacao.
 
 Regras obrigatorias:
 
@@ -192,9 +191,9 @@ Regras obrigatorias:
 ### Validadores ativos; GitHub Actions nao decide gate
 
 - `QA` e `Security` recebem a task do plugin Paperclip pela label de estágio, aplicam labels e participam do gate.
-- `Design` e `UX` capturam sozinhos tasks publicadas e aplicam labels, sem gate.
+- `Design/UX` captura sozinho tasks publicadas e aplicam labels, sem gate.
 - GitHub Actions, checks de PR e workflows não aprovam, reprovam, bloqueiam nem
-  substituem decisao de QA/Design/UX/Security.
+  substituem decisao de QA/Design-UX/Security.
 - A decisao de cada validador e local no workspace Paperclip, com evidencia
   adequada ao escopo (codigo, tela real no browser, checklist do papel).
 
@@ -219,7 +218,7 @@ Ordem:
 1. P1 DevOps
 2. P2 Hotfix
 3. P3 Revisao de documentacao (documentadores autonomos entregam; CTO revisa)
-4. P4 Developer — rejeicoes de QA/Security/UX/Design (capturadas pelo proprio Developer)
+4. P4 Developer — rejeicoes de QA/Security/Design-UX (capturadas pelo proprio Developer)
 5. P5 QA e Security (um por vez, roteados por label pelo plugin; CTO só corrige task parada)
 6. P6 Developer — novas tarefas (capturadas pelo proprio Developer)
 7. P7 Higiene residual + board
@@ -242,17 +241,17 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do CTO**.
    - Validar ou promover task `hotfix` ja implementada (Security / DevOps → staging)
    - Implementacao de hotfix e P6 Developer, nao P2
 3. **P3 Revisao de documentacao**
-   - `Technical Documenter` e `Tutorial Assistant` sao autonomos: pegam o que esta em producao com `agent:ux:accepted` + `agent:design:accepted`, criam a propria task de execucao e documentam sem depender do CTO
+   - `Technical Documenter` e `Tutorial Assistant` sao autonomos: pegam o que esta em producao com `agent:design-ux:accepted`, criam a propria task de execucao e documentam sem depender do CTO
    - Ao concluir, encaminham a task ao CTO, que revisa e aprova ou devolve com comentarios
    - Layout rico obrigatorio: `agents/skills/controleonline/shared-documentation-rich-layout/SKILL.md`
 4. **P4 Developer — rejeicoes**
-   - O proprio Developer corrige issues com `agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected` ou `agent:design:rejected`
+   - O proprio Developer corrige issues com `agent:qa:rejected`, `agent:security:rejected` ou `agent:design-ux:rejected`
    - A correcao vai ate a entrega publicavel: o Developer deve resolver falhas de workflow, Actions, build, branch, merge ou evidencia que impeçam a entrega
    - Se o workflow/build estiver falhando, deve investigar, corrigir, repetir a execucao, rerotear ou reconstruir a etapa; se o problema for a publicacao/deploy, deve encaminhar ao DevOps com evidencia objetiva
    - Uma correcao por rodada, antes de qualquer nova validacao
 5. **P5 QA e Security**
    - O plugin entrega a QA e depois a Security, um por vez, pelas labels `agent:qa` → `agent:security` → `agent:devops`; o CTO so atua em task parada (label ausente/duplicada, aviso do plugin)
-   - UX e Design nao entram aqui: revisam depois da publicacao, sem bloquear
+   - Design/UX nao entram aqui: revisam depois da publicacao, sem bloquear
 6. **P6 Developer — novos desenvolvimentos**
    - O proprio Developer pega exatamente uma issue elegivel, uma por vez
    - Branch `task-{id}` a partir de `master`, merge em `dev`, label `agent:developer` → `agent:qa`
@@ -273,25 +272,36 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do CTO**.
 - Siga integralmente as fontes canonicas de cada papel (`agents/roles/*/agent.md` e skills referenciadas).
 - Colunas `Blocked` e `Backlog` sao exclusivamente humanas.
 
+## Hierarquia de agentes
+
+`CEO` → `CTO` (produto/TI: Developer, QA, Security, DevOps, SysAdmin,
+Design/UX, documentadores) e `CEO` → `CMO` → `Gerente de Marketing` →
+`Analista de Marketing`. Marketing **nao** fica abaixo de TI/CTO
+(ControleOnline/agents-mcp#356). Regras de revisor/monitor/aprovador por cadeia:
+`agents/skills/controleonline/shared-operations-task-governance/SKILL.md`.
+
 ## Design-first (antes do Developer) — 2026-12-11
 
-Toda task com tela/fluxo **inicia por Design + UX**, antes do Developer.
-Design/UX definem telas, jornada, estados (vazio/loading/erro/sucesso),
-copy e criterios de aceite, e entregam **prototipo interativo navegavel**
+Toda task com tela/fluxo **inicia por Design/UX** (agente unico
+`design-ux`, ControleOnline/agents-mcp#355), antes do Developer.
+Design/UX define telas, jornada, estados (vazio/loading/erro/sucesso),
+copy e criterios de aceite, e entrega **prototipo interativo navegavel**
 (artefato clicavel, ex. artefato Claude) com link/anexo comentado na issue.
 Sem prototipo aprovado, Developer nao captura a task.
 
 Labels da fase previa (nao reusar `:accepted`, que e pos-publicacao):
-`agent:design:prototype-accepted`, `agent:ux:prototype-accepted`,
-`agent:design:prototype-rejected`, `agent:ux:prototype-rejected`.
-Par prototype-accepted = handoff automatico ao Developer pelo plugin
-(polling de labels), sem passar por Manager/CTO. Rejeicao de definicao
+`agent:design-ux:prototype-accepted` / `agent:design-ux:prototype-rejected`.
+`agent:design-ux:prototype-accepted` = handoff automatico ao Developer pelo
+plugin (polling de labels), sem passar por Manager/CTO. Rejeicao de definicao
 volta para Design/UX revisar prototipo, nao para Developer.
-Quartet pos-publicacao continua: QA, Security, Design, UX com
-`:accepted/:rejected` na tela real; rejeicao pos volta primeiro a
+Quartet pos-publicacao: QA, Security e Design/UX (um unico aceite de tela +
+jornada) com `:accepted/:rejected` na tela real; rejeicao pos volta primeiro a
 Design/UX revisar spec/prototipo, depois Developer corrige.
-Task sem tela (infra/backend puro): Design/UX registram
-`prototype-accepted` com justificativa "sem tela" na issue.
-Padroes visuais seguem identidade definida pelo agente Marketing.
+Task sem tela (infra/backend puro): Design/UX registra
+`agent:design-ux:prototype-accepted` com justificativa "sem tela" na issue.
+Padroes visuais seguem identidade definida pela cadeia de Marketing
+(CMO → Gerente de Marketing → Analista de Marketing).
+Compatibilidade: labels antigas `agent:design*` / `agent:ux*` em issues ainda
+abertas valem como `agent:design-ux*` (o par antigo equivale ao novo).
 
 Entrega Design/UX: **um unico artefato interativo com layout mobile E desktop**, os dois no mesmo artefato (alternavel/navegavel), antes do Developer. Sem os dois layouts, nao aplicar prototype-accepted.

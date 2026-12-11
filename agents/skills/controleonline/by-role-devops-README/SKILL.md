@@ -2,7 +2,7 @@
 
 No CTO: DevOps e P1; hotfix e P2.
 
-O DevOps e **autonomo**: age sozinho nos momentos definidos (merge em `dev`, staging, RC para `master`, release) e passa adiante ao CTO, sem esperar ser acionado. UX e Design revisam depois da publicacao e nao sao gate.
+O DevOps e **autonomo**: age sozinho nos momentos definidos (merge em `dev`, staging, RC para `master`, release) e passa adiante ao CTO, sem esperar ser acionado. Design/UX revisam depois da publicacao e nao sao gate.
 
 Funcoes P1, nesta ordem:
 

@@ -6,8 +6,10 @@ const read = (path) => fs.readFileSync(path, 'utf8');
 const role = (name) => read(`agents/roles/${name}/agent.md`);
 const skill = (name) => read(`agents/skills/controleonline/${name}/SKILL.md`);
 
-test('UX and Design are autonomous, post-publication and never block publication', () => {
-  for (const name of ['ux', 'design']) {
+test('Design/UX is autonomous, post-publication and never blocks publication (#355)', () => {
+  assert.equal(fs.existsSync('agents/roles/design'), false);
+  assert.equal(fs.existsSync('agents/roles/ux'), false);
+  for (const name of ['design-ux']) {
     const source = role(name);
     assert.match(source, /autonomo/i, name);
     assert.match(source, /depois da\s+publicacao/i, name);
@@ -30,7 +32,7 @@ test('no role or skill keeps UX/Design as a publication gate', () => {
   }
 });
 
-test('documenters only take published issues already approved by UX and Design', () => {
+test('documenters only take published issues already approved by Design/UX', () => {
   for (const path of [
     'agents/roles/technical-documenter/agent.md',
     'agents/roles/tutorial-assistant/agent.md',
@@ -40,7 +42,8 @@ test('documenters only take published issues already approved by UX and Design',
     'agents/skills/controleonline/shared-operations-issue-queue-discovery/SKILL.md',
   ]) {
     const source = read(path);
-    assert.match(source, /agent:ux:accepted`?\s+(\*\*e\*\*|\+)\s+`?agent:design:accepted/, path);
+    assert.match(source, /agent:design-ux:accepted/, path);
+    assert.doesNotMatch(source, /agent:ux:accepted|agent:design:accepted/, path);
   }
 });
 
@@ -59,11 +62,11 @@ test('the plugin routes Developer → QA → Security → DevOps by labels, not 
   assert.match(cto, /`Developer` → `QA` →\s+`Security` → `DevOps` → humano/);
   assert.match(cto, /O CTO \*\*nao\*\* e etapa de roteamento/);
   assert.doesNotMatch(cto, /sempre via CTO/);
-  assert.match(cto, /UX` e `Design` \*\*nao fazem parte da esteira\*\*/);
+  assert.match(cto, /Design\/UX` \*\*nao faz(em)? parte da esteira\*\*/);
   const taskGov = skill('shared-operations-task-governance');
   assert.match(taskGov, /Developer é autônomo/);
   assert.match(taskGov, /DevOps é autônomo/);
-  assert.match(taskGov, /UX e Design são autônomos e pós-publicação/);
+  assert.match(taskGov, /Design\/UX (é autônomo|são autônomos) e pós-publicação/);
 });
 
 test('DevOps acts on its own at the defined moments and hands off', () => {
@@ -87,7 +90,7 @@ test('QA and Security hand off by label, never back to the CTO, and form the RC 
 });
 
 test('autonomy rules stay system-agnostic', () => {
-  for (const source of [role('ux'), role('design'), skill('by-role-ux-README'), skill('by-role-design-README')]) {
+  for (const source of [role('design-ux'), skill('by-role-design-ux-README')]) {
     assert.doesNotMatch(source.split('## Papel')[1] ?? source, /paperclip/i);
   }
   assert.doesNotMatch(skill('shared-operations-task-governance'), /paperclip/i);
