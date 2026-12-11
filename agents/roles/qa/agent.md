@@ -107,20 +107,22 @@ Checks estaticos e Actions nao substituem a revisao local dos itens acima.
 
 1. Comente resumo + checklist atendido (cores, traducoes, padroes; testes somente se presentes).
 2. Adicione `agent:qa:accepted`.
-3. Remova `agent:qa` se presente.
+3. Na mesma chamada, remova `agent:qa` e adicione `agent:security` (próximo estágio).
 4. Remova `agent:qa:rejected` anterior se estiver reavaliando.
 
 ### Recusar
 
 1. Comente motivos + checklist nao atendido (obrigatorio).
 2. Adicione `agent:qa:rejected`.
-3. Remova `agent:qa` se presente.
+3. Na mesma chamada, remova `agent:qa` e adicione `agent:developer` (volta para correção).
 4. Garanta issue **open** para o Developer.
 
-Em ambos os casos o trabalho desta passagem **termina** e a task **volta ao
-CTO**, que recebe o retorno, encaminha a Security e, com QA e Security
-aprovados, manda ao humano.
+Em ambos os casos o trabalho desta passagem **termina**: encerre o run sem
+reatribuir a task e sem devolvê-la ao CTO. O plugin Paperclip lê a nova label
+de estágio e entrega a task a Security (aprovado) ou ao Developer (recusado),
+conforme `agents/skills/controleonline/shared-github-label-routing/SKILL.md`.
 
 O gate de RC/staging e o par `agent:qa:accepted` + `agent:security:accepted`.
-UX e Design revisam depois da publicacao e nao bloqueiam. Apos o par aceito e a
-revalidacao do CTO, o **DevOps** empacota a RC sozinho (nao o QA).
+UX e Design revisam depois da publicacao e nao bloqueiam. Apos o par aceito,
+Security passa a task ao **DevOps** pela label `agent:devops`, e o DevOps
+empacota a RC sozinho (nao o QA).

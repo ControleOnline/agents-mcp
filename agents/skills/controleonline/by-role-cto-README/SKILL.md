@@ -34,6 +34,7 @@ operador; reativa o agente depois de corrigir a causa ou vincula o secret. Ver
 ## Regras de supervisao
 
 - task parada em comentario ou diagnostico, com acao segura cabivel, e falha de execucao do agent responsavel: o CTO corrige a instrucao, o handoff ou a configuracao
+- o roteamento entre agentes e feito pelo plugin Paperclip via labels de estagio (`agent:developer` → `agent:qa` → `agent:security` → `agent:devops`); o CTO nao e etapa da esteira e so corrige task parada (label ausente/duplicada, aviso do plugin) — `agents/skills/controleonline/shared-github-label-routing/SKILL.md`
 - labels `agent:*:blocked` nao sao criadas nem aplicadas por nenhum agent
 - sem delta novo (mesmos SHAs, labels, coluna e evidência), o resultado e `NEXT_ACTION` com responsavel; nunca repetir a issue
 - consumidores globais de recuperacao de backlog e schedulers nao dependem de novo push
