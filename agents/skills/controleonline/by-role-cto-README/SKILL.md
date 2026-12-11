@@ -39,7 +39,7 @@ operador; reativa o agente depois de corrigir a causa ou vincula o secret. Ver
 - sem delta novo (mesmos SHAs, labels, coluna e evidência), o resultado e `NEXT_ACTION` com responsavel; nunca repetir a issue
 - consumidores globais de recuperacao de backlog e schedulers nao dependem de novo push
 - Governança publicada no próprio `agents-mcp` é exceção direta: commit remoto e estado da issue/board comprovados encerram a entrega, sem aprovação ou
-  handoff para QA, Security, Design ou UX.
+  handoff para QA, Security, Design/UX.
 
 ## Higiene (P7)
 

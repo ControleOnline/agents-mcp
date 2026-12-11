@@ -21,7 +21,7 @@ compatível com a prioridade:
   de coluna/labels.
 - **Governança (`agents-mcp`):** commit publicado no `agents-mcp`, issue
   associada ao Project #1 e estado/coluna atualizados. Esta é uma entrega
-  direta: não aguarda QA, Security, Design, UX ou aprovação humana.
+  direta: não aguarda QA, Security, Design/UX ou aprovação humana.
 
 Um comentário só pode acompanhar a mutação. Nunca pode substituí-la.
 
@@ -31,7 +31,7 @@ Após reconstrução ou correção, se os novos SHAs chegaram somente em `dev`, 
 estado obrigatório é **`Working`**. O CTO deve remover as labels históricas
 `agent:*:accepted` e `agent:*:rejected` da entrega anterior e reativar as
 solicitações aplicáveis `agent:qa` e `agent:security`. QA e Security devem
-decidir novamente sobre os SHAs novos; UX e Design revisam de novo, sozinhos,
+decidir novamente sobre os SHAs novos; Design/UX revisam de novo, sozinhos,
 depois da nova publicação.
 
 `In Review` só é coerente depois de merge da task individual em `staging` e

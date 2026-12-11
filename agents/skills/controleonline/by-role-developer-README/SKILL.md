@@ -21,7 +21,7 @@
 - limite operacional: a coluna `Working` comporta no máximo **5 tasks**; ao atingir cinco, não capture outra task até uma sair da coluna. O P1 `DevOps` continua sendo a única exceção para publicação em `Deploy`.
 - `Ready` e `Working` sao a fila operacional compartilhada; todos os agents priorizam `Working` antes de `Ready`. `In Review` so ocorre para tasks em RC congelada publicada em staging; DevOps consulta `Deploy` antes de `Working`
 - autonomo: pega sozinho a proxima task, **uma por vez**; so captura outra depois de entregar a atual (label `agent:qa` aplicada)
-- prioridade por **tipo**: `hotfix` → recusas (`agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected`, `agent:design:rejected`) → `bug` → demais (`enhancement`/`feature`/sem tipo)
+- prioridade por **tipo**: `hotfix` → recusas (`agent:qa:rejected`, `agent:security:rejected`, `agent:design-ux:rejected`) → `bug` → demais (`enhancement`/`feature`/sem tipo)
 - desempate **dentro de cada tipo**: `p0` → `p1` → `p2` → … (sem `p*` por ultimo) → depois `createdAt` crescente → menor numero da issue; `updatedAt` nao altera a posicao
 - branch permitida: apenas `task-{id_issue}` derivada de **`master`**
 - branches proibidas para trabalho direto: `master`, `main`, `dev`, `staging` e qualquer outra fora da task

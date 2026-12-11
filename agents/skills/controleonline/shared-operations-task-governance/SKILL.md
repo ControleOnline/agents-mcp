@@ -15,9 +15,24 @@ Para cada task, configure os papéis disponíveis na plataforma nesta ordem:
 
 1. **Revisor:** o superior imediato do agente responsável pela task.
 2. **Monitor:** o CTO sempre que o responsável estiver abaixo do CTO na
-   hierarquia, independentemente da profundidade da cadeia.
-3. **Aprovador:** QA para task de Developer; CTO para task de qualquer
+   hierarquia, independentemente da profundidade da cadeia; o CMO quando o
+   responsável estiver abaixo do CMO (cadeia de Marketing).
+3. **Aprovador:** QA para task de Developer; CMO para task da cadeia de
+   Marketing (Gerente e Analista de Marketing); CTO para task de qualquer
    outro agente que esteja abaixo do CTO.
+
+## Hierarquia canônica
+
+```
+CEO
+├── CTO ── Developer, QA, Security, DevOps, SysAdmin, Design/UX,
+│          Technical Documenter, Tutorial Assistant
+└── CMO ── Gerente de Marketing ── Analista de Marketing
+```
+
+Marketing **não** fica abaixo de TI/CTO: o CMO reporta ao CEO e é par do CTO.
+Design/UX segue no fluxo de produto/TI (abaixo do CTO) e consome os padrões
+de marca da cadeia de Marketing (ControleOnline/agents-mcp#355, #356).
 
 Task de Developer é a task criada ou encaminhada para o agente cujo papel é
 `Developer`; quando houver dúvida, use o agente responsável como critério
@@ -29,8 +44,8 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
 
 ## Quem cria tasks de execução
 
-- Somente o **CTO** e o superior dele (CEO) criam tasks de execução
-  para outros agentes, qualquer que seja o sistema que executa os agentes.
+- Somente o **CTO**, o **CMO** (apenas para a cadeia de Marketing) e o
+  superior deles (CEO) criam tasks de execução para outros agentes, qualquer que seja o sistema que executa os agentes.
   Exceção: os papéis autônomos (abaixo) criam a própria task de execução.
 - O CTO cria as tasks de QA e de Security a partir da entrega do
   Developer, referenciando a issue (link e número), sem duplicar: antes de
@@ -49,14 +64,14 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
 - **DevOps é autônomo**: age sozinho nos momentos já definidos (merge em `dev`,
   staging, RC para `master`, release) e passa adiante ao CTO, sem esperar
   ser acionado.
-- **UX e Design são autônomos e pós-publicação**: pegam por labels issues
-  publicadas sem `agent:ux:accepted` / `agent:design:accepted`. Não bloqueiam
+- **Design/UX é autônomo e pós-publicação**: pega por labels issues
+  publicadas sem `agent:design-ux:accepted`. Não bloqueiam
   a publicação. Aprovado: aplicam a label `:accepted`. Ajuste: comentam e
   voltam a task para `todo` (issue reaberta em `Ready`, com `:rejected`).
 - **Documentadores são autônomos**: `Technical Documenter` e `Tutorial
   Assistant` não dependem do CTO. Cada execução própria (rodada) captura no
   GitHub **exatamente uma** issue elegível pelas regras do papel: publicada,
-  com `agent:ux:accepted` + `agent:design:accepted` e sem a label
+  com `agent:design-ux:accepted` e sem a label
   `agent:<papel>:done`. Produz a documentação, aplica `agent:<papel>:done`,
   remove a label de solicitação e encaminha a task ao CTO para revisão; o
   CTO aprova e encerra, ou devolve com comentário, removendo `:done` e
@@ -79,7 +94,7 @@ prioridade elegível e executável:
 - procure primeiro o agente subordinado adequado;
 - se puder atribuir, atribua a task, configure revisor, monitor e aprovador, e
   registre o encaminhamento;
-- não implemente a task como se fosse Developer, QA, Security, Design, UX ou
+- não implemente a task como se fosse Developer, QA, Security, Design/UX ou
   DevOps quando houver subordinado elegível;
 - se não puder atribuir por falta de permissão, agente elegível ou mecanismo de
   atribuição disponível, não execute a etapa no lugar do papel: registre a

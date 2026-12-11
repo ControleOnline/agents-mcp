@@ -56,7 +56,7 @@ Candidata se **qualquer** for verdadeira:
 Uma tarefa comum **nao deve entrar em RC/staging** sem
 `agent:security:accepted`, salvo hotfix explicitamente marcado.
 
-O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted`. Design e UX revisam depois da publicacao, de forma autonoma, e nao bloqueiam a publicacao.
+O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted`. Design/UX revisam depois da publicacao, de forma autonoma, e nao bloqueiam a publicacao.
 
 ## Evidencia a analisar
 

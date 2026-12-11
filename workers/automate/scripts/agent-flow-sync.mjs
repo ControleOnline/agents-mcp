@@ -11,6 +11,7 @@ import {
   ALL_STAGE_LABELS,
   PIPELINE_STAGES,
   STAGE_LABELS,
+  canonicalStageLabel,
   collapsePipelineStages,
 } from '../flow/label-routing.mjs';
 
@@ -27,8 +28,14 @@ const LABEL_META = {
   'agent:qa': { color: 'facc15', description: 'Task marcada para a etapa de QA' },
   'agent:devops': { color: 'fb8c00', description: 'Task marcada para a etapa de DevOps' },
   'agent:sysadmin': { color: '94a3b8', description: 'Task marcada para acompanhamento do Sysadmin' },
-  'agent:design': { color: 'a855f7', description: 'Task marcada para a etapa de Design' },
-  'agent:ux': { color: '8b5cf6', description: 'Task marcada para a etapa de UX' },
+  'agent:design-ux': { color: 'a855f7', description: 'Task marcada para a etapa de Design/UX' },
+  'agent:design-ux:prototype-accepted': { color: '22c55e', description: 'Prototipo Design/UX aprovado (libera o Developer)' },
+  'agent:design-ux:prototype-rejected': { color: 'ef4444', description: 'Prototipo Design/UX precisa revisar' },
+  'agent:design-ux:accepted': { color: '16a34a', description: 'Design/UX aprovou a tela publicada' },
+  'agent:design-ux:rejected': { color: 'dc2626', description: 'Design/UX pediu ajuste na tela publicada' },
+  'agent:cmo': { color: 'f59e0b', description: 'Task marcada para o CMO' },
+  'agent:marketing-manager': { color: 'f97316', description: 'Task marcada para o Gerente de Marketing' },
+  'agent:marketing-analyst': { color: 'fb923c', description: 'Task marcada para o Analista de Marketing' },
   'agent:technical-documenter': {
     color: 'f59e0b',
     description: 'Task marcada para a etapa de Technical Documenter',
@@ -269,7 +276,8 @@ function issueLabels(issue) {
 }
 
 function currentAgentLabel(issue) {
-  return issueLabels(issue).find((label) => ALL_AGENT_LABELS.includes(label)) || null;
+  // Legacy agent:design / agent:ux / agent:marketing still count as a stage (#355, #356).
+  return issueLabels(issue).map(canonicalStageLabel).find((label) => ALL_AGENT_LABELS.includes(label)) || null;
 }
 
 function assigneeLogins(issue) {

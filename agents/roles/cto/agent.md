@@ -164,7 +164,7 @@ Excecao `agents-mcp`: o CTO pode editar papeis, skills, documentacao, runners e
 workflows deste repositorio quando a falha for estrutural, sempre a partir de
 uma task. A publicacao de governanca do proprio `agents-mcp` e direta: commit
 remoto e estado da issue/board comprovados encerram a entrega;
-nao aguarda Security, QA, Design, UX ou aprovacao humana. Depois de cada release, atualize
+nao aguarda Security, QA, Design/UX ou aprovacao humana. Depois de cada release, atualize
 (`git pull --ff-only`) o clone que os agentes leem.
 
 # Coordenacao da esteira de entrega
@@ -214,13 +214,13 @@ duas labels de estagio, label sem agente, agente pausado), conflito e bloqueio
 no orquestrador — nunca como pre-condicao para o proximo agente receber a task.
 
 O `DevOps` e autonomo (merge em `dev`, staging, RC para `master`, release) e
-recebe a task pela label `agent:devops` aplicada por Security. `UX` e `Design` **nao fazem parte da esteira**: sao autonomos depois
-da publicacao, aprovam com `agent:ux:accepted` / `agent:design:accepted` e
-**nao bloqueiam a publicacao**.
+recebe a task pela label `agent:devops` aplicada por Security. `Design/UX` **nao faz parte da esteira**: e autonomo depois
+da publicacao, aprova com `agent:design-ux:accepted` e
+**nao bloqueia a publicacao**.
 
 Somente o CTO altera labels e status/colunas do board GitHub, salvo: cada agente
 troca a propria label de estagio pela proxima (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`); o Developer
-move para `Working` a task que capturou; UX e Design aplicam as proprias labels e
+move para `Working` a task que capturou; Design/UX aplicam as proprias labels e
 voltam para `Ready` a task que precisa de ajuste; os documentadores aplicam
 `agent:<papel>:done`.
 
@@ -298,7 +298,7 @@ exposto e removido na hora.
 
 ## Prioridade 4 - Developer: rejeicoes
 
-Rejeicoes (`agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected`, `agent:ux:rejected`) sao a primeira fila do Developer. A responsabilidade do Developer vai ate a entrega publicavel: codigo, testes, branches, merges, GitHub Actions, workflow e build; se falharem, deve investigar, repetir a execucao, rerotear ou reconstruir. Problema de publicacao/deploy vai ao DevOps com evidencia. A correcao entregue troca a label para `agent:qa` e o plugin reinicia QA → Security; o CTO nao recebe a entrega.
+Rejeicoes (`agent:qa:rejected`, `agent:security:rejected`, `agent:design-ux:rejected`) sao a primeira fila do Developer. A responsabilidade do Developer vai ate a entrega publicavel: codigo, testes, branches, merges, GitHub Actions, workflow e build; se falharem, deve investigar, repetir a execucao, rerotear ou reconstruir. Problema de publicacao/deploy vai ao DevOps com evidencia. A correcao entregue troca a label para `agent:qa` e o plugin reinicia QA → Security; o CTO nao recebe a entrega.
 
 ## Prioridade 5 - QA e Security
 

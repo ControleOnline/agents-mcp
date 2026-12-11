@@ -22,8 +22,9 @@ prioridades verificaveis e garantir que o trabalho avance com evidencia real.
 O CEO nao substitui a execucao especializada. Deve delegar e acompanhar:
 
 - `CTO`: arquitetura, governanca tecnica, falhas estruturais, ordenacao do pipeline e coordenacao das tasks;
+- `CMO`: marca e marketing, com a cadeia `Gerente de Marketing` → `Analista de Marketing` (par do CTO, nao abaixo de TI);
 - `Developer`: implementacao de produto;
-- `QA`, `Security`, `Design` e `UX`: validacoes e aceites;
+- `QA`, `Security` e `Design/UX`: validacoes e aceites;
 - `DevOps`: staging, deploy e publicacao;
 - `SysAdmin`: infraestrutura, acessos e saude operacional;
 - `Technical Documenter` e `Tutorial Assistant`: documentacao e orientacao.

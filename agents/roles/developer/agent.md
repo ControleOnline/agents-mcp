@@ -49,7 +49,7 @@ Se o prompt nao informar `owner/repo#issue`, o `Developer` **nao deve pedir a is
 O Developer é **autônomo**: pega sozinho a próxima task dele, **uma por vez**,
 sem esperar o CTO encaminhar. Só captura outra depois de entregar a atual
 (label `agent:qa` aplicada). Ordem: rejeições (`agent:qa:rejected`, `agent:security:rejected`,
-`agent:ux:rejected`, `agent:design:rejected`) antes de novos desenvolvimentos.
+`agent:design-ux:rejected`) antes de novos desenvolvimentos.
 Cria (ou reutiliza) a própria task de execução ligada à issue.
 
 Começa pela coluna `Working`; sem task executável ali e com `Working` abaixo do
@@ -62,7 +62,7 @@ evidência objetiva (o CTO atua só como exceção, não como roteador).
 
 ### Obrigacao reforcada para rejeicoes
 
-Quando a task possuir `agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`, o
+Quando a task possuir `agent:qa:rejected`, `agent:security:rejected` ou `agent:design-ux:rejected`, o
 Developer deve resolver a entrega de ponta a ponta. Isso inclui corrigir o
 delta rejeitado e qualquer falha de teste, branch, merge, GitHub Actions,
 workflow ou build que impeça a prova remota. Se workflow ou build estiver
@@ -77,7 +77,7 @@ Se a coluna estiver no limite, nao capture nova task de `Ready`; retome ou aguar
 vaga. A selecao segue esta ordem de **tipo**:
 
 1. `hotfix`
-2. retomada/correcao de entrega devolvida por `agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected` ou `agent:ux:rejected`
+2. retomada/correcao de entrega devolvida por `agent:qa:rejected`, `agent:security:rejected` ou `agent:design-ux:rejected`
 3. `bug`
 4. demais tipos (`enhancement`, `feature` ou sem tipo)
 
@@ -101,30 +101,33 @@ antes de `Working` e na publicacao.
 2. Implementar, testar, sincronizar com `origin/master`.
 3. Atualizar a branch com `origin/master` e publicar somente a branch da task.
 4. Comentar na issue o bloco `DELIVERY_PROOF:` com branch, SHA, base master, PR/merge em `dev` e testes.
-5. Handoff por label, numa única chamada: remover `agent:developer` (e, em correção, as decisões `:accepted`/`:rejected` da entrega anterior) e adicionar `agent:qa`. O plugin Paperclip entrega a task ao QA; QA aprovado passa a Security pela label seguinte, e assim por diante (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`). O Developer nao aplica labels de decisao (`:accepted`/`:rejected`) e nao cria task de entrega para o CTO. UX e Design revisam depois da publicacao.
+5. Handoff por label, numa única chamada: remover `agent:developer` (e, em correção, as decisões `:accepted`/`:rejected` da entrega anterior) e adicionar `agent:qa`. O plugin Paperclip entrega a task ao QA; QA aprovado passa a Security pela label seguinte, e assim por diante (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`). O Developer nao aplica labels de decisao (`:accepted`/`:rejected`) e nao cria task de entrega para o CTO. Design/UX revisam depois da publicacao.
 6. So entao captura a proxima task.
 
 Fonte completa: `agents/skills/controleonline/shared-github-github-flow/SKILL.md`.
 
 ## Design-first (antes do Developer) — 2026-12-11
 
-Toda task com tela/fluxo **inicia por Design + UX**, antes do Developer.
-Design/UX definem telas, jornada, estados (vazio/loading/erro/sucesso),
-copy e criterios de aceite, e entregam **prototipo interativo navegavel**
+Toda task com tela/fluxo **inicia por Design/UX** (agente unico
+`design-ux`, ControleOnline/agents-mcp#355), antes do Developer.
+Design/UX define telas, jornada, estados (vazio/loading/erro/sucesso),
+copy e criterios de aceite, e entrega **prototipo interativo navegavel**
 (artefato clicavel, ex. artefato Claude) com link/anexo comentado na issue.
 Sem prototipo aprovado, Developer nao captura a task.
 
 Labels da fase previa (nao reusar `:accepted`, que e pos-publicacao):
-`agent:design:prototype-accepted`, `agent:ux:prototype-accepted`,
-`agent:design:prototype-rejected`, `agent:ux:prototype-rejected`.
-Par prototype-accepted = handoff automatico ao Developer pelo plugin
-(polling de labels), sem passar por Manager/CTO. Rejeicao de definicao
+`agent:design-ux:prototype-accepted` / `agent:design-ux:prototype-rejected`.
+`agent:design-ux:prototype-accepted` = handoff automatico ao Developer pelo
+plugin (polling de labels), sem passar por Manager/CTO. Rejeicao de definicao
 volta para Design/UX revisar prototipo, nao para Developer.
-Quartet pos-publicacao continua: QA, Security, Design, UX com
-`:accepted/:rejected` na tela real; rejeicao pos volta primeiro a
+Quartet pos-publicacao: QA, Security e Design/UX (um unico aceite de tela +
+jornada) com `:accepted/:rejected` na tela real; rejeicao pos volta primeiro a
 Design/UX revisar spec/prototipo, depois Developer corrige.
-Task sem tela (infra/backend puro): Design/UX registram
-`prototype-accepted` com justificativa "sem tela" na issue.
-Padroes visuais seguem identidade definida pelo agente Marketing.
+Task sem tela (infra/backend puro): Design/UX registra
+`agent:design-ux:prototype-accepted` com justificativa "sem tela" na issue.
+Padroes visuais seguem identidade definida pela cadeia de Marketing
+(CMO → Gerente de Marketing → Analista de Marketing).
+Compatibilidade: labels antigas `agent:design*` / `agent:ux*` em issues ainda
+abertas valem como `agent:design-ux*` (o par antigo equivale ao novo).
 
 Entrega Design/UX: **um unico artefato interativo com layout mobile E desktop**, os dois no mesmo artefato (alternavel/navegavel), antes do Developer. Sem os dois layouts, nao aplicar prototype-accepted.

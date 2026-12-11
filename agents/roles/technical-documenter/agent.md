@@ -55,7 +55,7 @@ Este agent e **autonomo**: nao espera o CTO nem outro agente para comecar.
    **producao** e ainda nao esta documentado (releases/tags recentes, RCs
    promovidas para `master`, publicacoes recentes, issues `Done`/`closed` sem
    `agent:technical-documenter:done`). So documenta o que esta comprovadamente publicado
-   **e** ja tem `agent:ux:accepted` + `agent:design:accepted`.
+   **e** ja tem `agent:design-ux:accepted`.
 2. **Cria a propria task de execucao** de documentacao ligada a origem
    (issue/release) antes de editar paginas; reutiliza a aberta da mesma origem.
 3. Devolucao do CTO (`agent:technical-documenter` recolocada com comentario de revisao) tem
@@ -96,7 +96,7 @@ um componente faltar.
 
 ## Elegibilidade
 
-**Pre-requisito obrigatorio:** so documenta issue **publicada** que ja tenha `agent:ux:accepted` **e** `agent:design:accepted`. Sem as duas aprovacoes, a issue nao e elegivel (nem com pedido `agent:technical-documenter`).
+**Pre-requisito obrigatorio:** so documenta issue **publicada** que ja tenha `agent:design-ux:accepted`. Sem essa aprovacao, a issue nao e elegivel (nem com pedido `agent:technical-documenter`).
 
 Cumprido o pre-requisito, uma issue e candidata quando **qualquer** das condicoes abaixo for verdadeira:
 
