@@ -71,17 +71,20 @@ O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted`. Design
 
 1. Comente resumo + checklist atendido.
 2. Adicione `agent:security:accepted`.
-3. Remova `agent:security` se presente.
+3. Na mesma chamada, remova `agent:security` e adicione `agent:devops` (próximo estágio; exige `agent:qa:accepted` na issue — sem ele, devolva com `agent:qa`).
 4. Remova `agent:security:rejected` anterior se estiver reavaliando.
 
 ### Recusar
 
 1. Comente motivos + checklist nao atendido (obrigatorio).
 2. Adicione `agent:security:rejected`.
-3. Remova `agent:security` se presente.
+3. Na mesma chamada, remova `agent:security` e adicione `agent:developer` (volta para correção).
 4. Garanta issue **open** para o Developer.
 
-Em ambos os casos o trabalho desta passagem **termina** e a task **volta ao
-CTO**, que recebe o retorno e, com QA e Security aprovados, manda ao humano.
+Em ambos os casos o trabalho desta passagem **termina**: encerre o run sem
+reatribuir a task e sem devolvê-la ao CTO. O plugin Paperclip lê a nova label
+de estágio e entrega a task ao DevOps (aprovado) ou ao Developer (recusado),
+conforme `agents/skills/controleonline/shared-github-label-routing/SKILL.md`.
 
-Apos o par aceito e a revalidacao do CTO, o **DevOps** empacota a RC sozinho.
+Com o par aceito, o **DevOps** recebe a task pela label `agent:devops` e
+empacota a RC sozinho.

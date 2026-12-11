@@ -187,7 +187,7 @@ test('Manager role is merged into CTO (#286)', () => {
   assert.equal(fs.existsSync('agents/roles/manager'), false);
   assert.equal(fs.existsSync('agents/skills/controleonline/by-role-manager-README'), false);
   assert.match(ctoAgent, /Coordenacao da esteira de entrega/);
-  assert.match(ctoAgent, /`Developer` \(autonomo\) → `CTO` → `QA`/);
+  assert.match(ctoAgent, /`Developer` → `QA` →\s+`Security`/);
   assert.match(ctoAgent, /Prioridade 3 - Revisao de documentacao/);
   assert.match(ctoAgent, /Excecao `agents-mcp`: o CTO pode editar/);
   assert.doesNotMatch(ctoAgent, /\bManager\b/);
