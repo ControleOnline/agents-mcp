@@ -197,7 +197,9 @@ test('Manager role is merged into CTO (#286)', () => {
 test('CTO keeps the board moving on its own and records permanent knowledge in agents-mcp', () => {
   assert.match(ctoAgent, /Modo interativo × autonomo/);
   assert.match(ctoAgent, /SysAdmin corrigindo servidor em producao[\s\S]*Governanca[\s\S]*Demais tasks/);
-  assert.match(ctoAgent, /no maximo 2 ao mesmo tempo/);
+  assert.match(ctoAgent, /Uma task por vez, da mais facil para a mais dificil/);
+  const sharedBaseline = fs.readFileSync('agents/skills/controleonline/shared-operations-agent-execution-baseline/SKILL.md', 'utf8');
+  assert.match(sharedBaseline, /uma task por vez, sempre da mais facil[\s\S]*SysAdmin corrigindo servidor em producao[\s\S]*governanca[\s\S]*interrompendo a task atual/i);
   assert.match(ctoAgent, /Todo conhecimento permanente/);
   assert.match(ctoAgent, /nenhum agente fica pausado/i);
   assert.match(ctoAgent, /IAs \*\*diferentes\*\* da principal/);
