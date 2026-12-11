@@ -1,12 +1,9 @@
 import fs from 'node:fs';
 
 const API = 'https://api.github.com';
-const GRAPHQL = 'https://api.github.com/graphql';
 const ORG = process.env.GOVERNANCE_ORG || 'ControleOnline';
-const PROJECT_NUMBER = Number(process.env.GOVERNANCE_PROJECT_NUMBER || '1');
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 const DRY_RUN = String(process.env.GOVERNANCE_DRY_RUN || 'false').toLowerCase() === 'true';
-const WORKING_LIMIT = 5;
 const RULESET_NAME = 'ControleOnline protected integration flow';
 const CHECK_CONTEXT = 'source-policy';
 const WORKFLOW_PATH = '.github/workflows/integration-source-gate.yml';
@@ -100,15 +97,6 @@ async function request(url, options = {}) {
   try { body = text ? JSON.parse(text) : null; } catch { body = text; }
   if (!response.ok) throw new Error(`${response.status} ${url}: ${typeof body === 'string' ? body : JSON.stringify(body)}`);
   return body;
-}
-
-async function graphql(query, variables = {}) {
-  const body = await request(GRAPHQL, {
-    method: 'POST',
-    body: JSON.stringify({ query, variables }),
-  });
-  if (body.errors) throw new Error(JSON.stringify(body.errors));
-  return body.data;
 }
 
 async function paginateRepos() {
@@ -210,99 +198,6 @@ async function upsertRuleset(repo) {
   return current ? 'updated' : 'created';
 }
 
-function statusName(item) {
-  const value = item.fieldValues?.nodes?.find((node) => node?.field?.name === 'Status');
-  return value?.name || '';
-}
-
-async function projectSnapshot() {
-  const query = `query($org:String!, $number:Int!, $cursor:String) {
-    organization(login:$org) {
-      projectV2(number:$number) {
-        id
-        fields(first:50) {
-          nodes {
-            ... on ProjectV2SingleSelectField {
-              id name options { id name }
-            }
-          }
-        }
-        items(first:100, after:$cursor) {
-          pageInfo { hasNextPage endCursor }
-          nodes {
-            id
-            fieldValues(first:20) {
-              nodes {
-                ... on ProjectV2ItemFieldSingleSelectValue {
-                  name
-                  field { ... on ProjectV2SingleSelectField { id name } }
-                }
-              }
-            }
-            content {
-              ... on Issue {
-                number createdAt
-                repository { nameWithOwner }
-              }
-            }
-          }
-        }
-      }
-    }
-  }`;
-
-  let cursor = null;
-  let project = null;
-  const items = [];
-  do {
-    const data = await graphql(query, { org: ORG, number: PROJECT_NUMBER, cursor });
-    const pageProject = data?.organization?.projectV2;
-    if (!pageProject) throw new Error(`Project ${ORG}#${PROJECT_NUMBER} not found`);
-    if (!project) project = { ...pageProject, items: { ...pageProject.items, nodes: [] } };
-    items.push(...(pageProject.items?.nodes || []));
-    const pageInfo = pageProject.items?.pageInfo;
-    cursor = pageInfo?.hasNextPage ? pageInfo.endCursor : null;
-  } while (cursor);
-  project.items.nodes = items;
-  return { organization: { projectV2: project } };
-}
-
-async function normalizeWorking() {
-  const first = await projectSnapshot();
-  const project = first?.organization?.projectV2;
-  if (!project) throw new Error(`Project ${ORG}#${PROJECT_NUMBER} not found`);
-
-  const field = project.fields.nodes.find((node) => node?.name === 'Status' && Array.isArray(node.options));
-  const ready = field?.options?.find((option) => option.name === 'Ready');
-  if (!field || !ready) throw new Error('Status/Ready option not found');
-
-  const working = project.items.nodes
-    .filter((item) => statusName(item) === 'Working' && item.content?.repository?.nameWithOwner)
-    .sort((a, b) => {
-      const time = Date.parse(a.content.createdAt) - Date.parse(b.content.createdAt);
-      if (time !== 0) return time;
-      return a.content.number - b.content.number;
-    });
-
-  const overflow = working.slice(WORKING_LIMIT);
-  if (!overflow.length) return { workingCount: working.length, moved: [] };
-
-  const moved = [];
-  for (const item of overflow) {
-    const ref = `${item.content.repository.nameWithOwner}#${item.content.number}`;
-    if (!DRY_RUN) {
-      await graphql(`mutation($project:ID!, $item:ID!, $field:ID!, $option:String!) {
-        updateProjectV2ItemFieldValue(input:{
-          projectId:$project, itemId:$item, fieldId:$field,
-          value:{singleSelectOptionId:$option}
-        }) { projectV2Item { id } }
-      }`, { project: project.id, item: item.id, field: field.id, option: ready.id });
-    }
-    moved.push(ref);
-  }
-  return { workingCount: working.length, kept: working.slice(0, WORKING_LIMIT).map((i) => `${i.content.repository.nameWithOwner}#${i.content.number}`), moved };
-}
-
 async function main() {
   const repos = await paginateRepos();
   const targets = [];
@@ -332,13 +227,6 @@ async function main() {
     }
   }
 
-  let project;
-  try {
-    project = await normalizeWorking();
-  } catch (error) {
-    project = { ok: false, error: error.message };
-  }
-
   const summary = {
     generatedAt: new Date().toISOString(),
     dryRun: DRY_RUN,
@@ -346,14 +234,13 @@ async function main() {
     targetCount: targets.length,
     successCount: results.filter((r) => r.ok).length,
     failureCount: results.filter((r) => !r.ok).length,
-    project,
     results,
   };
   fs.mkdirSync('/tmp/governance', { recursive: true });
   fs.writeFileSync('/tmp/governance/summary.json', JSON.stringify(summary, null, 2));
   console.log(JSON.stringify(summary, null, 2));
 
-  if (summary.failureCount || project?.ok === false) process.exitCode = 1;
+  if (summary.failureCount) process.exitCode = 1;
 }
 
 main().catch((error) => {

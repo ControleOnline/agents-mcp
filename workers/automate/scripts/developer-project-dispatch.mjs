@@ -215,7 +215,7 @@ function buildAssignmentComment(issueRef) {
     '',
     `Issue: ${issueRef}`,
     'Origem: coluna `Working`; o CTO capturou e organizou a task antes da atribuição.',
-    'Critério: prioridade em Working; impedimentos já encaminhados ao CTO não são trabalho executável; Ready só entra abaixo do limite configurado.',
+    'Critério: prioridade em Working; impedimentos já encaminhados ao CTO não são trabalho executável; sem task executável em Working, Ready é capturado sem teto de capacidade, uma task por vez.',
     'Ação inicial: confirme `origin/master` e leia o checklist QA antes de alterar.',
     'Ação: o runner atribuiu o agent `Developer` para iniciar a execução.',
   ].join('\n');
@@ -302,24 +302,6 @@ function writeOutputFile(payload) {
   return outPath;
 }
 
-function getWorkingColumnLimit(project) {
-  let configLimit;
-  try {
-    const configUrl = new URL('../../../config/ecosystem.config.json', import.meta.url);
-    const config = JSON.parse(fs.readFileSync(configUrl, 'utf8'));
-    configLimit = config?.runners?.defaults?.DEVELOPER_WORKING_LIMIT;
-  } catch (error) {
-    throw new Error(`Unable to read config/ecosystem.config.json for Working limit: ${error.message}`);
-  }
-
-  const configuredLimit = configLimit ?? project?.workingLimit ?? env('DEVELOPER_WORKING_LIMIT');
-  const workingLimit = Number(configuredLimit);
-  if (!Number.isInteger(workingLimit) || workingLimit < 1) {
-    throw new Error('Working column limit is unavailable; read the current Project #1 column limit before dispatching.');
-  }
-  return workingLimit;
-}
-
 async function main() {
   const org = env('DEVELOPER_PROJECT_ORG', 'ControleOnline');
   const projectNumber = Number(env('DEVELOPER_PROJECT_NUMBER', '1'));
@@ -337,7 +319,6 @@ async function main() {
   const data = await getProjectSnapshot(org, projectNumber);
   const project = data?.organization?.projectV2;
   if (!project) throw new Error(`Project not found: ${org}/projects/${projectNumber}`);
-  const workingColumnLimit = getWorkingColumnLimit(project);
 
   const workItems = sortByCreatedAt(listWorkItems(project, workStatuses));
   const workingItems = workItems.filter((item) => (getStatusValue(item) || '').toLowerCase() === workingStatus);
@@ -369,7 +350,6 @@ async function main() {
     workStatuses: Array.from(workStatuses),
     readyStatus,
     workingStatus,
-    workingColumnLimit,
     workingCount: workingItems.length,
     activeCount: activeItems.length,
     humanOwnedCount: humanOwnedItems.length,
@@ -382,19 +362,10 @@ async function main() {
     candidateItems: candidateItems.map((item) => serializeItem(item, agentLogins, preferredAgentLogin)),
   };
 
-  if (workingItems.length >= workingColumnLimit) {
-    result.ok = true;
-    result.skipped = true;
-    result.reason = `Working atingiu o limite configurado de ${workingColumnLimit} tasks; Ready não é capturado pelo Developer; o CTO é responsável pela captura e orquestração.`;
-    const outPath = writeOutputFile(result);
-    console.log(JSON.stringify({ ok: true, skipped: true, reason: result.reason, outPath }, null, 2));
-    return;
-  }
-
   if (candidateItems.length === 0) {
     result.ok = true;
     result.skipped = true;
-    result.reason = workingItems.length >= workingColumnLimit ? `Working está em ${workingItems.length}/${workingColumnLimit}; não há vaga para capturar Ready.` : 'Nenhuma task executável em Working e nenhuma task elegível em Ready para preencher a capacidade disponível.';
+    result.reason = 'Nenhuma task executável em Working e nenhuma task elegível em Ready.';
     const outPath = writeOutputFile(result);
     console.log(JSON.stringify({ ok: true, skipped: true, reason: result.reason, outPath }, null, 2));
     return;
@@ -452,7 +423,7 @@ async function main() {
     result.assignmentAttempts.push({
       issue: targetRecord.issue,
       status: dryRun ? 'preview' : 'assigned',
-      reason: shouldMoveToWorking ? 'Fallback Ready autorizado: Working não tinha task executável e havia capacidade; item movido para Working antes da atribuição.' : 'Primeira task executável em Working e atribuível encontrada.',
+      reason: shouldMoveToWorking ? 'Fallback Ready autorizado: Working não tinha task executável; item movido para Working antes da atribuição.' : 'Primeira task executável em Working e atribuível encontrada.',
     });
 
     const outPath = writeOutputFile(result);

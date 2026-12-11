@@ -44,5 +44,4 @@ operador; reativa o agente depois de corrigir a causa ou vincula o secret. Ver
 
 - `Done`/`closed` sem o par `agent:qa:accepted` + `agent:security:accepted` → reabre
 - com o par, aplica as labels de solicitacao documental ausentes
-- normaliza `Working` acima de 5 conforme o papel
 - não cria tasks documentais: so revisa as que os documentadores devolvem

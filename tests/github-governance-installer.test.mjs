@@ -7,7 +7,7 @@ const workflow = fs.readFileSync('.github/workflows/apply-github-governance.yml'
 
 test('governance installer is fail-closed and organization scoped', () => {
   assert.match(source, /ControleOnline/);
-  assert.match(source, /WORKING_LIMIT = 5/);
+  assert.doesNotMatch(source, /WORKING_LIMIT/);
   assert.match(source, /refs\/heads\/dev/);
   assert.match(source, /refs\/heads\/staging/);
   assert.match(source, /refs\/heads\/master/);
@@ -15,10 +15,10 @@ test('governance installer is fail-closed and organization scoped', () => {
   assert.match(source, /bypass_actors: \[\]/);
 });
 
-test('installer provisions gate before ruleset and normalizes overflow', () => {
+test('installer provisions gate before ruleset and never returns Working tasks to Ready', () => {
   assert.ok(source.indexOf('installWorkflow(repo)') < source.indexOf('upsertRuleset(repo)'));
-  assert.match(source, /working\.slice\(WORKING_LIMIT\)/);
-  assert.match(source, /option\.name === 'Ready'/);
+  assert.doesNotMatch(source, /normalizeWorking/);
+  assert.doesNotMatch(source, /option\.name === 'Ready'/);
 });
 
 test('workflow consumes administrative secret without printing it', () => {

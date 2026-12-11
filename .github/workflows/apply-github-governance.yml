@@ -26,7 +26,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN || secrets.GITHUB_ADMIN_TOKEN || secrets.GITHUB_TOKEN }}
           GOVERNANCE_ORG: ControleOnline
-          GOVERNANCE_PROJECT_NUMBER: "1"
           GOVERNANCE_DRY_RUN: ${{ inputs.dry_run }}
         run: node workers/automate/scripts/apply-github-governance.mjs
 
