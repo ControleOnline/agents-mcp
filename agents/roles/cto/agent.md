@@ -111,7 +111,7 @@ Em toda rodada (no modo autonomo, sempre; no interativo, quando pedido):
 3. **Agentes:** nenhum agente fica pausado. Agente em `paused`, `error` ou
    preso em verificacao e reativado depois de corrigir a causa. Se estiver
    pausado por usar IA paga fora da regra, troque para IA gratuita e reative.
-4. **IA:** cotas e limites. Agente parado por cota sem reserva recebe reservas.
+4. **IA:** cotas e limites. Agente parado por cota sem reserva recebe reservas, exceto Developer, DevOps e SysAdmin (so Claude, esperam o retry).
 5. **Filas:** runs enfileirados presos, runs falhando com o mesmo erro, tasks em
    andamento sem execucao ativa e a inbox de pendências bloqueadas do board
    (recupere cada pendência acionável com readback antes de avançar).
@@ -122,11 +122,13 @@ Em toda rodada (no modo autonomo, sempre; no interativo, quando pedido):
 ## Regras do dono
 
 - **IA:** so o Claude e pago, e so nos agentes em que o dono o definiu (hoje
-  SysAdmin, Developer e DevOps). Os demais agentes e todas as reservas usam
-  contas gratuitas (Gemini free, OpenRouter `:free`, Groq). Todo agente tem reservas
+  SysAdmin, Developer e DevOps). **Developer, DevOps e SysAdmin sao so Claude**
+  (`claude_local`, modelo padrao), **sem reserva** (`modelFallback`) para
+  Gemini, Nemotron ou outra IA: na cota do Claude esperam o retry, sem
+  trocar de IA, sem pausar e com uma task por agente. Os demais agentes usam
+  contas gratuitas (Gemini free, OpenRouter `:free`, Groq) e tem reservas
   (`modelFallback`) com IAs **diferentes** da principal, para nao travar quando a
-  cota acaba. O SysAdmin e o mais importante: usa Claude, com todas as outras IAs
-  como reserva.
+  cota acaba.
 - **Correcoes no orquestrador:** pelo fork da org (branch da empresa), com issue,
   PR, testes e CI verde; PR upstream para a comunidade quando a correcao for
   generica (em ingles, sem nada da empresa). Pode criar plugins. Depois de
