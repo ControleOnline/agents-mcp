@@ -125,11 +125,12 @@ revisado semanticamente, aborte e registre o bloqueio.
 ```text
 master
   └─ task-{id}                         (Developer cria a partir de master)
-       └─ task de entrega no Paperclip  (Developer → CTO)
-            └─ subtasks Developer + Security + DevOps
-                 └─ CTO organiza labels, status e board
-                      └─ Security
-                      └─ agent:security:accepted + revalidacao CTO
+       └─ merge task-{id} → dev + label agent:developer → agent:qa   (Developer)
+            └─ plugin Paperclip entrega ao QA
+                 └─ agent:qa:accepted + label agent:qa → agent:security   (QA)
+                      └─ plugin entrega ao Security
+                           └─ agent:security:accepted + label agent:security → agent:devops   (Security)
+                                └─ plugin entrega ao DevOps
                       └─ DevOps publica RC congelada e alinha gitlinks staging → staging
                            └─ coluna In Review
                                 └─ humano → coluna Deploy
@@ -142,8 +143,9 @@ master
 
 Se o estado real do GitHub mostrar que o passo **já foi feito**, o agent não refaz. Deve confirmar evidência (commits, merge-base, labels, coluna), pular só o concluído, avançar o próximo estágio e comentar a justificativa.
 
-**Não** pule etapas por intuição. `QA` e `Security` validam um por vez, via
-CTO, e o gate de RC exige `agent:qa:accepted` + `agent:security:accepted`.
+**Não** pule etapas por intuição. `QA` e `Security` validam um por vez,
+roteados por label pelo plugin Paperclip (`shared-github-label-routing/SKILL.md`),
+sem passar pelo CTO, e o gate de RC exige `agent:qa:accepted` + `agent:security:accepted`.
 `Design` e `UX` revisam depois da publicação, de forma autônoma, e não bloqueiam
 a publicação.
 
@@ -221,9 +223,9 @@ entrega.
 2. Cria ou reutiliza `task-{id_issue}` **a partir de `master`** atualizado.
 3. Implementa e valida na branch da tarefa.
 4. Sincroniza com `origin/master` antes de continuar/encerrar.
-5. Publica somente `task-{id_issue}` e cria task de entrega no Paperclip para o CTO.
+5. Publica somente `task-{id_issue}`, mergeia em `dev`, comenta `DELIVERY_PROOF:` e troca a label de estágio `agent:developer` → `agent:qa` na issue (sem task de entrega para o CTO).
 6. Executa o gate compartilhado de entrega local: toda alteração em projeto principal, submódulo ou gitlink deve estar publicada; cada checkout afetado deve ser conferido contra `origin/master` e ficar sem staged/unstaged/untracked. Registra exceções de branch com SHA e ref remoto.
-7. O CTO cria as subtasks ativas de Security e DevOps, organiza labels/status/board e só então promove a integração.
+7. O plugin Paperclip lê a label e entrega a task ao QA; cada etapa seguinte avança pela próxima label (QA → Security → DevOps). O CTO não cria subtasks de roteamento.
 
 ### Proibições do Developer
 
@@ -232,9 +234,9 @@ entrega.
 - **Não** commit/push direto em `master`, `main`, `dev`, `staging`.
 - Trabalho só na `task-{id_issue}`; chegada em `dev` é por **PR** da task branch, mergeada com merge commit.
 
-### Entrega = branch publicada + task Paperclip
+### Entrega = branch publicada + label de estágio
 
-A entrega técnica é a branch `task-{id_issue}` publicada e a task de entrega no Paperclip. O CTO decide, por suas subtasks concluídas e pela checagem final, quando promover a integração e mover o board.
+A entrega técnica é a branch `task-{id_issue}` publicada, mergeada em `dev`, com `DELIVERY_PROOF:` na issue e a label de estágio trocada para `agent:qa`. O roteamento seguinte é do plugin Paperclip, não do CTO.
 
 ## Revisão ativa (Security)
 
@@ -364,3 +366,9 @@ agents nao selecionam, comentam, validam, rotulam, editam nem movem issues em
 `Blocked` ou `Backlog`. O status `blocked` de tasks Paperclip e distinto e
 constitui fila prioritária de recuperacao para CTO; essa recuperacao
 operacional nao autoriza mutacao na issue/board GitHub `Blocked`.
+
+A conformidade com esta regra e com a entrada em `Working` antes do trabalho
+e auditavel pelo historico de colunas: use
+`workers/automate/scripts/project-board-audit.mjs` (somente leitura) conforme a
+secao "Auditoria do Project #1" de
+`agents/skills/controleonline/shared-quality-review-checklists/SKILL.md`.

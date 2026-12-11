@@ -44,16 +44,21 @@ test('documenters only take published issues already approved by UX and Design',
   }
 });
 
-test('Developer captures its own next task, one at a time, and delivers to CTO', () => {
+test('Developer captures its own next task, one at a time, and hands off by label (#307)', () => {
   const developer = role('developer');
   assert.match(developer, /\*\*autônomo\*\*: pega sozinho a próxima task dele, \*\*uma por vez\*\*/);
-  assert.match(developer, /entrega ao CTO, que envia para QA e Security/);
+  assert.match(developer, /remover `agent:developer`[\s\S]*adicionar `agent:qa`/);
+  assert.match(developer, /shared-github-label-routing\/SKILL\.md/);
+  assert.doesNotMatch(developer, /entrega ao CTO, que envia para QA e Security/);
+  assert.doesNotMatch(developer, /task de entrega no Paperclip vinculada à task mãe, destinada ao CTO/);
   assert.doesNotMatch(developer, /captura do Developer é executada pelo CTO/);
 });
 
-test('CTO sends to QA and Security and then to the human', () => {
+test('the plugin routes Developer → QA → Security → DevOps by labels, not the CTO (#307)', () => {
   const cto = role('cto');
-  assert.match(cto, /`Developer` \(autonomo\) → `CTO` → `QA` →\s+`CTO` → `Security` → `CTO` → humano/);
+  assert.match(cto, /`Developer` → `QA` →\s+`Security` → `DevOps` → humano/);
+  assert.match(cto, /O CTO \*\*nao\*\* e etapa de roteamento/);
+  assert.doesNotMatch(cto, /sempre via CTO/);
   assert.match(cto, /UX` e `Design` \*\*nao fazem parte da esteira\*\*/);
   const taskGov = skill('shared-operations-task-governance');
   assert.match(taskGov, /Developer é autônomo/);
@@ -70,10 +75,13 @@ test('DevOps acts on its own at the defined moments and hands off', () => {
   }
 });
 
-test('QA and Security return to CTO and form the RC gate', () => {
+test('QA and Security hand off by label, never back to the CTO, and form the RC gate (#307)', () => {
+  const next = { qa: 'agent:security', security: 'agent:devops' };
   for (const name of ['qa', 'security']) {
     const source = role(name);
-    assert.match(source, /volta ao\s+CTO/, name);
+    assert.doesNotMatch(source, /volta ao\s+CTO/, name);
+    assert.match(source, new RegExp(`remova \`agent:${name}\` e adicione \`${next[name]}\``), name);
+    assert.match(source, new RegExp(`remova \`agent:${name}\` e adicione \`agent:developer\``), name);
     assert.match(source, /agent:qa:accepted` \+ `agent:security:accepted`/, name);
   }
 });
