@@ -89,8 +89,33 @@ para os documentadores.
 
 1. Comente na issue o que ajustar + checklist não atendido (obrigatório), com a
    tela/URL inspecionada.
-2. Adicione `agent:design:rejected` e remova `agent:design` se presente.
+2. Na mesma chamada, adicione `agent:design:rejected` + `agent:developer` e remova
+   `agent:design` se presente; o roteamento por labels entrega a correção ao Developer
+   (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`).
 3. Volte a task para `todo`: reabra a issue e recoloque-a em `Ready` para uma
    nova rodada do Developer. A publicacao ja feita nao e desfeita nem impedida.
 
 Em ambos os casos o trabalho desta passagem **termina**.
+
+## Design-first (antes do Developer) — 2026-12-11
+
+Toda task com tela/fluxo **inicia por Design + UX**, antes do Developer.
+Design/UX definem telas, jornada, estados (vazio/loading/erro/sucesso),
+copy e criterios de aceite, e entregam **prototipo interativo navegavel**
+(artefato clicavel, ex. artefato Claude) com link/anexo comentado na issue.
+Sem prototipo aprovado, Developer nao captura a task.
+
+Labels da fase previa (nao reusar `:accepted`, que e pos-publicacao):
+`agent:design:prototype-accepted`, `agent:ux:prototype-accepted`,
+`agent:design:prototype-rejected`, `agent:ux:prototype-rejected`.
+Par prototype-accepted = handoff automatico ao Developer pelo plugin
+(polling de labels), sem passar por Manager/CTO. Rejeicao de definicao
+volta para Design/UX revisar prototipo, nao para Developer.
+Quartet pos-publicacao continua: QA, Security, Design, UX com
+`:accepted/:rejected` na tela real; rejeicao pos volta primeiro a
+Design/UX revisar spec/prototipo, depois Developer corrige.
+Task sem tela (infra/backend puro): Design/UX registram
+`prototype-accepted` com justificativa "sem tela" na issue.
+Padroes visuais seguem identidade definida pelo agente Marketing.
+
+Entrega Design/UX: **um unico artefato interativo com layout mobile E desktop**, os dois no mesmo artefato (alternavel/navegavel), antes do Developer. Sem os dois layouts, nao aplicar prototype-accepted.

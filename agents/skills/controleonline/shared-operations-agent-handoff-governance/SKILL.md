@@ -13,18 +13,18 @@ handoff textual ou commit apenas local não são entrega.
 2. nunca atribua a task a pessoas, bots ou fallbacks tecnicos; assignee nao faz parte do fluxo
 3. agentes nao fecham tasks fora do rito de colunas; humanos controlam `closed` quando aplicavel
 4. se a task estiver em `Ready` ou `Working` sem `agent:*`, a entrada padrao e `Developer`
-5. fluxo tecnico padrao (sequencial, sempre via CTO):
-   - toda etapa de validacao devolve a task ao `CTO`, que confere a entrega e encaminha a proxima etapa; nenhuma etapa encaminha direto para outra e nenhuma roda em paralelo
-   - `Developer` e autonomo: pega sozinho a proxima task dele, uma por vez, implementa em `task-{id}` (de `master`), **merge em `dev`**, task em `Working`, e entrega ao CTO
-   - CTO confere e encaminha ao `QA`, que registra `agent:qa:accepted` ou `agent:qa:rejected` e devolve ao CTO
-   - CTO encaminha ao `Security`, que registra `agent:security:accepted` ou `agent:security:rejected` e devolve ao CTO
-   - rejeicao de QA ou Security: volta ao `Developer` e a esteira recomeca pela etapa que rejeitou
-   - com o par `agent:qa:accepted` + `agent:security:accepted` e revalidacao do CTO, o CTO manda ao humano
-   - `DevOps` e autonomo nos momentos definidos (merge em `dev`, staging, RC para `master`, release): cria/congela RC de 1 a 5 tasks com o par aceito, promove exatamente o manifesto para `staging` e devolve ao CTO, que move somente as tasks inventariadas para **`In Review`**
+5. fluxo tecnico padrao (sequencial, roteado por labels pelo plugin Paperclip; `agents/skills/controleonline/shared-github-label-routing/SKILL.md`):
+   - o CTO **nao** e etapa de roteamento: nenhuma etapa devolve a task ao CTO para que ele encaminhe a proxima; cada agente grava o proximo estagio na issue e o plugin `paperclip.github-issues` entrega a mesma task ao agente da label
+   - a issue tem no maximo **uma** label de estagio (`agent:<papel>`) por vez; labels `agent:<papel>:accepted|rejected|done` sao decisoes e nao roteiam
+   - `Developer` e autonomo: pega sozinho a proxima task dele, uma por vez, implementa em `task-{id}` (de `master`), **merge em `dev`**, task em `Working`, e troca `agent:developer` por `agent:qa`
+   - `QA` registra `agent:qa:accepted` e troca `agent:qa` por `agent:security`, ou registra `agent:qa:rejected` e troca por `agent:developer`
+   - `Security` registra `agent:security:accepted` e troca `agent:security` por `agent:devops`, ou registra `agent:security:rejected` e troca por `agent:developer`
+   - rejeicao de QA ou Security: o plugin entrega ao `Developer`, que corrige e reinicia a esteira por `agent:qa`
+   - `DevOps` e autonomo nos momentos definidos (merge em `dev`, staging, RC para `master`, release): com `agent:devops` + o par aceito cria/congela RC de 1 a 5 tasks, promove exatamente o manifesto para `staging`, remove `agent:devops` e registra o handoff; somente as tasks inventariadas vao para **`In Review`**
    - humano move a task/RC homologada para **`Deploy`**; a mudança é a autorização explícita de publicação
    - item em **`Deploy`** publica a **mesma RC congelada** em `master`; com Security aceito move para **`Done`**, sem Security/evidencia move para **`Working`** para segunda rodada de validação
    - `UX` e `Design`: fora da esteira e **sem bloquear a publicacao**. Autonomos, por labels, pegam issues publicadas sem `agent:ux:accepted` / `agent:design:accepted`; aprovam com a label `:accepted` ou, se precisar de ajuste, comentam, aplicam `:rejected` e voltam a task para `todo` (issue reaberta em `Ready`) para o Developer
-   - documentacao: fora da esteira do CTO. O `technical-documenter` e o `tutorial-assistant` capturam sozinhos, a cada rodada, **uma** issue publicada que ja tenha `agent:ux:accepted` + `agent:design:accepted` (sem o `:done` do proprio papel), documentam, aplicam `agent:<papel>:done` e encaminham a task ao CTO para revisao (aprova e encerra, ou devolve removendo `:done` e recolocando `agent:<papel>`); so os documentadores marcam `:done`
+   - documentacao: fora da esteira do CTO. O `technical-documenter` e o `tutorial-assistant` capturam sozinhos, a cada rodada, **uma** issue publicada que ja tenha `agent:ux:accepted` + `agent:design:accepted` (sem o `:done` do proprio papel), documentam, aplicam `agent:<papel>:done` e encaminham a task ao CTO para revisao (aprova e encerra, ou devolve removendo `:done` e recolocando `agent:<papel>`); essa revisao documental e P3 do CTO e nao e roteamento da esteira tecnica; so os documentadores marcam `:done`
 6. **Pulo de etapa ja concluida:** se o passo ja estiver feito (evidencia no GitHub), pule, avance e comente a justificativa. Security ainda registra aceite/recusa da propria etapa.
 7. qualquer etapa pode abrir task paralela de infraestrutura com `agent:sysadmin`; nunca substitui a tarefa-mae
 8. quando o `Sysadmin` concluir a paralela, comenta na mae e aplica o handoff cabivel
