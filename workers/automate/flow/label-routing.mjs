@@ -6,8 +6,10 @@ export const STAGE_LABELS = {
   qa: 'agent:qa',
   security: 'agent:security',
   devops: 'agent:devops',
-  design: 'agent:design',
-  ux: 'agent:ux',
+  'design-ux': 'agent:design-ux',
+  cmo: 'agent:cmo',
+  'marketing-manager': 'agent:marketing-manager',
+  'marketing-analyst': 'agent:marketing-analyst',
   technicalDocumenter: 'agent:technical-documenter',
   tutorialAssistant: 'agent:tutorial-assistant',
   sysadmin: 'agent:sysadmin',
@@ -34,9 +36,22 @@ export const NEXT_STAGE = {
   developer: { delivered: STAGE_LABELS.qa },
   qa: { accepted: STAGE_LABELS.security, rejected: STAGE_LABELS.developer },
   security: { accepted: STAGE_LABELS.devops, rejected: STAGE_LABELS.developer },
-  design: { rejected: STAGE_LABELS.developer },
-  ux: { rejected: STAGE_LABELS.developer },
+  // Single Design/UX agent (agents-mcp#355): post-publication rejection goes to the Developer.
+  'design-ux': { rejected: STAGE_LABELS.developer },
 };
+
+// Legacy labels kept readable after the Design/UX merge (#355) and the marketing
+// hierarchy (#356): old label -> current stage label.
+export const LEGACY_STAGE_LABELS = {
+  'agent:design': STAGE_LABELS['design-ux'],
+  'agent:ux': STAGE_LABELS['design-ux'],
+  'agent:marketing': STAGE_LABELS['marketing-analyst'],
+};
+
+/** The current stage label for a (possibly legacy) label. */
+export function canonicalStageLabel(label) {
+  return LEGACY_STAGE_LABELS[label] ?? label;
+}
 
 export function isStageLabel(label) {
   return ALL_STAGE_LABELS.includes(label);

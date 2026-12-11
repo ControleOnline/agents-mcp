@@ -124,14 +124,14 @@ Candidata se **qualquer** for verdadeira:
 1. possui `agent:developer`;
 2. esta em `Ready` sem nenhum `agent:*` (entrada padrao do fluxo);
 3. esta em `Working` sem nenhum `agent:*`, quando nao houver evidencia de ownership humano exclusivo;
-4. possui `agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected` ou `agent:design:rejected` e ainda precisa de correcao pelo Developer (ajuste de UX/Design volta a issue para `Ready`).
+4. possui `agent:qa:rejected`, `agent:security:rejected` ou `agent:design-ux:rejected` e ainda precisa de correcao pelo Developer (ajuste de Design/UX volta a issue para `Ready`).
 
 Nao candidata se houver decisao/revisao ativa que ainda pertenca a `QA`, `Security` ou `DevOps` (por exemplo, aguardando aceite/recusa com `agent:qa`, `agent:security` ou pacote de RC).
 
 Ordem de prioridade do `Developer` (por **tipo**):
 
 1. `hotfix`
-2. `agent:qa:rejected`, `agent:security:rejected`, `agent:ux:rejected` ou `agent:design:rejected`
+2. `agent:qa:rejected`, `agent:security:rejected` ou `agent:design-ux:rejected`
 3. `bug`
 4. demais tipos (`enhancement`, `feature` ou sem tipo)
 
@@ -150,7 +150,7 @@ Ordem de prioridade do `Developer` (por **tipo**):
 | `agent:<papel>` | Solicitacao/marcacao para o papel (**qualquer status**) |
 | `agent:<papel>:done` | Trabalho deste papel ja concluido nesta issue |
 
-Pre-requisito obrigatorio: issue **publicada** com `agent:ux:accepted` **e** `agent:design:accepted`. Sem as duas, nao e candidata.
+Pre-requisito obrigatorio: issue **publicada** com `agent:design-ux:accepted`. Sem ela, nao e candidata.
 
 Cumprido o pre-requisito, candidata se **qualquer** for verdadeira:
 
@@ -168,7 +168,7 @@ Candidata quando a entrega esta **publicada** (issue `Done`/`closed`, RC promovi
 - Aprovado: `agent:<papel>:accepted` (remove `agent:<papel>` e `:rejected` anterior).
 - Ajuste: comentario objetivo + `agent:<papel>:rejected`; a task volta para `todo` (issue reaberta e em `Ready`) para o Developer. A publicacao feita nao e desfeita.
 
-Com `agent:ux:accepted` + `agent:design:accepted` a issue fica liberada para os documentadores.
+Com `agent:design-ux:accepted` a issue fica liberada para os documentadores.
 
 Conclusao documental: comentar + `agent:<papel>:done` + remover `agent:<papel>` + encaminhar a task de execucao ao CTO para revisao. Sem `accepted`/`rejected`. Os documentadores tambem descobrem trabalho de forma autonoma na producao (ver `shared-documentation-documentation-governance`, **Autonomia dos documentadores**).
 

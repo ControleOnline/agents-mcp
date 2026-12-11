@@ -39,8 +39,10 @@ url key do agente:
 | `agent:qa` | QA (`qa`) |
 | `agent:security` | Security (`security`) |
 | `agent:devops` | DevOps (`devops`) |
-| `agent:design` | Design (`design`) |
-| `agent:ux` | UX (`ux`) |
+| `agent:design-ux` | Design/UX (`design-ux`); `agent:design`/`agent:ux` legados também |
+| `agent:cmo` | CMO (`cmo`) |
+| `agent:marketing-manager` | Gerente de Marketing (`gerente-de-marketing`) |
+| `agent:marketing-analyst` | Analista de Marketing (`analista-de-marketing`); `agent:marketing` legado também |
 | `agent:technical-documenter` | Technical Documenter (`technical-documenter`) |
 | `agent:tutorial-assistant` | Tutorial Assistant (`tutorial-assistant`) |
 | `agent:sysadmin` | SysAdmin (`sysadmin`) |
@@ -59,14 +61,16 @@ url key do agente:
 | DevOps | RC congelada publicada em `staging` | `agent:devops` | — (task fica em `In Review` para o humano) | — |
 | humano | move para `Deploy` | — | `agent:devops` | DevOps |
 | DevOps | delta publicado em `master` | `agent:devops` | — (pré-publicação encerrada) | — |
-| Design / UX | ajuste pedido pós-publicação | `agent:design` / `agent:ux` | `agent:<papel>:rejected` + `agent:developer` | Developer |
+| Design/UX | protótipo aprovado (design-first) | `agent:design-ux` | `agent:design-ux:prototype-accepted` + `agent:developer` | Developer |
+| Design/UX | protótipo a revisar | — | `agent:design-ux:prototype-rejected` | Design/UX |
+| Design/UX | ajuste pedido pós-publicação | `agent:design-ux` | `agent:design-ux:rejected` + `agent:developer` | Developer |
 
 O dual-gate QA + Security continua obrigatório antes de RC/`staging`/`Deploy`:
 ele é cumprido em sequência (QA → Security), e o DevOps só recebe a task com
 `agent:qa:accepted` + `agent:security:accepted` na issue. Hotfix segue a
 exceção já definida em `shared-github-github-flow/SKILL.md`.
 
-Depois da publicação, Design, UX e documentadores continuam **autônomos**:
+Depois da publicação, Design/UX e documentadores continuam **autônomos**:
 capturam sozinhos as issues publicadas (`shared-operations-issue-queue-discovery`,
 template pós-publicação), sem depender do CTO nem de label de estágio. Só a
 recusa deles usa o roteamento: o revisor aplica `agent:<papel>:rejected` +

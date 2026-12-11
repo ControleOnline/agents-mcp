@@ -30,8 +30,8 @@ para comecar e nao dependem de task criada por terceiros.
    `agent:<papel>` continuam valendo como pedido explicito e tem precedencia.
    So documenta o que esta comprovadamente em producao; o que ainda esta em
    `dev`, `staging` ou RC nao publicada fica fora.
-   **Pre-requisito de UX e Design:** so entra issue publicada que ja tenha
-   `agent:ux:accepted` **e** `agent:design:accepted`. UX e Design revisam
+   **Pre-requisito de Design/UX:** so entra issue publicada que ja tenha
+   `agent:design-ux:accepted`. Design/UX revisam
    depois da publicacao, de forma autonoma; sem as duas aprovacoes (ou com
    ajuste pedido por eles) a issue espera, inclusive com pedido `agent:<papel>`.
 2. **Cria a propria task de execucao** de documentacao, ligada a issue/release
@@ -65,7 +65,7 @@ O `technical-documenter` **cria e atualiza** a wiki tecnica dos repositorios afe
 
 - **Nao aprova** e **nao recusa** tarefas.
 - Labels: `agent:technical-documenter` / `agent:technical-documenter:done`.
-- Issues `closed` sem `:done` tambem sao elegiveis, desde que tenham `agent:ux:accepted` + `agent:design:accepted`.
+- Issues `closed` sem `:done` tambem sao elegiveis, desde que tenham `agent:design-ux:accepted`.
 - Multi-repo: documentar todos os afetados; links cruzados preferiveis.
 - Navegacao humana: Home da wiki por categoria + `AGENTS.md` como ponte.
 - A wiki de cada repositorio fica versionada como submodulo `docs/wiki` (`<repo>.wiki.git`, branch `master`); documentacao vai sempre para a wiki e o ponteiro do submodulo e atualizado na branch da task. Substitui a regra antiga de nao usar submodulo `docs/wiki`. Padrao completo: `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md`.
@@ -102,6 +102,6 @@ Detalhes operacionais por papel ficam em `agents/skills/controleonline/by-role-<
 Para **nao furar** a documentacao no caminho ate `Done`/`master`:
 
 1. **DevOps** (publish `staging`→`master`): ao mover filhas de produto para `Done`, se ainda nao houver `:done` documental, **aplica** `agent:technical-documenter` e/ou `agent:tutorial-assistant` (solicitacao). Nunca inventa `:done`. Ver `master-publication.md`.
-2. **CTO** (P7 higiene): `Done`/`closed` sem o par `agent:qa:accepted` + `agent:security:accepted` → reabre; com o par, aplica labels de solicitacao documental ausentes. UX e Design nao sao gate de `Done`. Ver `agents/roles/cto/agent.md` e checklist do README do CTO.
-3. Documentadores processam a fila por `agent:<papel>` (ou `closed` sem `:done`) conforme `issue-queue-discovery.md`, alem da varredura autonoma de producao (secao **Autonomia dos documentadores**), sempre com o pre-requisito `agent:ux:accepted` + `agent:design:accepted`.
+2. **CTO** (P7 higiene): `Done`/`closed` sem o par `agent:qa:accepted` + `agent:security:accepted` → reabre; com o par, aplica labels de solicitacao documental ausentes. Design/UX nao sao gate de `Done`. Ver `agents/roles/cto/agent.md` e checklist do README do CTO.
+3. Documentadores processam a fila por `agent:<papel>` (ou `closed` sem `:done`) conforme `issue-queue-discovery.md`, alem da varredura autonoma de producao (secao **Autonomia dos documentadores**), sempre com o pre-requisito `agent:design-ux:accepted`.
 4. Ao concluir, a task de execucao segue para a **Revisao do CTO**.

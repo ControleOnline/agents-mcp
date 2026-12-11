@@ -6,5 +6,5 @@
    espacamento, icones, templates, exemplos bons/ruins, changelog.
 3. Publicar resumo humano na wiki geral apontando para o repo.
 4. Design/UX: prototipo design-first segue estes padroes; desvio
-   exige justificativa na issue e aceite Marketing.
+   exige justificativa na issue e aceite do Gerente de Marketing (CMO decide mudanca de marca).
 5. Assets binarios versionados no Git; nada de segredo/dado pessoal.

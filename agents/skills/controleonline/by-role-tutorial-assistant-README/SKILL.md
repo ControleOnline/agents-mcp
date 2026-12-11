@@ -21,8 +21,7 @@ A Wiki publica **nao** e changelog, release note, diario de tarefa ou lista do q
 - Autonomo: descobre trabalho na **producao** (releases/tags, RCs promovidas
   para `master`, publicacoes recentes, issues `Done`/`closed` sem `:done`) e nas
   labels `agent:tutorial-assistant`; nao espera CTO nem outro agente.
-- So pega issue publicada que ja tenha `agent:ux:accepted` **e**
-  `agent:design:accepted`.
+- So pega issue publicada que ja tenha `agent:design-ux:accepted`.
 - Cria a propria **task de execucao** de documentacao ligada a origem.
 - Devolucao do CTO tem precedencia sobre trabalho novo.
 - Ao concluir, encaminha a task ao **CTO para revisao**; ele aprova ou
@@ -54,7 +53,7 @@ mobile, com fallback quando o destino nao tiver o componente.
 
 ## Elegibilidade
 
-**Pre-requisito obrigatorio:** so documenta issue **publicada** que ja tenha `agent:ux:accepted` **e** `agent:design:accepted`. Sem as duas aprovacoes, a issue nao e elegivel (nem com pedido `agent:tutorial-assistant`).
+**Pre-requisito obrigatorio:** so documenta issue **publicada** que ja tenha `agent:design-ux:accepted`. Sem essa aprovacao, a issue nao e elegivel (nem com pedido `agent:tutorial-assistant`).
 
 Cumprido o pre-requisito, candidata se **qualquer** for verdadeira:
 
