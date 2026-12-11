@@ -169,9 +169,10 @@ test('an undispatchable target agent is a human-owned blocker, not a control-pla
   assert.match(handoff, /redigem\*{0,2}\s*\n?`?adapterConfig/i);
   assert.match(handoff, /GET \/api\/agents\/me/);
 
-  // the CTO's P0 must point at the exception instead of looping on recovery
-  assert.match(ctoAgent, /nao e recuperavel pelo CTO/i);
+  // the CTO is the board operator: it fixes the cause and reactivates the agent
+  assert.match(handoff, /CTO e o operador do board/i);
   assert.match(ctoAgent, /Agent de destino nao despachavel/i);
+  assert.match(ctoAgent, /reativa o\s+agente/i);
   assert.match(ctoSkill, /Agent de destino nao despachavel/i);
 });
 
@@ -191,4 +192,21 @@ test('Manager role is merged into CTO (#286)', () => {
   assert.match(ctoAgent, /Excecao `agents-mcp`: o CTO pode editar/);
   assert.doesNotMatch(ctoAgent, /\bManager\b/);
   assert.doesNotMatch(ctoSkill, /\bManager\b/);
+});
+
+test('CTO keeps the board moving on its own and records permanent knowledge in agents-mcp', () => {
+  assert.match(ctoAgent, /Modo interativo × autonomo/);
+  assert.match(ctoAgent, /SysAdmin corrigindo servidor em producao[\s\S]*Governanca[\s\S]*Demais tasks/);
+  assert.match(ctoAgent, /Uma task por vez, da mais facil para a mais dificil/);
+  const sharedBaseline = fs.readFileSync('agents/skills/controleonline/shared-operations-agent-execution-baseline/SKILL.md', 'utf8');
+  assert.match(sharedBaseline, /uma task por vez, sempre da mais facil[\s\S]*SysAdmin corrigindo servidor em producao[\s\S]*governanca[\s\S]*interrompendo a task atual/i);
+  assert.match(ctoAgent, /Todo conhecimento permanente/);
+  assert.match(ctoAgent, /nenhum agente fica pausado/i);
+  assert.match(ctoAgent, /IAs \*\*diferentes\*\* da principal/);
+  assert.doesNotMatch(ctoAgent, /paperclip(?![-a-z]*\/SKILL\.md)/i);
+  const standards = fs.readFileSync('agents/skills/controleonline/shared-operations-company-standards/SKILL.md', 'utf8');
+  assert.match(standards, /Guzzle/);
+  assert.match(standards, /report@controleonline\.com/);
+  const baseline = fs.readFileSync('agents/skills/controleonline/shared-operations-agent-execution-baseline/SKILL.md', 'utf8');
+  assert.match(baseline, /shared-operations-company-standards/);
 });

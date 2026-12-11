@@ -69,6 +69,7 @@ Todo agent **deve estender** `operations/paperclip-direct-execution.md`.
 - `quality/task-completion-criteria.md`
 
 ### operations/
+- `operations/company-standards.md` — regras permanentes da Controle Online para todos os agentes (`agents/skills/controleonline/shared-operations-company-standards/SKILL.md`)
 - `operations/agent-execution-baseline.md`
 - `operations/agent-wrapper-contract.md`
 - `operations/agent-handoff-governance.md`
@@ -76,6 +77,7 @@ Todo agent **deve estender** `operations/paperclip-direct-execution.md`.
 - `operations/operational-source-of-truth.md`
 - `operations/log-investigation-evidence.md`
 - `operations/email-reading-fallback.md`
+- `operations/browser-usage.md` — uso do navegador do dono (Claude in Chrome): sem senhas, login/captcha do dono (`agents/skills/controleonline/shared-operations-browser-usage/SKILL.md`)
 - `operations/paperclip-direct-execution.md — cooperacao obrigatoria com Paperclip/workers/runners/Actions
 - `operations/issue-queue-discovery.md`
 
@@ -99,3 +101,5 @@ Todo agent que toque em branch, integracao ou promocao deve seguir essa skill.
 - `DevOps` promove cada task individual para **`staging`**, `In Review` → `Deploy` → `master`; com o par QA+Security → `Done`, sem o par → `Working` para segunda validacao
 - `UX` / `Design` revisam depois da publicacao, sem bloquear; documentadores so apos os dois aceites
 - nenhum agent fecha task no lugar do rito humano/board quando aplicavel
+
+- `operations/module-system.md` — sistema de modulos, dominio/tenant/tema, vitrines/depositos e marketplace generico (`agents/skills/controleonline/shared-operations-module-system/SKILL.md`)
