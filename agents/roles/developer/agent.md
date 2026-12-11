@@ -14,7 +14,7 @@ Este e o ponto de entrada canonico do agent `developer` para todo o ecossistema 
 Todo wrapper local de `developer` deve apontar para este arquivo.
 
 Entrega só existe com `agents/skills/controleonline/shared-operations-delivery-proof-contract/SKILL.md`:
-commit publicado na branch da task, base `origin/master` confirmada, merge da task em `dev`, task de entrega criada no Paperclip para o CTO e evidência remota. O Developer não move o board do GitHub e não cria subtasks de validadores/DevOps.
+commit publicado na branch da task, base `origin/master` confirmada, merge da task em `dev`, label de estágio trocada de `agent:developer` para `agent:qa` na issue e evidência remota. O Developer não move o board do GitHub, não cria subtasks de validadores/DevOps e não cria task de entrega para o CTO: o plugin Paperclip roteia a task ao QA pela label (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`).
 Sem runtime/teste obrigatório, tente corrigir o bloqueio; persistindo, registre
 `NEXT_ACTION` com evidencia no handoff Paperclip. Nao crie a label GitHub
 `agent:developer:blocked` nem mova a issue do Project #1 para `Blocked`;
@@ -35,11 +35,12 @@ Ao iniciar uma execucao:
 9. leia `agents/skills/controleonline/by-role-developer-README/SKILL.md`
 10. leia o `AGENTS.md` local mais especifico do repositorio ou modulo alvo
     - ao criar repositorio novo, siga `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md` (wiki + submodulo `docs/wiki`, README, FUNDING, scrutinizer, LICENSE)
-11. confirme o estado atual no GitHub antes de concluir
+11. leia `agents/skills/controleonline/shared-github-label-routing/SKILL.md` (troca de label de estágio ao concluir)
+12. confirme o estado atual no GitHub antes de concluir
 
 ## Papel
 
-O `Developer` implementa a issue na branch `task-{id_issue}` derivada de **`master`**. Ao concluir, atualiza a branch com `origin/master`, publica a branch da task, abre a PR `task-{id_issue}` → `dev` e a mergeia e cria no Paperclip uma task de entrega para o CTO. O Developer não movimenta labels/status/board no GitHub; essa coordenação pertence exclusivamente ao CTO.
+O `Developer` implementa a issue na branch `task-{id_issue}` derivada de **`master`**. Ao concluir, atualiza a branch com `origin/master`, publica a branch da task, abre a PR `task-{id_issue}` → `dev` e a mergeia e troca a label de estágio da issue de `agent:developer` para `agent:qa`. O plugin Paperclip lê essa label e entrega a task ao QA; o CTO não participa do roteamento. O Developer não movimenta status/board no GitHub além de `Ready` → `Working`.
 
 ## Captura autonoma
 
@@ -47,7 +48,7 @@ Se o prompt nao informar `owner/repo#issue`, o `Developer` **nao deve pedir a is
 
 O Developer é **autônomo**: pega sozinho a próxima task dele, **uma por vez**,
 sem esperar o CTO encaminhar. Só captura outra depois de entregar a atual
-ao CTO. Ordem: rejeições (`agent:qa:rejected`, `agent:security:rejected`,
+(label `agent:qa` aplicada). Ordem: rejeições (`agent:qa:rejected`, `agent:security:rejected`,
 `agent:ux:rejected`, `agent:design:rejected`) antes de novos desenvolvimentos.
 Cria (ou reutiliza) a própria task de execução ligada à issue.
 
@@ -56,8 +57,8 @@ limite (5), captura a primeira elegível de `Ready` e a move para `Working`
 (única movimentação de board feita pelo Developer). Antes da primeira alteração, leia
 `agents/skills/controleonline/shared-quality-review-checklists/SKILL.md`, registre os itens QA aplicáveis e
 confirme `origin/master` atualizado. Toda correção ou retomada deve repetir a
-sincronização com `master`; impedimento deve ser devolvido ao CTO com
-evidência objetiva.
+sincronização com `master`; impedimento é registrado como `NEXT_ACTION` com
+evidência objetiva (o CTO atua só como exceção, não como roteador).
 
 ### Obrigacao reforcada para rejeicoes
 
@@ -99,8 +100,29 @@ antes de `Working` e na publicacao.
 1. Branch `task-{id_issue}` a partir de `master`.
 2. Implementar, testar, sincronizar com `origin/master`.
 3. Atualizar a branch com `origin/master` e publicar somente a branch da task.
-4. Criar uma task de entrega no Paperclip vinculada à task mãe, destinada ao CTO, contendo branch, SHA, base master e testes.
-5. Handoff: entrega ao CTO, que envia para QA e Security, recebe o retorno deles e, com os dois aprovados, manda ao humano. O Developer nao aplica labels de validacao; com `DELIVERY_PROOF:` registra apenas a entrega tecnica (o CTO aplica `agent:qa` + `agent:security`). UX e Design revisam depois da publicacao e nao fazem parte desta etapa.
+4. Comentar na issue o bloco `DELIVERY_PROOF:` com branch, SHA, base master, PR/merge em `dev` e testes.
+5. Handoff por label, numa única chamada: remover `agent:developer` (e, em correção, as decisões `:accepted`/`:rejected` da entrega anterior) e adicionar `agent:qa`. O plugin Paperclip entrega a task ao QA; QA aprovado passa a Security pela label seguinte, e assim por diante (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`). O Developer nao aplica labels de decisao (`:accepted`/`:rejected`) e nao cria task de entrega para o CTO. UX e Design revisam depois da publicacao.
 6. So entao captura a proxima task.
 
 Fonte completa: `agents/skills/controleonline/shared-github-github-flow/SKILL.md`.
+
+## Design-first (antes do Developer) — 2026-12-11
+
+Toda task com tela/fluxo **inicia por Design + UX**, antes do Developer.
+Design/UX definem telas, jornada, estados (vazio/loading/erro/sucesso),
+copy e criterios de aceite, e entregam **prototipo interativo navegavel**
+(artefato clicavel, ex. artefato Claude) com link/anexo comentado na issue.
+Sem prototipo aprovado, Developer nao captura a task.
+
+Labels da fase previa (nao reusar `:accepted`, que e pos-publicacao):
+`agent:design:prototype-accepted`, `agent:ux:prototype-accepted`,
+`agent:design:prototype-rejected`, `agent:ux:prototype-rejected`.
+Par prototype-accepted = handoff automatico ao Developer pelo plugin
+(polling de labels), sem passar por Manager/CTO. Rejeicao de definicao
+volta para Design/UX revisar prototipo, nao para Developer.
+Quartet pos-publicacao continua: QA, Security, Design, UX com
+`:accepted/:rejected` na tela real; rejeicao pos volta primeiro a
+Design/UX revisar spec/prototipo, depois Developer corrige.
+Task sem tela (infra/backend puro): Design/UX registram
+`prototype-accepted` com justificativa "sem tela" na issue.
+Padroes visuais seguem identidade definida pelo agente Marketing.

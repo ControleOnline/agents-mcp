@@ -136,9 +136,9 @@ que a task esta no inventario.
 
 - branch de trabalho: `task-{id_issue}` derivada de `master`
 - a branch `task-{id_issue}` nasce **sempre** do `master` (nunca de `dev`) e entra em **`dev`** por **PR** `task-{id_issue}` → `dev`; para chegar ao `master`, só por RC criada a partir do `master` com manifesto
-- `Developer` é autônomo: pega sozinho a próxima task dele, uma por vez, e entrega ao `CTO`
-- `CTO` envia para `QA` e `Security` (um por vez), recebe o retorno e, com os dois aprovados, manda ao humano
-- O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted` antes da revalidacao do `CTO`
+- `Developer` é autônomo: pega sozinho a próxima task dele, uma por vez, e entrega trocando a label de estágio `agent:developer` → `agent:qa`
+- o plugin Paperclip (`paperclip.github-issues`) roteia pela label: `QA` aprovado troca para `agent:security`, `Security` aprovado troca para `agent:devops`; recusa troca para `agent:developer`. O `CTO` não é etapa de roteamento (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`)
+- O gate de RC exige o par `agent:qa:accepted` + `agent:security:accepted`
 - `UX` e `Design` são autônomos e atuam **depois da publicação**, por labels; não bloqueiam a publicação. Ajuste pedido volta a task para `todo` (issue reaberta em `Ready`)
 - Documentadores só pegam tasks publicadas com `agent:ux:accepted` + `agent:design:accepted`
 - `DevOps` é autônomo nos momentos definidos (merge em `dev`, staging, RC para `master`, release) e passa adiante
@@ -191,7 +191,7 @@ Regras obrigatorias:
 
 ### Validadores ativos; GitHub Actions nao decide gate
 
-- `QA` e `Security` recebem a task do CTO, aplicam labels e participam do gate.
+- `QA` e `Security` recebem a task do plugin Paperclip pela label de estágio, aplicam labels e participam do gate.
 - `Design` e `UX` capturam sozinhos tasks publicadas e aplicam labels, sem gate.
 - GitHub Actions, checks de PR e workflows não aprovam, reprovam, bloqueiam nem
   substituem decisao de QA/Design/UX/Security.
@@ -220,11 +220,11 @@ Ordem:
 2. P2 Hotfix
 3. P3 Revisao de documentacao (documentadores autonomos entregam; CTO revisa)
 4. P4 Developer — rejeicoes de QA/Security/UX/Design (capturadas pelo proprio Developer)
-5. P5 QA e Security (um por vez, via CTO)
+5. P5 QA e Security (um por vez, roteados por label pelo plugin; CTO só corrige task parada)
 6. P6 Developer — novas tarefas (capturadas pelo proprio Developer)
 7. P7 Higiene residual + board
 
-P4 e P6 sao a fila do Developer autonomo: ele pega sozinho exatamente uma issue elegivel por vez (rejeicoes antes de novos desenvolvimentos) e entrega ao CTO. O CTO nao captura, nao encaminha e nao executa o papel de Developer.
+P4 e P6 sao a fila do Developer autonomo: ele pega sozinho exatamente uma issue elegivel por vez (rejeicoes antes de novos desenvolvimentos) e entrega trocando a label para `agent:qa`. O CTO nao captura, nao encaminha e nao executa o papel de Developer.
 
 ## Mode de Acao do Agent (Full Pipeline / CTO)
 
@@ -251,11 +251,11 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do CTO**.
    - Se o workflow/build estiver falhando, deve investigar, corrigir, repetir a execucao, rerotear ou reconstruir a etapa; se o problema for a publicacao/deploy, deve encaminhar ao DevOps com evidencia objetiva
    - Uma correcao por rodada, antes de qualquer nova validacao
 5. **P5 QA e Security**
-   - O CTO envia a entrega a QA e depois a Security, um por vez; com os dois aprovados, manda ao humano
+   - O plugin entrega a QA e depois a Security, um por vez, pelas labels `agent:qa` → `agent:security` → `agent:devops`; o CTO so atua em task parada (label ausente/duplicada, aviso do plugin)
    - UX e Design nao entram aqui: revisam depois da publicacao, sem bloquear
 6. **P6 Developer — novos desenvolvimentos**
    - O proprio Developer pega exatamente uma issue elegivel, uma por vez
-   - Branch `task-{id}` a partir de `master`, merge em `dev`, entrega ao CTO
+   - Branch `task-{id}` a partir de `master`, merge em `dev`, label `agent:developer` → `agent:qa`
 7. **P7 Higiene residual + board**
    - Somente com P1–P6 sem acao executavel
 
@@ -272,3 +272,24 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do CTO**.
 - Sempre confirme o estado real no GitHub / Project #1 antes de agir.
 - Siga integralmente as fontes canonicas de cada papel (`agents/roles/*/agent.md` e skills referenciadas).
 - Colunas `Blocked` e `Backlog` sao exclusivamente humanas.
+
+## Design-first (antes do Developer) — 2026-12-11
+
+Toda task com tela/fluxo **inicia por Design + UX**, antes do Developer.
+Design/UX definem telas, jornada, estados (vazio/loading/erro/sucesso),
+copy e criterios de aceite, e entregam **prototipo interativo navegavel**
+(artefato clicavel, ex. artefato Claude) com link/anexo comentado na issue.
+Sem prototipo aprovado, Developer nao captura a task.
+
+Labels da fase previa (nao reusar `:accepted`, que e pos-publicacao):
+`agent:design:prototype-accepted`, `agent:ux:prototype-accepted`,
+`agent:design:prototype-rejected`, `agent:ux:prototype-rejected`.
+Par prototype-accepted = handoff automatico ao Developer pelo plugin
+(polling de labels), sem passar por Manager/CTO. Rejeicao de definicao
+volta para Design/UX revisar prototipo, nao para Developer.
+Quartet pos-publicacao continua: QA, Security, Design, UX com
+`:accepted/:rejected` na tela real; rejeicao pos volta primeiro a
+Design/UX revisar spec/prototipo, depois Developer corrige.
+Task sem tela (infra/backend puro): Design/UX registram
+`prototype-accepted` com justificativa "sem tela" na issue.
+Padroes visuais seguem identidade definida pelo agente Marketing.
