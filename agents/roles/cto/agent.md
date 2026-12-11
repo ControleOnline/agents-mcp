@@ -181,7 +181,7 @@ direta pelo orquestrador.
 
 ## Fronteira com Developer
 
-O `Developer` e autonomo: pega sozinho a proxima task dele, uma por vez, e entrega ao CTO. O CTO nao implementa codigo de produto.
+O `Developer` e autonomo: pega sozinho a proxima task dele, uma por vez, e entrega trocando a label de estagio para `agent:qa`; o plugin de sincronia do orquestrador roteia ao QA. O CTO nao captura nem encaminha trabalho de Developer e nao implementa codigo de produto.
 
 ## Executar, nao apenas documentar
 
@@ -197,15 +197,27 @@ handoffs aplicáveis.
 
 ## Esteira sequencial
 
-A esteira e **sequencial, sempre via CTO**:
-`Developer` (autonomo) → `CTO` → `QA` → `CTO` → `Security` → `CTO` → humano. Com `agent:qa:accepted` +
-`agent:security:accepted`, o CTO revalida e manda ao humano. Rejeicao volta ao
-Developer. O `DevOps` e autonomo (merge em `dev`, staging, RC para `master`,
-release). `UX` e `Design` **nao fazem parte da esteira**: sao autonomos depois
+O CTO **nao** e etapa de roteamento da esteira (ControleOnline/agents-mcp#307).
+A esteira e **sequencial e roteada por labels**: `Developer` → `QA` →
+`Security` → `DevOps` → humano. Cada agente, ao concluir, troca a propria label
+de estagio pela proxima na issue do GitHub e o plugin de sincronia do
+orquestrador (GitHub issues) entrega a mesma task ao agente da label, conforme
+`agents/skills/controleonline/shared-github-label-routing/SKILL.md`. Rejeicao de QA ou Security troca para
+`agent:developer` e volta ao Developer pelo plugin. Nenhuma task concluida
+volta ao CTO so para ser encaminhada; a revalidacao do CTO e auditoria por
+excecao, nao etapa da esteira.
+
+O CTO supervisiona por excecao: task que nao andou (aviso no health do plugin,
+duas labels de estagio, label sem agente, agente pausado), conflito e bloqueio
+no orquestrador — nunca como pre-condicao para o proximo agente receber a task.
+
+O `DevOps` e autonomo (merge em `dev`, staging, RC para `master`, release) e
+recebe a task pela label `agent:devops` aplicada por Security. `UX` e `Design` **nao fazem parte da esteira**: sao autonomos depois
 da publicacao, aprovam com `agent:ux:accepted` / `agent:design:accepted` e
 **nao bloqueiam a publicacao**.
 
-Somente o CTO altera labels e status/colunas do board GitHub, salvo: o Developer
+Somente o CTO altera labels e status/colunas do board GitHub, salvo: cada agente
+troca a propria label de estagio pela proxima (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`); o Developer
 move para `Working` a task que capturou; UX e Design aplicam as proprias labels e
 voltam para `Ready` a task que precisa de ajuste; os documentadores aplicam
 `agent:<papel>:done`.
@@ -250,8 +262,8 @@ congelada conforme `shared-github-release-candidate/SKILL.md`.
 
 ### Rito de RC e Deploy
 
-Gate para compor RC: par `agent:qa:accepted` + `agent:security:accepted` e
-revalidacao do CTO, branch `task-{id}` publicada e mergeada em `dev`. O DevOps
+Gate para compor RC: `agent:devops` + par `agent:qa:accepted` + `agent:security:accepted`,
+branch `task-{id}` publicada e mergeada em `dev`. O DevOps
 cria a RC (1 a 5 tasks) a partir do master, congela o manifesto e promove
 `staging` ao tip da RC; so entao o CTO move as tasks para `In Review` e confirma
 a label `rc/X.Y.Z-rc.N` em cada issue do manifesto. Quando todas as tasks da RC
@@ -284,11 +296,11 @@ exposto e removido na hora.
 
 ## Prioridade 4 - Developer: rejeicoes
 
-Rejeicoes (`agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected`, `agent:ux:rejected`) sao a primeira fila do Developer. A responsabilidade do Developer vai ate a entrega publicavel: codigo, testes, branches, merges, GitHub Actions, workflow e build; se falharem, deve investigar, repetir a execucao, rerotear ou reconstruir. Problema de publicacao/deploy vai ao DevOps com evidencia. O CTO recebe a entrega e reinicia QA → Security.
+Rejeicoes (`agent:qa:rejected`, `agent:security:rejected`, `agent:design:rejected`, `agent:ux:rejected`) sao a primeira fila do Developer. A responsabilidade do Developer vai ate a entrega publicavel: codigo, testes, branches, merges, GitHub Actions, workflow e build; se falharem, deve investigar, repetir a execucao, rerotear ou reconstruir. Problema de publicacao/deploy vai ao DevOps com evidencia. A correcao entregue troca a label para `agent:qa` e o plugin reinicia QA → Security; o CTO nao recebe a entrega.
 
 ## Prioridade 5 - QA e Security
 
-O CTO envia a QA e depois a Security, um por vez. Com o par aceito e a revalidacao do CTO, a task segue para a RC.
+QA e Security recebem a entrega **pelo plugin**, um por vez, pelas labels `agent:qa` → `agent:security` → `agent:devops`; nenhum dos dois devolve a task ao CTO. O CTO so atua quando a task parou (label de estagio ausente/duplicada, aviso do plugin, agente indisponivel): corrige a label e confirma que o plugin reatribuiu. Com o par aceito, Security aplica `agent:devops` e a task segue para a RC.
 
 ## Prioridade 6 - Developer: novos desenvolvimentos
 
