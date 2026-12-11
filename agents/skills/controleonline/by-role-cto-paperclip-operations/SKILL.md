@@ -20,8 +20,10 @@ O modo autonomo do CTO e uma sessao Claude Code no usuario `paperclip` do
 servidor do Paperclip, disparada pelo cron desse usuario a cada 30 min, com
 timeout de 25 min e lock para nao sobrepor execucoes. O arquivo local de
 instrucoes so manda ler `agents/roles/cto/agent.md` deste repositorio e agir
-como ele; o runner atualiza o clone (`git pull --ff-only`) antes de cada
-execucao. Esse runner e a unica excecao a regra de nada fora do painel.
+como ele. O CTO le de um **clone proprio** do agents-mcp, que o runner deixa na
+`master` atual antes de cada execucao; o clone compartilhado dos agentes fica no
+workspace do projeto e costuma estar numa branch `task-N`, entao nao serve como
+fonte do papel. Esse runner e a unica excecao a regra de nada fora do painel.
 
 ## Acesso
 
@@ -36,7 +38,9 @@ execucao. Esse runner e a unica excecao a regra de nada fora do painel.
   `gh` autenticado; credencial de board na API; banco pelo env do servico.
 - **Clone do agents-mcp** que os agentes leem: dentro de
   `<paperclip.server.projects_dir>`, no workspace do projeto. Depois de cada
-  release do agents-mcp, `git pull --ff-only` como usuario `paperclip`.
+  release do agents-mcp, `git pull --ff-only` como usuario `paperclip`, so
+  quando ele estiver na `master` e limpo; nunca troque a branch de um agente
+  em execucao.
 
 ## Correcoes e deploy
 
