@@ -1,3 +1,8 @@
+---
+name: by-role-design-ux-README
+description: Papel, fronteiras e handoff do agente unico Design/UX (tela + jornada, design-first e pos-publicacao).
+---
+
 # Design/UX Skills
 
 ## Papel

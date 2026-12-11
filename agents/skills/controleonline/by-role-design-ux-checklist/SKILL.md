@@ -1,3 +1,8 @@
+---
+name: by-role-design-ux-checklist
+description: Checklist unico Design/UX - Parte A tela (visual) e Parte B jornada (UX), mobile e desktop.
+---
+
 # Design/UX Checklist
 
 Checklist unico do agent `design-ux` (ControleOnline/agents-mcp#355): **Parte A — Tela** (visual) e **Parte B — Jornada** (UX).

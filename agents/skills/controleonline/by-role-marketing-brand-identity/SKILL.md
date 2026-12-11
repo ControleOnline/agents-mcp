@@ -1,3 +1,8 @@
+---
+name: by-role-marketing-brand-identity
+description: Identidade visual e marca da cadeia de Marketing (CMO, Gerente e Analista de Marketing) que Design/UX segue.
+---
+
 # Marketing — identidade visual
 
 1. Inventariar marca atual/anterior (repos, sites, wiki, Drive) e
