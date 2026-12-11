@@ -122,3 +122,8 @@ test('audit checklist references the board audit tool', () => {
   assert.match(checklist, /Backlog.*Blocked/);
   assert.match(flow, /project-board-audit\.mjs/);
 });
+
+test('markdown cells escape backslashes before pipes so the table cannot be broken', () => {
+  const markdown = renderAuditMarkdown([auditItem({ ref: 'a\\|b\nc', currentStatus: 'Ready' })]);
+  assert.ok(markdown.includes('| a\\\\\\|b c | Ready |'));
+});
