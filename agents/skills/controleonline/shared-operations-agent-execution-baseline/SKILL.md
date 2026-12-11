@@ -77,3 +77,16 @@ Todo agent, em qualquer papel, ao **criar** ou **capturar** issue **ou PR** deve
 - nao conclua sem validar o estado operacional atual
 - nao substitua fonte central por memoria auxiliar
 - nao finja mudanca de coluna, label ou ownership quando a mutacao real puder ser feita pelo runner oficial de GitHub
+
+## Ready, Backlog e fila
+
+- Decidir o que vai para `Ready` e responsabilidade do dono/CTO.
+  `Backlog` e reserva de task que nao e para fazer agora; governanca
+  necessaria agora nao fica em `Backlog`.
+- `Backlog` e `Blocked` no Project nao sao tocados por agentes: nao
+  comentar, rotular, mover nem importar. Quem decide sair de
+  `Backlog` e o dono/CTO, colocando em `Ready` ou com label de
+  roteamento para o plugin associar e importar.
+- Task normal anda pela fila por prioridade, sem pressa, porque o
+  credito e limitado; o agente confere e corrige a causa, nao acelera
+  abrindo varias tasks.
