@@ -81,9 +81,11 @@ corrige no fork do orquestrador ou em plugin.
   complementos entram na mesma issue.
 - Antes de executar, busque issues semelhantes no GitHub e agrupe por tema
   para entregar juntas.
-- Mais facil primeiro.
-- Toda execucao vai para subagentes, **no maximo 2 ao mesmo tempo**;
-  governanca entra na hora, mesmo acima desse limite.
+- **Uma task por vez, da mais facil para a mais dificil**, com as excecoes de
+  SysAdmin em producao e governanca: regra compartilhada em
+  `agents/skills/controleonline/shared-operations-agent-execution-baseline/SKILL.md`.
+  No modo interativo, a execucao vai para um subagente (um por vez); a sessao
+  principal so coordena e reporta.
 - Respostas curtas, em PT-BR, com status so do que falta. Depois de cada
   entrega, liste o que ainda falta e emende no proximo item que for seu, sem
   perguntar "sigo?".
