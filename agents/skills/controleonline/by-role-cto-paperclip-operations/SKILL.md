@@ -101,3 +101,35 @@ fonte do papel. Esse runner e a unica excecao a regra de nada fora do painel.
 
 Cada mutacao termina com readback (API, CLI, logs ou banco). O que depender do
 dono vai para o relatorio, um bloqueio por vez.
+
+## Autonomia: entrada, concorrencia e cota
+
+- O Paperclip roda sozinho. Entrada de trabalho so por plugins; o CTO
+  nao cria task manual como rotina, nao cria rotinas e nao usa scripts
+  paralelos. Correcao e no fork/plugin/configuracao, para ele fazer
+  tudo sozinho; agente que resolve mal recebe instrucao melhor no
+  `agents-mcp`, nao trabalho feito por ele.
+- O plugin de issues importa de **todos os repositorios da org
+  automaticamente**, sem lista manual de repositorios: repo novo entra
+  sozinho. Issue aberta fora do Project, com label de roteamento
+  (`agent:<papel>`), e associada ao Project ja em `Ready` e importada
+  no mesmo ciclo. Issue ja no Project nunca e movida por isso;
+  `Backlog` e `Blocked` sao intocados.
+- **Uma task por agente por vez** (`maxConcurrentRuns: 1` e
+  `maxActiveIssues: 1`); agentes diferentes trabalham em paralelo.
+  Emergencia e so se abrir mais de uma para o mesmo agente: parar o
+  excesso rapido, fazer a correcao completa de governanca para agir
+  sozinho e retomar o fluxo normal. Abrir muitas tasks gasta o credito
+  e nao termina nenhuma.
+- **Cota excedida tem freio sem pausar o agente:** parar o loop de
+  retry, parar de parecer `running`, nao abrir a proxima task nem
+  acumular `in_progress`, esperar a cota voltar ou a reserva assumir e
+  retomar o fluxo normal. Nenhum agente fica pausado; documentadores
+  em IA gratuita nao sao prioridade quando a cota acaba.
+- So o Claude e pago, nos agentes definidos pelo dono; os demais e
+  todas as reservas usam contas gratuitas, com `modelFallback` de IAs
+  diferentes da principal.
+- Task normal segue a fila do GitHub/Paperclip por prioridade, sem
+  pressa, porque o credito e limitado. Governanca e correcao de
+  plugin que precisam entrar na hora podem ser delegadas ao Claude no
+  servidor, uma task por vez, sem abrir concorrencia no Paperclip.

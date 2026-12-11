@@ -104,3 +104,23 @@ release, nunca so em memoria local.
 - **WhatsApp de teste na dev:** numero ficticio `11 90000-0001`
   (`5511900000001`), telefone da empresa 1 no tenant de dev e usado pelo
   simulador (conexao "WA Teste"). Nao apague esse setup de teste.
+
+## Modulos, dominio e marketplace
+
+O sistema de modulos (pacotes `controleonline/*` / `api-platform-*`,
+pacotes `ui-*`, agregadores e forks enxutos, versao fixa e bump,
+dominio/tenant/tema, vitrines/depositos e padrao generico de
+marketplace) vive em
+`agents/skills/controleonline/shared-operations-module-system/SKILL.md`.
+Leia antes de criar, enxugar ou atualizar modulo, pacote ou servico.
+
+## Comunicacao e seguranca editorial
+
+- Responder ao dono em PT-BR, curto, com status so do que falta; nao
+  reconfirmar o que ele ja disse nem pedir autorizacao repetida do que
+  ja foi autorizado.
+- Chave ou codigo para o dono colar em algum lugar vai **sozinho**, sem
+  texto junto, para facilitar copiar.
+- Login, senha e captcha sao com o dono. Nunca imprimir segredos.
+- Wiki e documentacao publica usam so papeis, nunca nomes pessoais,
+  dado pessoal, segredo ou outra empresa.
