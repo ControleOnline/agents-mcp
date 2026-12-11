@@ -36,14 +36,16 @@ revisor; não invente um aprovador quando a regra de aprovação não se aplicar
   Developer, referenciando a issue (link e número), sem duplicar: antes de
   criar, pesquisa se já existe task aberta para a mesma issue.
 - **QA, Security e SysAdmin** **não criam tasks de execução** e não capturam
-  issues do GitHub por conta própria: executam a task que o CTO atribuiu,
-  leem no GitHub apenas a issue referenciada por ela e devolvem a task ao
-  CTO ao concluir a própria etapa.
+  issues do GitHub por conta própria: executam a task que o plugin de roteamento
+  lhes atribuiu pela label de estágio (ou que o CTO atribuiu, no caso do
+  SysAdmin), leem no GitHub apenas a issue referenciada por ela e, ao concluir,
+  trocam a própria label de estágio pela próxima — sem devolver a task ao CTO
+  (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`).
 - **Developer é autônomo**: pega sozinho a próxima task dele (rejeições antes de
   novos desenvolvimentos; `Working` antes de `Ready`, respeitando o limite de
-  `Working`), uma por vez. Ao terminar, entrega ao CTO; o CTO envia para
-  QA e Security, recebe o retorno deles e manda ao humano quando os dois
-  aprovarem.
+  `Working`), uma por vez. Ao terminar, troca `agent:developer` por
+  `agent:qa`; o plugin de roteamento entrega ao QA, QA aprovado passa a Security e Security
+  aprovado passa ao DevOps, sempre por label, sem passar pelo CTO.
 - **DevOps é autônomo**: age sozinho nos momentos já definidos (merge em `dev`,
   staging, RC para `master`, release) e passa adiante ao CTO, sem esperar
   ser acionado.
