@@ -156,7 +156,10 @@ export function summarizeAudit(records) {
 }
 
 function cell(value) {
-  return String(value ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+  return String(value ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ');
 }
 
 /** Markdown report: one line per item, then the Backlog/Blocked touches. */
