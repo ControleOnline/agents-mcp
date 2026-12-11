@@ -25,6 +25,20 @@ Exceção: correção estrutural de governança em `ControleOnline/agents-mcp`.
 
 Ao encontrar fila/item fora de ControleOnline → ignorar e reportar `OUT_OF_SCOPE`.
 
+## Uma task por vez (todos os agents)
+
+Regra do dono para todos os papeis: **uma task por vez, sempre da mais facil
+para a mais dificil.** Termine (ou devolva com `NEXT_ACTION`) antes de pegar a
+proxima; issues semelhantes do mesmo tema podem ser entregues juntas como uma
+unica task.
+
+Excecoes de prioridade:
+
+- **SysAdmin corrigindo servidor em producao** passa na frente de tudo;
+- **governanca** (papeis, skills e instrucoes no `agents-mcp`, correcao do
+  fluxo do board/orquestrador) entra na hora, interrompendo a task atual se
+  preciso; depois a task interrompida e retomada.
+
 ## Workflow
 
 1. leia o `agents/roles/<agent>/agent.md` canonico do papel atual
