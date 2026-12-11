@@ -1,1 +1,13 @@
-{"version":"0.3.11-rc.1","issues":[350,351]}
+{
+  "version": "0.3.11",
+  "rc": 1,
+  "branch": "rc/0.3.11-rc.1",
+  "baseMaster": "6bfa5ab69cdf6f9761539089fabc5ba0477eeb06",
+  "baseTag": "v0.3.10",
+  "tasks": [350, 351],
+  "taskRepository": "ControleOnline/agents-mcp",
+  "frozen": true,
+  "repositories": {
+    "ControleOnline/agents-mcp": "469eed8e0ae7d0a21622bf8f36afa9c1dc3135cc"
+  }
+}
