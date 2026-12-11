@@ -20,9 +20,9 @@ adiante, sem esperar ser acionado pelo CTO.
 | Merge em `dev` | task mergeada em `dev` | confere o alinhamento de `dev` e o ambiente de teste | plugin, pela label `agent:qa` aplicada pelo Developer |
 | Staging | label `agent:devops` + `agent:qa:accepted` + `agent:security:accepted` | RC congelada de 1 a 5 tasks → `staging`; remove `agent:devops` | humano (`In Review`, homologacao) |
 | RC para `master` | tasks da RC homologada em `Deploy` | mesma RC congelada → `master` | CTO (decide `Done`) |
-| Release | RC mergeada em `master` | tag/versao publicada e runtime conferido | CTO; UX, Design e documentadores pegam a publicacao sozinhos |
+| Release | RC mergeada em `master` | tag/versao publicada e runtime conferido | CTO; Design/UX e documentadores pegam a publicacao sozinhos |
 
-UX e Design nao sao gate de nenhum desses momentos.
+Design/UX nao sao gate de nenhum desses momentos.
 
 ## Papel — duas funcoes
 

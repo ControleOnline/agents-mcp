@@ -123,6 +123,6 @@ de estágio e entrega a task a Security (aprovado) ou ao Developer (recusado),
 conforme `agents/skills/controleonline/shared-github-label-routing/SKILL.md`.
 
 O gate de RC/staging e o par `agent:qa:accepted` + `agent:security:accepted`.
-UX e Design revisam depois da publicacao e nao bloqueiam. Apos o par aceito,
+Design/UX revisam depois da publicacao e nao bloqueiam. Apos o par aceito,
 Security passa a task ao **DevOps** pela label `agent:devops`, e o DevOps
 empacota a RC sozinho (nao o QA).

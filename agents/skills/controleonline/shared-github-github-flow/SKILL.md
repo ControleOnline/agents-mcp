@@ -146,7 +146,7 @@ Se o estado real do GitHub mostrar que o passo **já foi feito**, o agent não r
 **Não** pule etapas por intuição. `QA` e `Security` validam um por vez,
 roteados por label pelo plugin Paperclip (`shared-github-label-routing/SKILL.md`),
 sem passar pelo CTO, e o gate de RC exige `agent:qa:accepted` + `agent:security:accepted`.
-`Design` e `UX` revisam depois da publicação, de forma autônoma, e não bloqueiam
+`Design/UX` revisam depois da publicação, de forma autônoma, e não bloqueiam
 a publicação.
 
 ## Gate de atenção redobrada antes de qualquer merge
@@ -246,7 +246,7 @@ A entrega técnica é a branch `task-{id_issue}` publicada, mergeada em `dev`, c
 - Recusa devolve prioridade ao Developer na mesma `task-{id_issue}`.
 
 `QA` e `Security` aplicam labels e bloqueiam RC/staging/Deploy ate o aceite
-(excecao hotfix). `Design` e `UX` atuam depois da publicacao e nao bloqueiam.
+(excecao hotfix). `Design/UX` atuam depois da publicacao e nao bloqueiam.
 
 Gate de staging/RC (task comum):
 

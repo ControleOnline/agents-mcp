@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 import {
+  canonicalStageLabel,
   collapsePipelineStages,
   resolvePipelineStage,
   stageLabelsOf,
@@ -41,8 +42,7 @@ test('every transition leaves exactly one stage label on the issue', () => {
     [['agent:qa'], 'qa', 'rejected'],
     [['agent:security', 'agent:qa:accepted'], 'security', 'accepted'],
     [['agent:security'], 'security', 'rejected'],
-    [['agent:design'], 'design', 'rejected'],
-    [['agent:ux'], 'ux', 'rejected'],
+    [['agent:design-ux'], 'design-ux', 'rejected'],
   ];
   for (const [labels, role, outcome] of cases) {
     assert.equal(stageLabelsOf(transitionLabels(labels, role, outcome)).length, 1, `${role} ${outcome}`);
@@ -65,7 +65,7 @@ test('duplicate pipeline stages collapse to the most advanced stage whose gate i
 test('the label routing skill documents the plugin as the router, not the CTO', () => {
   assert.match(skill, /O roteamento \*\*não\*\* passa pelo Manager\/CTO/);
   assert.match(skill, /no máximo uma label de estágio por vez/);
-  for (const label of ['agent:developer', 'agent:qa', 'agent:security', 'agent:devops', 'agent:design', 'agent:ux']) {
+  for (const label of ['agent:developer', 'agent:qa', 'agent:security', 'agent:devops', 'agent:design-ux', 'agent:cmo', 'agent:marketing-manager', 'agent:marketing-analyst']) {
     assert.match(skill, new RegExp(`\\| \`${label}\` \\|`), label);
   }
   assert.match(skill, /`routing\.reviewerAgent`: \*\*vazio\*\*/);
@@ -80,4 +80,13 @@ test('no role tells an agent to send a finished task to the CTO for routing', ()
     assert.doesNotMatch(source, /task de entrega no Paperclip vinculada à task mãe, destinada ao CTO/i, path);
     assert.doesNotMatch(source, /o CTO aplica `agent:qa` \+ `agent:security`/i, path);
   }
+});
+
+test('single Design/UX agent replaces Design and UX; legacy labels stay readable (#355, #356)', () => {
+  assert.deepEqual(transitionLabels(['agent:design-ux'], 'design-ux', 'rejected'), ['agent:design-ux:rejected', 'agent:developer']);
+  assert.equal(transitionLabels(['agent:design'], 'design', 'rejected'), null);
+  assert.equal(canonicalStageLabel('agent:design'), 'agent:design-ux');
+  assert.equal(canonicalStageLabel('agent:ux'), 'agent:design-ux');
+  assert.equal(canonicalStageLabel('agent:marketing'), 'agent:marketing-analyst');
+  assert.equal(canonicalStageLabel('agent:qa'), 'agent:qa');
 });

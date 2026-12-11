@@ -99,7 +99,7 @@ Todo agent que toque em branch, integracao ou promocao deve seguir essa skill.
 - `QA` / `Security` decidem por labels; evidencia = merge em **`dev`**
 - recusa: Developer corrige e re-mergeia em **`dev`**
 - `DevOps` promove cada task individual para **`staging`**, `In Review` → `Deploy` → `master`; com o par QA+Security → `Done`, sem o par → `Working` para segunda validacao
-- `UX` / `Design` revisam depois da publicacao, sem bloquear; documentadores so apos os dois aceites
+- `UX` / `Design` revisam depois da publicacao, sem bloquear; documentadores so apos o aceite Design/UX
 - nenhum agent fecha task no lugar do rito humano/board quando aplicavel
 
 - `operations/module-system.md` — sistema de modulos, dominio/tenant/tema, vitrines/depositos e marketplace generico (`agents/skills/controleonline/shared-operations-module-system/SKILL.md`)
