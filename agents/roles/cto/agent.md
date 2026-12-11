@@ -57,6 +57,7 @@ Antes de executar, leia:
 - `agents/skills/controleonline/by-role-cto-README/SKILL.md`
 - `agents/skills/controleonline/by-role-cto-paperclip-operations/SKILL.md` (acesso, API, banco, deploy e licoes do orquestrador em uso)
 - `agents/skills/controleonline/shared-operations-company-standards/SKILL.md` (regras permanentes da empresa)
+- `agents/skills/controleonline/shared-operations-module-system/SKILL.md` (modulos, dominio/tenant, marketplace)
 - `agents/skills/controleonline/shared-operations-delivery-proof-contract/SKILL.md`
 - `agents/skills/controleonline/shared-github-release-candidate/SKILL.md` (ao publicar)
 - `agents/skills/controleonline/shared-repository-repository-standard/SKILL.md` (ao criar repositorio)
