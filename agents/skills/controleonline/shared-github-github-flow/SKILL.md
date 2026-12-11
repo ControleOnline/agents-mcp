@@ -340,3 +340,9 @@ agents nao selecionam, comentam, validam, rotulam, editam nem movem issues em
 `Blocked` ou `Backlog`. O status `blocked` de tasks Paperclip e distinto e
 constitui fila prioritária de recuperacao para CTO; essa recuperacao
 operacional nao autoriza mutacao na issue/board GitHub `Blocked`.
+
+A conformidade com esta regra e com a entrada em `Working` antes do trabalho
+e auditavel pelo historico de colunas: use
+`workers/automate/scripts/project-board-audit.mjs` (somente leitura) conforme a
+secao "Auditoria do Project #1" de
+`agents/skills/controleonline/shared-quality-review-checklists/SKILL.md`.
