@@ -293,3 +293,5 @@ Design/UX revisar spec/prototipo, depois Developer corrige.
 Task sem tela (infra/backend puro): Design/UX registram
 `prototype-accepted` com justificativa "sem tela" na issue.
 Padroes visuais seguem identidade definida pelo agente Marketing.
+
+Entrega Design/UX: **um unico artefato interativo com layout mobile E desktop**, os dois no mesmo artefato (alternavel/navegavel), antes do Developer. Sem os dois layouts, nao aplicar prototype-accepted.
