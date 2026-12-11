@@ -77,8 +77,11 @@ release, nunca so em memoria local.
 
 ## Infraestrutura
 
-- **Gateway WhatsApp:** `w.controleonline.com` (repo `api-whatsapp`), no mesmo
-  servidor do `api-whisper` (TTS e transcricao).
+- **Voz:** `w.controleonline.com` e so o servico de voz (repo `api-whisper`,
+  no dd): `/speak` (TTS), `/transcrip` (transcricao) e `/voices`.
+- **WhatsApp:** a Controle Online usa a API oficial (Meta/WhatsApp Cloud API).
+  Nao ha gateway, QR nem pareamento. O repo `api-whatsapp` (Baileys) nao e o
+  canal de producao da CO; nao instale nem aponte nada para ele.
 - **DNS na Locaweb:** toda hospedagem de subdominio cria na zona do dominio uma
   delegacao NS oculta para os servidores da Locaweb. Ao excluir a hospedagem,
   ela fica e o subdominio responde *lame delegation* (SERVFAIL), escondendo o
