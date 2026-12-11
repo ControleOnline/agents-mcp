@@ -87,7 +87,9 @@ para os documentadores.
 
 1. Comente na issue o que ajustar + checklist não atendido (obrigatório), com o
    fluxo/URL percorrido.
-2. Adicione `agent:ux:rejected` e remova `agent:ux` se presente.
+2. Na mesma chamada, adicione `agent:ux:rejected` + `agent:developer` e remova
+   `agent:ux` se presente; o roteamento por labels entrega a correção ao Developer
+   (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`).
 3. Volte a task para `todo`: reabra a issue e recoloque-a em `Ready` para uma
    nova rodada do Developer. A publicacao ja feita nao e desfeita nem impedida.
 
