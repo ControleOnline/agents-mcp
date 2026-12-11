@@ -46,6 +46,30 @@ publicado.
 - `dev`, `staging`, `master`, `release/*`, branches multi-task manuais e tasks agregadoras nunca são origens válidas.
 - A RC pode agregar tecnicamente de 1 a 5 tasks, mas somente pelo rito de freeze definido em `shared-github-release-candidate/SKILL.md`.
 
+### PR aberto com destino fora de `dev`
+
+Nenhum PR de task fica aberto com base `master` ou `staging`. A única exceção
+escrita é o **PR de alinhamento a partir do `master`**: uma PR com base
+`staging` ou `dev` cuja head não contém nenhum commit fora de `origin/master`
+(`gh api repos/<owner>/<repo>/compare/master...<head>` → `ahead_by == 0`).
+Ela só traz código já publicado em produção, referencia a issue de alinhamento
+e não carrega task nova. Se a head ganhar qualquer commit próprio, a exceção
+deixa de valer.
+
+Qualquer outra PR com base fora de `dev` é violação e deve ser tratada assim:
+
+1. conteúdo já presente em `dev`/`staging`/`master` → fechar como superada, com
+   comentário citando onde o conteúdo já está;
+2. conteúdo ainda não integrado e head atualizável → trocar a base para `dev`
+   (rito normal: task → `dev` → RC → `staging`/`master`);
+3. head obsoleta ou em conflito com o fluxo vigente → fechar com comentário;
+   se a mudança ainda for desejada, refazê-la em nova `task-{id_issue}` a
+   partir de `origin/master`.
+
+Auditoria: `gh pr list --state open --json number,baseRefName,headRefName`
+em cada repositório não deve listar base `master`/`staging`, exceto PR de
+alinhamento com `ahead_by == 0` (ou `rc/*` → `master`/`staging` pelo rito de RC).
+
 ## Alinhamento obrigatório dos submódulos
 
 O nome da branch do repositório agregador determina a branch de todos os seus
