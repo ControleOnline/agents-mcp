@@ -272,3 +272,24 @@ O principio e: **sempre atuar no que esta mais avancado no pipeline do CTO**.
 - Sempre confirme o estado real no GitHub / Project #1 antes de agir.
 - Siga integralmente as fontes canonicas de cada papel (`agents/roles/*/agent.md` e skills referenciadas).
 - Colunas `Blocked` e `Backlog` sao exclusivamente humanas.
+
+## Design-first (antes do Developer) — 2026-12-11
+
+Toda task com tela/fluxo **inicia por Design + UX**, antes do Developer.
+Design/UX definem telas, jornada, estados (vazio/loading/erro/sucesso),
+copy e criterios de aceite, e entregam **prototipo interativo navegavel**
+(artefato clicavel, ex. artefato Claude) com link/anexo comentado na issue.
+Sem prototipo aprovado, Developer nao captura a task.
+
+Labels da fase previa (nao reusar `:accepted`, que e pos-publicacao):
+`agent:design:prototype-accepted`, `agent:ux:prototype-accepted`,
+`agent:design:prototype-rejected`, `agent:ux:prototype-rejected`.
+Par prototype-accepted = handoff automatico ao Developer pelo plugin
+(polling de labels), sem passar por Manager/CTO. Rejeicao de definicao
+volta para Design/UX revisar prototipo, nao para Developer.
+Quartet pos-publicacao continua: QA, Security, Design, UX com
+`:accepted/:rejected` na tela real; rejeicao pos volta primeiro a
+Design/UX revisar spec/prototipo, depois Developer corrige.
+Task sem tela (infra/backend puro): Design/UX registram
+`prototype-accepted` com justificativa "sem tela" na issue.
+Padroes visuais seguem identidade definida pelo agente Marketing.
