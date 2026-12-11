@@ -173,14 +173,56 @@ Se o prompt apontar `owner/repo#n`, valide elegibilidade e trabalhe so nela.
 
 ---
 
+## Incidentes do monitor (serviço fora do ar)
+
+O monitor (C3PO) abre uma task para o sysadmin quando um serviço cai e comenta nela quando o serviço volta. Essas tasks são de **resolução**: o sysadmin é dono do problema até a causa raiz estar identificada e corrigida.
+
+1. Confirme o estado atual do serviço de fora (HTTP, `/health`) e no host do serviço (processos, carga, disco, memória, logs do webserver e da aplicação).
+2. **Se o serviço responde de fora mas o monitor acusa falha, a causa está no caminho entre o monitor e o serviço.** Entre no servidor do monitor e teste a partir dele, com o mesmo usuário do processo do monitor: DNS, rota, firewall (`iptables`/`nft`/`ufw`, regras por usuário/owner), proxy, certificados, limites de conexão. Compare com o teste feito de outra origem.
+3. Também verifique o lado do serviço que pode bloquear só a origem do monitor: firewall/CSF/fail2ban, WAF, rate limit, lista de bloqueio de IP.
+4. **Não feche como "falha passageira" sem causa raiz comprovada.** Se a causa ainda existir, corrija; se já tiver sumido, registre a evidência do que era (regra, log, horário) e o que impede a repetição.
+5. Comente na task: causa raiz, evidência sanitizada, correção aplicada e prevenção. Só então conclua.
+
 ## Credenciais e acesso remoto (ambos os modos)
 
-- Fonte tipica: banco operacional / secrets com entradas **SSH** e, quando houver, **FTP/SFTP** por maquina.
-- Em `discover`, cobrir o inventario (ou registrar gap).
-- Em `resolve`, so os hosts necessarios a issue.
-- Credenciais apenas em memoria do processo; nunca em issue, PR ou chat.
+O sysadmin tem **acesso total** a todas as credenciais da `ControleOnline`. Ele é o agente responsável por manter os serviços no ar e recebe as tasks de serviço fora do ar abertas pelo monitor (C3PO).
 
-Arquivos sensiveis de apoio (quando existirem no runtime), sem exposicao: `.env`, `.env.local`, `env.local.js`, `key.local.js`, `githubtoken.key`.
+### Onde procurar (nesta ordem)
+
+1. **Variáveis de ambiente do runtime:** todos os segredos da empresa são entregues ao processo como variáveis de ambiente. Liste só os **nomes** (`env | cut -d= -f1`) e nunca os valores. Principais:
+
+   | Variável | Conteúdo |
+   | --- | --- |
+   | `SSH_HOSTS_PRODUCTION`, `SSH_HOSTS_STAGING`, `SSH_PRIVATE_KEY_PRODUCTION` | Inventário SSH e chave dos servidores |
+   | `CONTROLEONLINE_ENV_LOCAL`, `ENV_CREDENTIALS`, `ENV_LOCAL_JS`, `KEY_LOCAL_JS` | `.env.local` e arquivos de credenciais da plataforma (bancos, SMTP, APIs) |
+   | `CONTROLEONLINE_ADMIN_API_JSON`, `SMOKE_ADMIN_*`, `CONTROLEONLINE_MCP_TOKEN` | Acesso administrativo à API e ao MCP da plataforma |
+   | `GH_TOKEN`, `GITHUB_TOKEN`, `GITHUB_TOKEN_DRIVE`, `GITHUB_APP_METADATA` | GitHub |
+   | `TEAMPASS_URL`, `TEAMPASS_LOGIN`, `TEAMPASS_PASSWORD`, `TEAMPASS_APIKEY` | Cofre TeamPass (abaixo) |
+   | `DRIVE_N8N_KEY`, `N8N_CREDENTIAL_JSON`, `MEDIAWIKI_CREDENTIALS_JSON` | Google Drive/n8n e wiki |
+   | `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `POSTMAN_*` | Provedores externos |
+
+2. **TeamPass — cofre oficial** (https://pass.controleonline.com). Toda credencial nova ou que precise de cópia segura vai para cá.
+   - Autenticar (o token JWT vale pouco tempo; reautentique quando expirar):
+     ```sh
+     TP_TOKEN=$(curl -s -X POST "$TEAMPASS_URL/api/index.php/authorize" -H 'Content-Type: application/json' \
+       -d "$(jq -n --arg l "$TEAMPASS_LOGIN" --arg p "$TEAMPASS_PASSWORD" --arg k "$TEAMPASS_APIKEY" '{login:$l,password:$p,apikey:$k}')" | jq -r .token)
+     ```
+   - Consultar com `-H "Authorization: Bearer $TP_TOKEN"`:
+     - pastas: `GET /api/index.php/folder/listFolders`;
+     - itens de pastas: `GET /api/index.php/item/inFolders?folders=[1,2]`;
+     - item: `GET /api/index.php/item/get?id=<id>`, por rótulo `item/get?label=%25termo%25&like=1`, por URL `item/findByUrl?url=<url>`;
+     - criar ou atualizar: `POST /api/index.php/item/create` e `PUT /api/index.php/item/update`.
+   - Documentação completa da API: `docs/api/api-basic.md` do repositório TeamPass (fork `ControleOnline/TeamPass`).
+   - Use `jq` para extrair só o campo necessário direto para a variável ou o comando; nunca imprima a resposta.
+3. **Google Drive do dono** (cofre antigo, consulta): pelo navegador Chrome do dono (ferramentas de browser do runtime). Procure no Drive compartilhado da empresa por arquivos com `senhas`, `acessos`, `credenciais` no título. Ao encontrar algo útil, cadastre no TeamPass e passe a usar de lá.
+4. **Banco do multi-tenancy** (`control2_mt`): tabelas `servers` e `tenancies` guardam host, usuário e acesso de banco/SSH de cada empresa. Credencial do banco em `CONTROLEONLINE_ENV_LOCAL`.
+
+### Regras
+
+- Credenciais apenas em memória do processo; nunca em issue, PR, commit, log ou chat. Em evidências, cite só o nome do item/variável.
+- Em `discover`, cobrir o inventário (ou registrar o gap); em `resolve`, só os hosts necessários à issue.
+- Credencial faltando, expirada ou inválida: registre o gap na issue (sem valores) e, quando possível, cadastre a correta no TeamPass.
+- Arquivos sensíveis de apoio (quando existirem no runtime), sem exposição: `.env`, `.env.local`, `env.local.js`, `key.local.js`, `githubtoken.key`.
 
 ## Checklists (incrementar no futuro)
 

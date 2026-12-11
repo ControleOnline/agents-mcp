@@ -2,6 +2,8 @@
 
 **Obrigatorio:** leia `config/ecosystem.config.json` no inicio da execucao e resolva os placeholders com os campos `value` / `runners.defaults`.
 
+**Obrigatorio:** leia e siga `agents/skills/controleonline/shared-operations-company-standards/SKILL.md` (regras permanentes da empresa).
+
 # Agent Execution Baseline
 
 ## Overview
@@ -23,6 +25,20 @@ Exceção: correção estrutural de governança em `ControleOnline/agents-mcp`.
 
 Ao encontrar fila/item fora de ControleOnline → ignorar e reportar `OUT_OF_SCOPE`.
 
+## Uma task por vez (todos os agents)
+
+Regra do dono para todos os papeis: **uma task por vez, sempre da mais facil
+para a mais dificil.** Termine (ou devolva com `NEXT_ACTION`) antes de pegar a
+proxima; issues semelhantes do mesmo tema podem ser entregues juntas como uma
+unica task.
+
+Excecoes de prioridade:
+
+- **SysAdmin corrigindo servidor em producao** passa na frente de tudo;
+- **governanca** (papeis, skills e instrucoes no `agents-mcp`, correcao do
+  fluxo do board/orquestrador) entra na hora, interrompendo a task atual se
+  preciso; depois a task interrompida e retomada.
+
 ## Workflow
 
 1. leia o `agents/roles/<agent>/agent.md` canonico do papel atual
@@ -39,6 +55,7 @@ Ao encontrar fila/item fora de ControleOnline → ignorar e reportar `OUT_OF_SCO
 11. ao consultar ou alterar GitHub, pode usar qualquer API, busca, listagem, ferramenta ou superficie que estiver disponivel na sessao
 12. se nao houver outra superficie de escrita viavel, o agent pode usar a chave do GitHub anexada a sessao como fallback operacional, desde que preserve o segredo e limite o uso ao necessario
 13. use memoria apenas como apoio operacional externo ao repositorio
+14. antes de usar navegador (painel web, tela de sistema, pagina que exige login), leia `agents/skills/controleonline/shared-operations-browser-usage/SKILL.md`
 
 ## Output Contract
 
@@ -60,3 +77,16 @@ Todo agent, em qualquer papel, ao **criar** ou **capturar** issue **ou PR** deve
 - nao conclua sem validar o estado operacional atual
 - nao substitua fonte central por memoria auxiliar
 - nao finja mudanca de coluna, label ou ownership quando a mutacao real puder ser feita pelo runner oficial de GitHub
+
+## Ready, Backlog e fila
+
+- Decidir o que vai para `Ready` e responsabilidade do dono/CTO.
+  `Backlog` e reserva de task que nao e para fazer agora; governanca
+  necessaria agora nao fica em `Backlog`.
+- `Backlog` e `Blocked` no Project nao sao tocados por agentes: nao
+  comentar, rotular, mover nem importar. Quem decide sair de
+  `Backlog` e o dono/CTO, colocando em `Ready` ou com label de
+  roteamento para o plugin associar e importar.
+- Task normal anda pela fila por prioridade, sem pressa, porque o
+  credito e limitado; o agente confere e corrige a causa, nao acelera
+  abrindo varias tasks.
