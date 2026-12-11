@@ -65,8 +65,10 @@ fonte do papel. Esse runner e a unica excecao a regra de nada fora do painel.
   build/npm, logs antigos, workspaces orfaos. Backups do banco e dados das
   empresas nao sao apagados sem a causa do crescimento corrigida e retencao
   configurada no painel.
-- **Cota de IA:** agente parado esperando cota e sinal de reserva faltando.
-  Configure `runtime_config.modelFallback` com IAs **diferentes** da principal
+- **Cota de IA:** agente parado esperando cota e sinal de reserva faltando,
+  **exceto Developer, DevOps e SysAdmin, que sao so Claude sem reserva**: neles,
+  esperar cota e o comportamento correto e nao se configura `modelFallback`.
+  Nos demais, configure `runtime_config.modelFallback` com IAs **diferentes** da principal
   (Gemini Flash, Flash-Lite, OpenRouter `:free`, gpt-oss/Groq). Valor
   `***REDACTED***` gravado no fallback e defeito: corrija o dado.
 - **Limite da conta Claude** (5 h) tambem para o modo autonomo: nao insista,
@@ -126,9 +128,10 @@ dono vai para o relatorio, um bloqueio por vez.
   acumular `in_progress`, esperar a cota voltar ou a reserva assumir e
   retomar o fluxo normal. Nenhum agente fica pausado; documentadores
   em IA gratuita nao sao prioridade quando a cota acaba.
-- So o Claude e pago, nos agentes definidos pelo dono; os demais e
-  todas as reservas usam contas gratuitas, com `modelFallback` de IAs
-  diferentes da principal.
+- So o Claude e pago, nos agentes definidos pelo dono. Developer, DevOps e
+  SysAdmin sao so Claude (`claude_local`, modelo padrao), sem `modelFallback`:
+  na cota esperam o retry sem trocar de IA. Os demais e as reservas deles usam
+  contas gratuitas, com `modelFallback` de IAs diferentes da principal.
 - Task normal segue a fila do GitHub/Paperclip por prioridade, sem
   pressa, porque o credito e limitado. Governanca e correcao de
   plugin que precisam entrar na hora podem ser delegadas ao Claude no
