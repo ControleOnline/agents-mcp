@@ -22,7 +22,20 @@ adiante, sem esperar ser acionado pelo CTO.
 | RC para `master` | tasks da RC homologada em `Deploy` | mesma RC congelada → `master` | CTO (decide `Done`) |
 | Release | RC mergeada em `master` | tag/versao publicada e runtime conferido | CTO; Design/UX e documentadores pegam a publicacao sozinhos |
 
-Design/UX nao sao gate de nenhum desses momentos.
+Design/UX nao sao gate de nenhum desses momentos (ver "Gate de staging — regra unica").
+
+### Gate de staging — regra unica (agents-mcp#316)
+
+Decisao do Luiz (2026-12-11, agents-mcp#350 e #355): Design/UX e gate **antes**
+do Developer (prototipo), nao antes de staging. Portanto o DevOps so coloca uma
+task em RC/`staging` com o **par** `agent:qa:accepted` + `agent:security:accepted`
+(excecao: `hotfix`). Design/UX **nao** e gate de staging: o aceite de Design/UX
+entra antes do Developer (`agent:design-ux:prototype-accepted`) e a revisao
+pos-publicacao (`agent:design-ux:accepted`/`:rejected`) nao bloqueia RC,
+`staging` nem `master`. Rejeicao pos-publicacao de Design/UX volta como
+correcao ao Developer, sem despublicar a RC. A validacao completa
+(QA + Security + Design/UX) continua sendo a condicao de entrega completa da task,
+nao de staging.
 
 ## Papel — duas funcoes
 
