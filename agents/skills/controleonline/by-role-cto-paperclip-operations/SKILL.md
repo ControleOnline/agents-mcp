@@ -131,10 +131,14 @@ dono vai para o relatorio, um bloqueio por vez.
 - So o Claude e pago, nos agentes definidos pelo dono. Developer, DevOps e
   SysAdmin sao so Claude (`claude_local`, **modelo Haiku**
   `claude-haiku-4-5` explicito em `adapterConfig.model`; modelo vazio/nulo
-  cai no Opus e queima a cota de 5 h — Opus nunca e o padrao deles), sem
+  cai no Opus e queima a cota de 5 h — Opus nunca e o padrao na
+  ControleOnline), sem
   `modelFallback`:
   na cota esperam o retry sem trocar de IA. Os demais e as reservas deles usam
   contas gratuitas, com `modelFallback` de IAs diferentes da principal.
+  **Tudo que for Claude na ControleOnline e Haiku** (`claude-haiku-4-5`
+  explicito): principal, reserva Claude, primary restaurado do
+  `modelFallbackState` e Claude CLI no servidor; outras IAs como estao.
 - Task normal segue a fila do GitHub/Paperclip por prioridade, sem
   pressa, porque o credito e limitado. Governanca e correcao de
   plugin que precisam entrar na hora podem ser delegadas ao Claude no
