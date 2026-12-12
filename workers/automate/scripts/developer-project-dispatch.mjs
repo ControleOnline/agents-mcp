@@ -204,8 +204,8 @@ function buildDeveloperInstructions(issueRef, issueNumber) {
     'Leia também o `AGENTS.md` mais específico do código afetado.',
     `Trabalhe a partir do branch \`task-${issueNumber}\` derivado de \`master\`, reutilizando-o quando ele já existir.`,
     'Use GitHub como fonte de verdade para issue, PR, comentários, branch e evidências.',
-    'A task já deve estar em `Working`; este dispatcher não move o board. A única movimentação do Developer é `Ready` → `Working` da task que ele mesmo captura (agents/roles/developer/agent.md).',
-    'Ao concluir, siga a seção Entrega de agents/roles/developer/agent.md (PR `task-' + issueNumber + '` → `dev` aberta e mergeada pelo Developer); não altere o board.',
+    'A task já deve estar em `Working`; o CTO é o único responsável por mover o board.',
+    'Ao concluir, publique a branch da task e crie uma task de entrega no Paperclip para o CTO; não altere o board.',
   ].join(' ');
 }
 
@@ -214,7 +214,7 @@ function buildAssignmentComment(issueRef) {
     '### Developer iniciado',
     '',
     `Issue: ${issueRef}`,
-    'Origem: coluna `Working`; este dispatcher só consome Working e não move o board.',
+    'Origem: coluna `Working`; o CTO capturou e organizou a task antes da atribuição.',
     'Critério: prioridade em Working; impedimentos já encaminhados ao CTO não são trabalho executável; Ready só entra abaixo do limite configurado.',
     'Ação inicial: confirme `origin/master` e leia o checklist QA antes de alterar.',
     'Ação: o runner atribuiu o agent `Developer` para iniciar a execução.',
@@ -376,7 +376,7 @@ async function main() {
     candidateCount: candidateItems.length,
     workingCandidateCount: workingCandidates.length,
     readyCandidateCount: readyCandidates.length,
-    selectionPolicy: "Somente Working; este dispatcher não move o board. A captura Ready → Working é feita pelo próprio Developer (agents/roles/developer/agent.md).",
+    selectionPolicy: "Somente Working; o CTO captura Ready, cria subtasks Paperclip e organiza o board.",
     activeItems: activeItems.map((item) => serializeItem(item, agentLogins, preferredAgentLogin)),
     humanOwnedItems: humanOwnedItems.map((item) => serializeItem(item, agentLogins, preferredAgentLogin)),
     candidateItems: candidateItems.map((item) => serializeItem(item, agentLogins, preferredAgentLogin)),
@@ -385,7 +385,7 @@ async function main() {
   if (workingItems.length >= workingColumnLimit) {
     result.ok = true;
     result.skipped = true;
-    result.reason = `Working atingiu o limite configurado de ${workingColumnLimit} tasks; este dispatcher não captura Ready.`;
+    result.reason = `Working atingiu o limite configurado de ${workingColumnLimit} tasks; Ready não é capturado pelo Developer; o CTO é responsável pela captura e orquestração.`;
     const outPath = writeOutputFile(result);
     console.log(JSON.stringify({ ok: true, skipped: true, reason: result.reason, outPath }, null, 2));
     return;
@@ -428,7 +428,7 @@ async function main() {
     }
 
     if (!dryRun) {
-      // This dispatcher never moves the board; Ready -> Working is done by the Developer agent itself.
+      // Board mutations belong exclusively to the CTO.
       await assignIssueToAgent(
         issue.id,
         actor.id,

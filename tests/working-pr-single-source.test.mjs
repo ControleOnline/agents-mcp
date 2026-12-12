@@ -7,6 +7,9 @@ import path from 'node:path';
 // - Developer move apenas Ready -> Working da task que capturou (agents/roles/developer/agent.md).
 // - Developer entrega abrindo e mergeando a PR task-{id} -> dev (shared-github-github-flow/SKILL.md).
 const ROOTS = ['AGENTS.md', 'agents', 'workers', 'config'];
+// Dispatcher legado aposentado em #321 (removido em dev, chega ao master na RC);
+// não é fonte de regra e é excluído aqui para não conflitar com essa remoção.
+const EXCLUDED = new Set(['workers/automate/scripts/developer-project-dispatch.mjs']);
 const FORBIDDEN = [
   /sem abrir PR/i,
   /\(merge, sem PR\)/i,
@@ -27,7 +30,7 @@ function* walk(entry) {
       if (name === 'node_modules' || name.startsWith('.')) continue;
       yield* walk(path.join(entry, name));
     }
-  } else if (/\.(md|mjs|js|json|ya?ml)$/.test(entry)) {
+  } else if (/\.(md|mjs|js|json|ya?ml)$/.test(entry) && !EXCLUDED.has(entry)) {
     yield entry;
   }
 }

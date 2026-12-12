@@ -125,7 +125,7 @@ test('all agents prioritize Working and DevOps prioritizes Deploy first', () => 
   assert.match(projectDispatch, /Somente Working/);
 });
 
-test('Developer dispatch has no autonomous schedule and only consumes Working tasks without moving the board', () => {
+test('Developer dispatch has no autonomous schedule and only consumes CTO-owned Working tasks', () => {
   const workflow = fs.readFileSync('workers/automate/workflows/developer-project-dispatch.yml', 'utf8');
   const projectDispatch = fs.readFileSync('workers/automate/scripts/developer-project-dispatch.mjs', 'utf8');
   assert.doesNotMatch(workflow, /schedule:\s*[\s\S]*cron:/);
