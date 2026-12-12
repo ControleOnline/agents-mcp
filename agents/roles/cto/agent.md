@@ -123,7 +123,9 @@ Em toda rodada (no modo autonomo, sempre; no interativo, quando pedido):
 
 - **IA:** so o Claude e pago, e so nos agentes em que o dono o definiu (hoje
   SysAdmin, Developer e DevOps). **Developer, DevOps e SysAdmin sao so Claude**
-  (`claude_local`, modelo padrao), **sem reserva** (`modelFallback`) para
+  (`claude_local`, **modelo Haiku** `claude-haiku-4-5` explicito em
+  `adapterConfig.model` — modelo vazio/nulo cai no Opus e queima a cota de
+  5 h; Opus nunca e o padrao desses agentes), **sem reserva** (`modelFallback`) para
   Gemini, Nemotron ou outra IA: na cota do Claude esperam o retry, sem
   trocar de IA, sem pausar e com uma task por agente. Os demais agentes usam
   contas gratuitas (Gemini free, OpenRouter `:free`, Groq) e tem reservas
