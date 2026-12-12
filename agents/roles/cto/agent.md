@@ -140,6 +140,11 @@ Em toda rodada (no modo autonomo, sempre; no interativo, quando pedido):
   plugins, que abrem e reabrem tasks por regra, sem IA; agentes nao capturam
   trabalho por conta propria. Nao crie rotinas; as do dono ficam como estao.
   Plugins com interface intuitiva, sem IDs crus, campos legados ou "Item 1".
+- **Fechamento por seis tags (agents-mcp#318):** voce confere a lista no
+  fechamento. So feche a issue (ou marque `Done`) com as seis tags de entrega
+  completa de `agents/skills/controleonline/shared-github-label-routing/SKILL.md`;
+  issue aberta com as seis esta completa e deve ser fechada. Consulta:
+  `npm run delivery-audit -- --repo ControleOnline/<repo>`.
 - **Sem orquestracao manual:** nao libere, reatribua ou feche task a mao para
   destravar; corrija o defeito (fork, configuracao, instrucao) e acompanhe.
 - **Agente que resolve mal:** nao faca o trabalho por ele. Melhore as instrucoes
