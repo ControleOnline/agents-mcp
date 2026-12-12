@@ -52,15 +52,15 @@ url key do agente:
 | Agente termina | Resultado | Remove | Adiciona | Plugin entrega a |
 | --- | --- | --- | --- | --- |
 | (entrada) | issue em `Ready` importada pelo plugin | — | — (agente default do plugin) | Developer |
-| Developer | entrega publicada (`DELIVERY_PROOF:`) | `agent:developer` | `agent:qa` | QA |
+| Developer | entrega publicada (`DELIVERY_PROOF:`) | `agent:developer` | `agent:developer:done` + `agent:qa` | QA |
 | QA | aprovado | `agent:qa` | `agent:qa:accepted` + `agent:security` | Security |
 | QA | recusado | `agent:qa` | `agent:qa:rejected` + `agent:developer` | Developer |
 | Security | aprovado | `agent:security` | `agent:security:accepted` + `agent:devops` | DevOps |
 | Security | recusado | `agent:security` | `agent:security:rejected` + `agent:developer` | Developer |
-| Developer | correção de recusa entregue | `agent:developer`, decisões da entrega anterior | `agent:qa` | QA |
+| Developer | correção de recusa entregue | `agent:developer`, decisões da entrega anterior (inclusive `agent:devops:done`) | `agent:developer:done` + `agent:qa` | QA |
 | DevOps | RC congelada publicada em `staging` | `agent:devops` | — (task fica em `In Review` para o humano) | — |
 | humano | move para `Deploy` | — | `agent:devops` | DevOps |
-| DevOps | delta publicado em `master` | `agent:devops` | — (pré-publicação encerrada) | — |
+| DevOps | delta publicado em `master` | `agent:devops` | `agent:devops:done` (conclusão do DevOps) | — |
 | Design/UX | protótipo aprovado (design-first) | `agent:design-ux` | `agent:design-ux:prototype-accepted` + `agent:developer` | Developer |
 | Design/UX | protótipo a revisar | — | `agent:design-ux:prototype-rejected` | Design/UX |
 | Design/UX | ajuste pedido pós-publicação | `agent:design-ux` | `agent:design-ux:rejected` + `agent:developer` | Developer |
@@ -75,6 +75,40 @@ capturam sozinhos as issues publicadas (`shared-operations-issue-queue-discovery
 template pós-publicação), sem depender do CTO nem de label de estágio. Só a
 recusa deles usa o roteamento: o revisor aplica `agent:<papel>:rejected` +
 `agent:developer`, e o plugin devolve a task ao Developer.
+
+## Entrega completa — seis tags (agents-mcp#318)
+
+Uma issue só está **completa** quando carrega as seis labels abaixo, todas
+exatas (sem equivalência, sem label legada no lugar):
+
+1. `agent:design-ux:prototype-accepted` — Design/UX aprovou o protótipo antes do Developer (task sem tela recebe a mesma label com a justificativa "sem tela")
+2. `agent:developer:done` — Developer publicou a entrega (`DELIVERY_PROOF:`)
+3. `agent:qa:accepted` — QA aprovou
+4. `agent:security:accepted` — Security aprovou
+5. `agent:devops:done` — DevOps publicou o delta em `master`; é a conclusão do DevOps
+6. `agent:design-ux:accepted` — Design/UX aprovou a tela publicada
+
+Faltando qualquer uma, a issue está **incompleta**. A lista vive em código em
+`workers/automate/project/complete-delivery.mjs` e é travada pelo teste
+`tests/complete-delivery-tags.test.mjs`.
+
+Quem aplica: cada papel grava a própria label ao concluir (tabela acima).
+`agent:developer:done` e `agent:devops:done` são labels de decisão: não
+roteiam. Em correção de recusa, o Developer remove as decisões da entrega
+anterior, inclusive `agent:devops:done`, e grava `agent:developer:done` de novo;
+`agent:design-ux:prototype-accepted` permanece.
+
+Quem confere no fechamento: o **CTO**. Ele só fecha a issue (ou marca `Done`)
+com as seis tags presentes; issue aberta com as seis está completa e deve ser
+fechada por ele. Consulta sem ambiguidade, somente leitura:
+
+```bash
+npm run delivery-audit -- --repo ControleOnline/<repo>
+```
+
+O script lista as issues abertas em **Completas** e **Incompletas**, com as
+tags que faltam. No GitHub, a busca equivalente das completas é
+`is:issue is:open label:"agent:design-ux:prototype-accepted" label:"agent:developer:done" label:"agent:qa:accepted" label:"agent:security:accepted" label:"agent:devops:done" label:"agent:design-ux:accepted"`.
 
 ## Como aplicar a transição
 
