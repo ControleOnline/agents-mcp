@@ -602,6 +602,7 @@ async function main() {
         skippedDuplicateComment: duplicateComment,
       });
       if (!dryRun) {
+        if (!labels.includes(kept)) await ensureLabelExists(issue.repository.nameWithOwner, kept);
         await replaceIssueLabels(issue.repository.nameWithOwner, issue.number, collapsed);
         if (!duplicateComment) {
           await addIssueComment(issue.id, buildCollapseStagesComment(issueRef, signature, removed, kept));
