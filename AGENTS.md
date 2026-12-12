@@ -169,6 +169,13 @@ Labels oficiais de review na task:
 - `agent:security:accepted` / `agent:security:rejected`
 - `agent:design-ux:accepted` / `agent:design-ux:rejected`
 
+Entrega completa = seis tags na issue (agents-mcp#318):
+`agent:design-ux:prototype-accepted` + `agent:developer:done` +
+`agent:qa:accepted` + `agent:security:accepted` + `agent:devops:done` +
+`agent:design-ux:accepted`. `agent:devops:done` e a conclusao do DevOps
+(delta em `master`); o CTO confere a lista no fechamento. Definicao:
+`agents/skills/controleonline/shared-github-label-routing/SKILL.md`.
+
 `QA` e `Security` sao gate de `staging`, `In Review`, `Deploy` e `Done`
 (excecao: hotfix e governanca estrutural de `agents-mcp`). `Design/UX` nao
 e gate: revisam depois da publicacao e liberam a documentacao.

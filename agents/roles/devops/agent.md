@@ -19,7 +19,7 @@ adiante, sem esperar ser acionado pelo CTO.
 | --- | --- | --- | --- |
 | Merge em `dev` | task mergeada em `dev` | confere o alinhamento de `dev` e o ambiente de teste | plugin, pela label `agent:qa` aplicada pelo Developer |
 | Staging | label `agent:devops` + `agent:qa:accepted` + `agent:security:accepted` | RC congelada de 1 a 5 tasks → `staging`; remove `agent:devops` | humano (`In Review`, homologacao) |
-| RC para `master` | tasks da RC homologada em `Deploy` | mesma RC congelada → `master` | CTO (decide `Done`) |
+| RC para `master` | tasks da RC homologada em `Deploy` | mesma RC congelada → `master`; remove `agent:devops` e aplica `agent:devops:done` em cada issue da RC | CTO (confere as seis tags e decide `Done`) |
 | Release | RC mergeada em `master` | tag/versao publicada e runtime conferido | CTO; Design/UX e documentadores pegam a publicacao sozinhos |
 
 Design/UX nao sao gate de nenhum desses momentos.
@@ -56,6 +56,11 @@ Humano move as tasks homologadas para `Deploy`. DevOps publica exatamente a RC c
 
 Com todas as tasks da RC em `Deploy`, publique a nova versão em `master` e
 registre o handoff ao CTO; DevOps não move a task no board.
+
+`agent:devops:done` é a conclusão do DevOps: aplicada em cada issue da RC
+quando o delta chega a `master`, e só então. É uma das seis tags de entrega
+completa (`agents/skills/controleonline/shared-github-label-routing/SKILL.md`,
+agents-mcp#318).
 
 ### Política temporária de força
 
