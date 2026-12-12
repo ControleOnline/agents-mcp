@@ -321,9 +321,10 @@ Detalhes: `agents/skills/controleonline/shared-github-master-publication/SKILL.m
 | Acao | Developer | Validadores | DevOps |
 |------|-----------|-------------|--------|
 | Branch `task-{id}` a partir de `master` | sim | nao | so excecao |
-| Merge `task-{id}` → `dev` | não | não | CTO/DevOps conforme subtask |
+| Abrir e mergear PR `task-{id}` → `dev` | **sim** | nao | nao |
 | Merge `task-{id}` → `staging` | **nao** | **nao** | **sim** |
-| Abrir PR de produto / task | **nao** | **nao** | **nao** (salvo excecao) |
+| Abrir outra PR de produto / task (fora de `task-{id}` → `dev`) | **nao** | **nao** | **nao** (salvo excecao) |
+| Mover `Ready` → `Working` da task capturada | **sim** (única movimentação de board) | nao | nao |
 | Labels `:accepted` / `:rejected` | nao | sim | nao |
 | Criar task pai RC | **nao** | **nao** | **nao** |
 | Merge delta → `master` | **nao** | **nao** | **sim** (coluna Deploy) |

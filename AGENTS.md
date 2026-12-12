@@ -178,7 +178,8 @@ Regras obrigatorias:
 - nenhuma task deve ser atribuida a pessoas, bots ou fallbacks tecnicos como mecanismo de captura de trabalho
 - assignees do GitHub nao participam do roteamento operacional e devem ser removidos quando aparecerem em tasks da fila
 - `Developer` seleciona trabalho apenas quando a issue ainda esta aberta, foi criada por membro da equipe e nao existe pendencia ativa de decisao por `Security`
-- `Developer` so trabalha na `task-{id_issue}` e entrega em **`dev`** por merge, sem abrir PR
+- `Developer` so trabalha na `task-{id_issue}` e entrega em **`dev`** abrindo a PR `task-{id_issue}` → `dev` e mergeando-a (fonte unica: `agents/skills/controleonline/shared-github-github-flow/SKILL.md`)
+- `Developer` move do board apenas `Ready` → `Working` da task que ele mesmo capturou; qualquer outra movimentacao de coluna e do CTO (fonte unica: `agents/roles/developer/agent.md`)
 - `Developer` nao mexe diretamente em `master`, `main`, `dev`, `staging`
 - `Security` registra apenas labels de aceite/recusa na task
 - quando `Security` recusar, comenta de forma objetiva para o `Developer`
