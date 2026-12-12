@@ -72,9 +72,9 @@ exceção já definida em `shared-github-github-flow/SKILL.md`.
 
 Security só entra depois da decisão do QA: nenhuma automação aplica `agent:security` antes de `agent:qa:accepted`
 (agents-mcp#320). O antigo `sync-review-pair`, que completava o par QA +
-Security assim que `agent:qa` existia, foi removido; o `agent-flow-sync`
-apenas colapsa estágios duplicados e mantém `agent:security` somente quando
-`agent:qa:accepted` já está na issue.
+Security assim que `agent:qa` existia, foi removido; o colapso de estágios
+duplicados (`collapsePipelineStages`) mantém `agent:security` somente quando
+`agent:qa:accepted` já está na issue e, sem essa decisão, devolve a task ao QA.
 
 Depois da publicação, Design/UX e documentadores continuam **autônomos**:
 capturam sozinhos as issues publicadas (`shared-operations-issue-queue-discovery`,
