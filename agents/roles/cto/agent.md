@@ -125,12 +125,15 @@ Em toda rodada (no modo autonomo, sempre; no interativo, quando pedido):
   SysAdmin, Developer e DevOps). **Developer, DevOps e SysAdmin sao so Claude**
   (`claude_local`, **modelo Haiku** `claude-haiku-4-5` explicito em
   `adapterConfig.model` — modelo vazio/nulo cai no Opus e queima a cota de
-  5 h; Opus nunca e o padrao desses agentes), **sem reserva** (`modelFallback`) para
+  5 h; Opus nunca e o padrao na ControleOnline), **sem reserva** (`modelFallback`) para
   Gemini, Nemotron ou outra IA: na cota do Claude esperam o retry, sem
   trocar de IA, sem pausar e com uma task por agente. Os demais agentes usam
   contas gratuitas (Gemini free, OpenRouter `:free`, Groq) e tem reservas
   (`modelFallback`) com IAs **diferentes** da principal, para nao travar quando a
-  cota acaba.
+  cota acaba. **Tudo que for Claude na ControleOnline e Haiku**
+  (`claude-haiku-4-5` explicito): principal, reserva Claude e o primary
+  restaurado do `modelFallbackState`, alem do Claude CLI no servidor; as
+  outras IAs ficam como estao.
 - **Correcoes no orquestrador:** pelo fork da org (branch da empresa), com issue,
   PR, testes e CI verde; PR upstream para a comunidade quando a correcao for
   generica (em ingles, sem nada da empresa). Pode criar plugins. Depois de
