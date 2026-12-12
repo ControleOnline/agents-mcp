@@ -129,7 +129,10 @@ dono vai para o relatorio, um bloqueio por vez.
   retomar o fluxo normal. Nenhum agente fica pausado; documentadores
   em IA gratuita nao sao prioridade quando a cota acaba.
 - So o Claude e pago, nos agentes definidos pelo dono. Developer, DevOps e
-  SysAdmin sao so Claude (`claude_local`, modelo padrao), sem `modelFallback`:
+  SysAdmin sao so Claude (`claude_local`, **modelo Haiku**
+  `claude-haiku-4-5` explicito em `adapterConfig.model`; modelo vazio/nulo
+  cai no Opus e queima a cota de 5 h — Opus nunca e o padrao deles), sem
+  `modelFallback`:
   na cota esperam o retry sem trocar de IA. Os demais e as reservas deles usam
   contas gratuitas, com `modelFallback` de IAs diferentes da principal.
 - Task normal segue a fila do GitHub/Paperclip por prioridade, sem
