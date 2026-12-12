@@ -51,7 +51,7 @@ url key do agente:
 
 | Agente termina | Resultado | Remove | Adiciona | Plugin entrega a |
 | --- | --- | --- | --- | --- |
-| (entrada) | issue em `Ready`/`Working` sem label de estágio | — | `agent:developer` (flow-sync) | Developer |
+| (entrada) | issue em `Ready` importada pelo plugin | — | — (agente default do plugin) | Developer |
 | Developer | entrega publicada (`DELIVERY_PROOF:`) | `agent:developer` | `agent:qa` | QA |
 | QA | aprovado | `agent:qa` | `agent:qa:accepted` + `agent:security` | Security |
 | QA | recusado | `agent:qa` | `agent:qa:rejected` + `agent:developer` | Developer |
@@ -96,6 +96,16 @@ Depois da troca:
 2. encerre o próprio run no Paperclip normalmente (`done`), **sem** reatribuir
    a task, sem criar task de entrega para o CTO e sem mover coluna;
 3. o plugin reatribui a mesma task ao próximo agente e o acorda.
+
+## Mecanismo único de roteamento
+
+O plugin `paperclip.github-issues` é o **único** mecanismo de roteamento
+(ControleOnline/agents-mcp#319). A entrada também é dele: a issue em `Ready`
+vira task Paperclip com o agente default (Developer), sem label semeada por
+script. O antigo `agent-flow-sync.mjs` (one-shot, `FLOW_DRY_RUN=true` por
+padrão, sem agendamento) foi aposentado. Não recrie script, workflow ou rotina
+paralela de roteamento: o que faltar vira correção no plugin do fork
+(`fork-plugins/packages/plugins`), configurável e visível no painel.
 
 ## Quando o plugin não roteia
 
